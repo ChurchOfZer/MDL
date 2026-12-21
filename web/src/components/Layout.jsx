@@ -8,8 +8,9 @@ import { Button, Spinner } from './ui.jsx';
 
 const PUBLIC_LINKS = [
   { to: '/', label: 'Accueil', end: true },
-  // A separate app in its own folder on the server, not a page of this site: a plain link, not a router link.
+  // Separate apps in their own folders on the server, not pages of this site: plain links, not router links.
   { href: '/QuizLiberal/', label: 'Quiz' },
+  { href: '/TaxerVoler/', label: 'TaxerVoler' },
   { to: '/blog', label: 'Blog' },
   { to: '/wiki', label: 'Wiki' },
   { to: '/liens', label: 'Liens' },
