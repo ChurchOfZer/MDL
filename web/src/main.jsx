@@ -37,6 +37,8 @@ const LinksAdmin = lazy(() => import('./pages/admin/LinksAdmin.jsx'));
 const Wiki = lazy(() => import('./pages/Wiki.jsx'));
 const WikiAdmin = lazy(() => import('./pages/admin/WikiAdmin.jsx'));
 const WikiEditor = lazy(() => import('./pages/admin/WikiEditor.jsx'));
+const FlowsAdmin = lazy(() => import('./pages/admin/FlowsAdmin.jsx'));
+const FlowEditor = lazy(() => import('./pages/admin/FlowEditor.jsx'));
 
 function RequireUser() {
   const { user, loading } = useSession();
@@ -82,6 +84,8 @@ createRoot(document.getElementById('root')).render(
                   <Route path="wiki" element={<WikiAdmin />} />
                   <Route path="wiki/nouveau" element={<WikiEditor />} />
                   <Route path="wiki/:id" element={<WikiEditor />} />
+                  <Route path="conversations" element={<FlowsAdmin />} />
+                  <Route path="conversations/:slug" element={<FlowEditor />} />
                 </Route>
               </Route>
               {/* Addresses from the previous site */}

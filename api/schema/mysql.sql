@@ -218,3 +218,27 @@ CREATE TABLE wiki_handles (
   CONSTRAINT wiki_handles_page_fk FOREIGN KEY (page_id) REFERENCES wiki_pages(id) ON DELETE CASCADE,
   CONSTRAINT wiki_handles_target_fk FOREIGN KEY (target_id) REFERENCES wiki_pages(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Conversation quizzes ("flows", e.g. « Taxer, c'est voler ? »): the whole script as one JSON document,
+-- the address of the page that shows it, and every saved version (so an earlier one can be brought back).
+CREATE TABLE flows (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(64) NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  url VARCHAR(300) NOT NULL,
+  config MEDIUMTEXT NOT NULL,
+  updated_at DATETIME NOT NULL,
+  UNIQUE KEY flows_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE flow_revisions (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  flow_id INT UNSIGNED NOT NULL,
+  author_id INT UNSIGNED NULL,
+  note VARCHAR(200) NULL,
+  config MEDIUMTEXT NOT NULL,
+  created_at DATETIME NOT NULL,
+  KEY flow_revisions_flow (flow_id),
+  CONSTRAINT flow_revisions_flow_fk FOREIGN KEY (flow_id) REFERENCES flows(id) ON DELETE CASCADE,
+  CONSTRAINT flow_revisions_author_fk FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

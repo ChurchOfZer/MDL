@@ -192,3 +192,24 @@ CREATE TABLE wiki_handles (
 );
 CREATE INDEX wiki_handles_page ON wiki_handles(page_id);
 CREATE INDEX wiki_handles_target ON wiki_handles(target_id);
+
+-- Conversation quizzes ("flows", e.g. « Taxer, c'est voler ? »): the whole script as one JSON document,
+-- the address of the page that shows it, and every saved version (so an earlier one can be brought back).
+CREATE TABLE flows (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  url TEXT NOT NULL,
+  config TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE flow_revisions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  flow_id INTEGER NOT NULL REFERENCES flows(id) ON DELETE CASCADE,
+  author_id INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
+  note TEXT NULL,
+  config TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX flow_revisions_flow ON flow_revisions(flow_id);
