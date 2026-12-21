@@ -10,7 +10,7 @@ if (PHP_SAPI === 'cli-server' && Uploads::serveDev()) {
 }
 
 $router = new Router();
-foreach (['auth', 'me', 'content', 'members', 'applications', 'quiz', 'admin'] as $group) {
+foreach (['auth', 'me', 'content', 'wiki', 'members', 'applications', 'quiz', 'admin'] as $group) {
     require __DIR__ . "/routes/$group.php";
 }
 $router->dispatch(Http::method(), Http::path());

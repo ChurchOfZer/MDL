@@ -160,3 +160,35 @@ CREATE TABLE throttle (
 
 INSERT INTO settings (id, intro, welcome_start, welcome_end, updated_at)
 VALUES (1, 'Validez les questionnaires « Droit Naturel » et « École Autrichienne » pour devenir membre certifié du mouvement.', 'Bienvenue', ' !', datetime('now'));
+
+-- Wiki: pages, their images (in display order) and their handles (links to other pages, drawn around the page).
+CREATE TABLE wiki_pages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  author_id INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  keyword TEXT NULL,
+  slug TEXT NOT NULL UNIQUE,
+  body TEXT NOT NULL,
+  published INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE wiki_images (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  page_id INTEGER NOT NULL REFERENCES wiki_pages(id) ON DELETE CASCADE,
+  url TEXT NOT NULL,
+  caption TEXT NULL,
+  position INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX wiki_images_page ON wiki_images(page_id);
+
+CREATE TABLE wiki_handles (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  page_id INTEGER NOT NULL REFERENCES wiki_pages(id) ON DELETE CASCADE,
+  target_id INTEGER NOT NULL REFERENCES wiki_pages(id) ON DELETE CASCADE,
+  side TEXT NOT NULL,
+  position INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX wiki_handles_page ON wiki_handles(page_id);
+CREATE INDEX wiki_handles_target ON wiki_handles(target_id);

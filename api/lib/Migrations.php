@@ -16,10 +16,22 @@ final class Migrations
         ['resources', 'position', 'INT NOT NULL DEFAULT 0 AFTER description', 'INTEGER NOT NULL DEFAULT 0'],
     ];
 
-    /** @return string[] the changes made, e.g. ["questions.image_url"] */
+    /** Tables added after the first release, created from schema/*.sql (in this order, for the foreign keys). */
+    private const TABLES = ['wiki_pages', 'wiki_images', 'wiki_handles'];
+
+    /** @return string[] the changes made, e.g. ["questions.image_url", "table wiki_pages"] */
     public static function run(): array
     {
         $done = [];
+        foreach (self::TABLES as $table) {
+            if (self::hasTable($table)) {
+                continue;
+            }
+            foreach (self::statementsFor($table) as $statement) {
+                Db::pdo()->exec($statement);
+            }
+            $done[] = "table $table";
+        }
         foreach (self::COLUMNS as [$table, $column, $mysql, $sqlite]) {
             if (self::hasColumn($table, $column)) {
                 continue;
@@ -42,6 +54,32 @@ final class Migrations
                 Db::exec('UPDATE resources SET position = ? WHERE id = ?', [$i, (int) $id]);
             }
         });
+    }
+
+    private static function hasTable(string $table): bool
+    {
+        if (Db::isSqlite()) {
+            return (bool) Db::val("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?", [$table]);
+        }
+        return (bool) Db::val(
+            'SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
+            [$table]
+        );
+    }
+
+    /** The CREATE TABLE statement of a table in the schema file, followed by its CREATE INDEX statements (SQLite). */
+    private static function statementsFor(string $table): array
+    {
+        $sql = (string) file_get_contents(dirname(__DIR__) . '/schema/' . (Db::isSqlite() ? 'sqlite.sql' : 'mysql.sql'));
+        $sql = preg_replace('/^--.*$/m', '', $sql) ?? '';
+        $found = array_values(array_filter(
+            array_map('trim', preg_split('/;\s*\n/', $sql) ?: []),
+            static fn(string $s): bool => (bool) preg_match('/^CREATE (TABLE ' . $table . ' \(|INDEX \w+ ON ' . $table . '\()/', $s)
+        ));
+        if (!$found || !str_starts_with($found[0], 'CREATE TABLE')) {
+            throw new RuntimeException("Table $table not found in the schema file");
+        }
+        return $found;
     }
 
     private static function hasColumn(string $table, string $column): bool

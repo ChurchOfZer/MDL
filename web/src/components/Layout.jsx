@@ -8,7 +8,10 @@ import { Button, Spinner } from './ui.jsx';
 
 const PUBLIC_LINKS = [
   { to: '/', label: 'Accueil', end: true },
+  // A separate app in its own folder on the server, not a page of this site: a plain link, not a router link.
+  { href: '/QuizLiberal/', label: 'Quiz' },
   { to: '/blog', label: 'Blog' },
+  { to: '/wiki', label: 'Wiki' },
   { to: '/liens', label: 'Liens' },
   { to: '/membres', label: 'Membres' },
 ];
@@ -36,6 +39,11 @@ function navClass({ isActive }) {
   return `rounded-lg px-3 py-2 text-[0.9375rem] font-medium transition-colors ${isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink'}`;
 }
 
+function NavItem({ link }) {
+  if (link.href) return <a href={link.href} className={navClass({ isActive: false })}>{link.label}</a>;
+  return <NavLink to={link.to} end={link.end} className={navClass}>{link.label}</NavLink>;
+}
+
 function Header() {
   const { user } = useSession();
   const { pathname } = useLocation();
@@ -51,7 +59,7 @@ function Header() {
           <span className="hidden font-display text-[15px] font-bold leading-tight min-[400px]:block">Mouvement<br className="sm:hidden" /> des Libertariens</span>
         </Link>
         <nav className="ml-4 hidden items-center gap-0.5 lg:flex" aria-label="Navigation principale">
-          {links.map((l) => <NavLink key={l.to} to={l.to} end={l.end} className={navClass}>{l.label}</NavLink>)}
+          {links.map((l) => <NavItem key={l.to || l.href} link={l} />)}
         </nav>
         <div className="ml-auto flex items-center gap-2">
           {user ? (
@@ -70,7 +78,7 @@ function Header() {
       {open && (
         <nav id="mobile-nav" className="rise border-t border-line bg-surface lg:hidden" aria-label="Navigation mobile">
           <div className="page flex flex-col gap-1 py-3">
-            {links.map((l) => <NavLink key={l.to} to={l.to} end={l.end} className={navClass}>{l.label}</NavLink>)}
+            {links.map((l) => <NavItem key={l.to || l.href} link={l} />)}
             {!user && <NavLink to="/connexion" className={navClass}>Connexion</NavLink>}
           </div>
         </nav>
@@ -169,6 +177,7 @@ function Footer() {
         <nav className="grid grid-cols-2 gap-x-10 gap-y-2 text-sm" aria-label="Pied de page">
           <Link to="/blog" className="text-muted hover:text-ink">Blog</Link>
           <Link to="/membres" className="text-muted hover:text-ink">Membres</Link>
+          <Link to="/wiki" className="text-muted hover:text-ink">Wiki</Link>
           <Link to="/liens" className="text-muted hover:text-ink">Liens</Link>
           <Link to="/adherer" className="text-muted hover:text-ink">Adhérer</Link>
         </nav>

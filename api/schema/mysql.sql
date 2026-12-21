@@ -181,3 +181,40 @@ CREATE TABLE throttle (
 
 INSERT INTO settings (id, intro, welcome_start, welcome_end, updated_at)
 VALUES (1, 'Validez les questionnaires « Droit Naturel » et « École Autrichienne » pour devenir membre certifié du mouvement.', 'Bienvenue', ' !', NOW());
+
+-- Wiki: pages, their images (in display order) and their handles (links to other pages, drawn around the page).
+CREATE TABLE wiki_pages (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  author_id INT UNSIGNED NULL,
+  title VARCHAR(200) NOT NULL,
+  keyword VARCHAR(80) NULL,
+  slug VARCHAR(220) NOT NULL,
+  body MEDIUMTEXT NOT NULL,
+  published TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  UNIQUE KEY wiki_pages_slug (slug),
+  CONSTRAINT wiki_pages_author_fk FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE wiki_images (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  page_id INT UNSIGNED NOT NULL,
+  url VARCHAR(500) NOT NULL,
+  caption VARCHAR(200) NULL,
+  position INT NOT NULL DEFAULT 0,
+  KEY wiki_images_page (page_id),
+  CONSTRAINT wiki_images_page_fk FOREIGN KEY (page_id) REFERENCES wiki_pages(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE wiki_handles (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  page_id INT UNSIGNED NOT NULL,
+  target_id INT UNSIGNED NOT NULL,
+  side VARCHAR(6) NOT NULL,
+  position INT NOT NULL DEFAULT 0,
+  KEY wiki_handles_page (page_id),
+  KEY wiki_handles_target (target_id),
+  CONSTRAINT wiki_handles_page_fk FOREIGN KEY (page_id) REFERENCES wiki_pages(id) ON DELETE CASCADE,
+  CONSTRAINT wiki_handles_target_fk FOREIGN KEY (target_id) REFERENCES wiki_pages(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

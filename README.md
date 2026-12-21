@@ -26,7 +26,8 @@ mdl/
 
 ## What the site does
 
-- **Public**: home and manifesto, blog, links, a member directory (public profiles only), and the application form.
+- **Public**: home and manifesto, blog, wiki, links, a member directory (public profiles only), and the application form.
+- **Wiki** (`/wiki`): a table of contents of keywords. A keyword opens its page (title, Markdown text, image grid) in a box over the table. Dots on the edges of the box are handles to related pages: hovering one (or focusing it, or a first tap on a phone) shows a preview, and clicking the preview replaces the page. Administrators manage pages in Gestion > Wiki: images are web addresses (https://) or uploaded files, and a page can have any number of handles (up to 40), each placed on a side of the box.
 - **Applications**: the applicant confirms their email, then every porte-parole must approve (one refusal rejects). On acceptance, the applicant gets a personal signup link. Certified members can co-opt candidates directly.
 - **Questionnaires**: two domains (Droit Naturel, École Autrichienne) and two levels (Bases Acquises, Sait Analyser). Questions are drawn in proportion to their difficulty, the timer runs on the server, and grading happens on the server. Both domains at "Sait Analyser" make a member *Membre certifié* automatically.
 - **Member badge**: the target-and-arrow logo is drawn as an SVG whose rings light up with the member's levels. The top half of each ring is Droit Naturel, the bottom half École Autrichienne. It replaces the ten 480 KB JPEGs.

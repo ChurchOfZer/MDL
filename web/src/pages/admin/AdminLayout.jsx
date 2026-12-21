@@ -17,6 +17,7 @@ export default function AdminLayout() {
     roles.isAdmin && { to: 'parametres', label: 'Paramètres', icon: 'sliders' },
     roles.isAdmin && { to: 'articles', label: 'Articles', icon: 'book' },
     roles.isAdmin && { to: 'liens', label: 'Liens', icon: 'link' },
+    roles.isAdmin && { to: 'wiki', label: 'Wiki', icon: 'nodes' },
   ].filter(Boolean);
   if (pathname.replace(/\/$/, '') === '/gestion') return <Navigate to={tabs[0].to} replace />;
 

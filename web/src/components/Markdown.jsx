@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
+import { useNavigate } from 'react-router';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import { assetUrl } from '../lib/api.js';
+import { BASE, assetUrl } from '../lib/api.js';
 
 marked.setOptions({ gfm: true, breaks: true });
 
@@ -19,6 +20,22 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
 });
 
 export function Markdown({ source, className = '' }) {
+  const navigate = useNavigate();
   const html = useMemo(() => DOMPurify.sanitize(marked.parse(source || '')), [source]);
-  return <div className={`prose-mdl ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
+
+  // A link to another page of the site (e.g. "/wiki/propriete") opens inside the app instead of reloading it.
+  const onClick = (e) => {
+    const a = e.target.closest?.('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+    const url = new URL(a.getAttribute('href'), window.location.href);
+    const base = BASE.replace(/\/$/, '');
+    if (url.origin !== window.location.origin || !url.pathname.startsWith(`${base}/`)) return;
+    const path = url.pathname.slice(base.length);
+    if (/^\/(api|uploads)(\/|$)/.test(path)) return;
+    e.preventDefault();
+    navigate(path + url.search + url.hash);
+  };
+
+  // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+  return <div className={`prose-mdl ${className}`} onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />;
 }
