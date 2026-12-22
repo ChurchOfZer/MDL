@@ -11,6 +11,7 @@ const PUBLIC_LINKS = [
   // Separate apps in their own folders on the server, not pages of this site: plain links, not router links.
   { href: '/QuizLiberal/', label: 'Quiz' },
   { href: '/TaxerVoler/', label: 'Taxer\u00A0=\u00A0Voler\u00A0?' }, // non-breaking spaces: stays on one line
+  { href: '/Naufrages/', label: 'Naufrages' },
   { to: '/blog', label: 'Blog' },
   { to: '/wiki', label: 'Wiki' },
   { to: '/liens', label: 'Liens' },
@@ -37,8 +38,8 @@ export function PageSpinner() {
 }
 
 function navClass({ isActive }) {
-  // Slightly tighter from lg to xl, where the full bar just fits.
-  return `rounded-lg px-3 py-2 lg:px-2.5 xl:px-3 text-[0.9375rem] font-medium transition-colors ${isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink'}`;
+  // Slightly tighter in the full bar, so that every link fits on one line.
+  return `rounded-lg px-3 py-2 nav:px-2.5 text-[0.9375rem] font-medium transition-colors ${isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink'}`;
 }
 
 function NavItem({ link }) {
@@ -60,7 +61,7 @@ function Header() {
           <Mark size={36} levels={{ DN: 'SA', EA: 'SA' }} label="Mouvement des Libertariens" />
           <span className="hidden font-display text-[15px] font-bold leading-tight min-[400px]:block">Mouvement<br className="sm:hidden" /> des Libertariens</span>
         </Link>
-        <nav className="ml-4 hidden items-center gap-0.5 lg:flex" aria-label="Navigation principale">
+        <nav className="ml-4 hidden items-center gap-0.5 nav:flex" aria-label="Navigation principale">
           {links.map((l) => <NavItem key={l.to || l.href} link={l} />)}
         </nav>
         <div className="ml-auto flex items-center gap-2">
@@ -72,13 +73,13 @@ function Header() {
               <Button to="/adherer" variant="primary">Adhérer</Button>
             </>
           )}
-          <button className="btn btn-ghost btn-icon lg:hidden" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="mobile-nav" aria-label="Menu">
+          <button className="btn btn-ghost btn-icon nav:hidden" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="mobile-nav" aria-label="Menu">
             <Icon name={open ? 'x' : 'menu'} size={20} />
           </button>
         </div>
       </div>
       {open && (
-        <nav id="mobile-nav" className="rise border-t border-line bg-surface lg:hidden" aria-label="Navigation mobile">
+        <nav id="mobile-nav" className="rise border-t border-line bg-surface nav:hidden" aria-label="Navigation mobile">
           <div className="page flex flex-col gap-1 py-3">
             {links.map((l) => <NavItem key={l.to || l.href} link={l} />)}
             {!user && <NavLink to="/connexion" className={navClass}>Connexion</NavLink>}
