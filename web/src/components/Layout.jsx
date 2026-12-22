@@ -10,7 +10,7 @@ const PUBLIC_LINKS = [
   { to: '/', label: 'Accueil', end: true },
   // Separate apps in their own folders on the server, not pages of this site: plain links, not router links.
   { href: '/QuizLiberal/', label: 'Quiz' },
-  { href: '/TaxerVoler/', label: 'TaxerVoler' },
+  { href: '/TaxerVoler/', label: 'Taxer\u00A0=\u00A0Voler\u00A0?' }, // non-breaking spaces: stays on one line
   { to: '/blog', label: 'Blog' },
   { to: '/wiki', label: 'Wiki' },
   { to: '/liens', label: 'Liens' },
@@ -37,7 +37,8 @@ export function PageSpinner() {
 }
 
 function navClass({ isActive }) {
-  return `rounded-lg px-3 py-2 text-[0.9375rem] font-medium transition-colors ${isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink'}`;
+  // Slightly tighter from lg to xl, where the full bar just fits.
+  return `rounded-lg px-3 py-2 lg:px-2.5 xl:px-3 text-[0.9375rem] font-medium transition-colors ${isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink'}`;
 }
 
 function NavItem({ link }) {
