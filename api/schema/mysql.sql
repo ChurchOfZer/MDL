@@ -242,3 +242,29 @@ CREATE TABLE flow_revisions (
   CONSTRAINT flow_revisions_flow_fk FOREIGN KEY (flow_id) REFERENCES flows(id) ON DELETE CASCADE,
   CONSTRAINT flow_revisions_author_fk FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- « Mèmes Libres »: a public gallery of images, grouped in albums (usually one per uploaded folder).
+-- `hash` identifies the file as it was sent, so that sending a folder again skips the images already there.
+CREATE TABLE meme_albums (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE memes (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  album_id INT UNSIGNED NULL,
+  author_id INT UNSIGNED NULL,
+  title VARCHAR(200) NOT NULL,
+  url VARCHAR(200) NOT NULL,
+  thumb_url VARCHAR(200) NOT NULL,
+  width INT NOT NULL,
+  height INT NOT NULL,
+  hash CHAR(40) NOT NULL,
+  position INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  UNIQUE KEY memes_hash (hash),
+  KEY memes_album (album_id),
+  CONSTRAINT memes_album_fk FOREIGN KEY (album_id) REFERENCES meme_albums(id) ON DELETE SET NULL,
+  CONSTRAINT memes_author_fk FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

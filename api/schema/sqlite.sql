@@ -213,3 +213,26 @@ CREATE TABLE flow_revisions (
   created_at TEXT NOT NULL
 );
 CREATE INDEX flow_revisions_flow ON flow_revisions(flow_id);
+
+-- « Mèmes Libres »: a public gallery of images, grouped in albums (usually one per uploaded folder).
+-- `hash` identifies the file as it was sent, so that sending a folder again skips the images already there.
+CREATE TABLE meme_albums (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE memes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  album_id INTEGER NULL REFERENCES meme_albums(id) ON DELETE SET NULL,
+  author_id INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  url TEXT NOT NULL,
+  thumb_url TEXT NOT NULL,
+  width INTEGER NOT NULL,
+  height INTEGER NOT NULL,
+  hash TEXT NOT NULL UNIQUE,
+  position INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX memes_album ON memes(album_id);

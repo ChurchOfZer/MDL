@@ -14,6 +14,7 @@ const PUBLIC_LINKS = [
   { href: '/Naufrages/', label: 'Naufrages' },
   { to: '/blog', label: 'Blog' },
   { to: '/wiki', label: 'Wiki' },
+  { to: '/memes', label: 'Mèmes\u00A0Libres' },
   { to: '/liens', label: 'Liens' },
   { to: '/membres', label: 'Membres' },
 ];
@@ -39,7 +40,7 @@ export function PageSpinner() {
 
 function navClass({ isActive }) {
   // Slightly tighter in the full bar, so that every link fits on one line.
-  return `rounded-lg px-3 py-2 nav:px-2.5 text-[0.9375rem] font-medium transition-colors ${isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink'}`;
+  return `rounded-lg px-3 py-2 nav:px-2 text-[0.9375rem] font-medium transition-colors ${isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink'}`;
 }
 
 function NavItem({ link }) {
@@ -61,7 +62,7 @@ function Header() {
           <Mark size={36} levels={{ DN: 'SA', EA: 'SA' }} label="Mouvement des Libertariens" />
           <span className="hidden font-display text-[15px] font-bold leading-tight min-[400px]:block">Mouvement<br className="sm:hidden" /> des Libertariens</span>
         </Link>
-        <nav className="ml-4 hidden items-center gap-0.5 nav:flex" aria-label="Navigation principale">
+        <nav className="ml-2 hidden items-center nav:flex" aria-label="Navigation principale">
           {links.map((l) => <NavItem key={l.to || l.href} link={l} />)}
         </nav>
         <div className="ml-auto flex items-center gap-2">
@@ -181,6 +182,7 @@ function Footer() {
           <Link to="/blog" className="text-muted hover:text-ink">Blog</Link>
           <Link to="/membres" className="text-muted hover:text-ink">Membres</Link>
           <Link to="/wiki" className="text-muted hover:text-ink">Wiki</Link>
+          <Link to="/memes" className="text-muted hover:text-ink">Mèmes Libres</Link>
           <Link to="/liens" className="text-muted hover:text-ink">Liens</Link>
           <Link to="/adherer" className="text-muted hover:text-ink">Adhérer</Link>
         </nav>

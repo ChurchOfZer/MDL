@@ -37,6 +37,8 @@ const LinksAdmin = lazy(() => import('./pages/admin/LinksAdmin.jsx'));
 const Wiki = lazy(() => import('./pages/Wiki.jsx'));
 const WikiAdmin = lazy(() => import('./pages/admin/WikiAdmin.jsx'));
 const WikiEditor = lazy(() => import('./pages/admin/WikiEditor.jsx'));
+const Memes = lazy(() => import('./pages/Memes.jsx'));
+const MemesAdmin = lazy(() => import('./pages/admin/MemesAdmin.jsx'));
 const FlowsAdmin = lazy(() => import('./pages/admin/FlowsAdmin.jsx'));
 const FlowEditor = lazy(() => import('./pages/admin/FlowEditor.jsx'));
 
@@ -61,6 +63,7 @@ createRoot(document.getElementById('root')).render(
               <Route path="liens" element={<Links />} />
               <Route path="wiki" element={<Wiki />} />
               <Route path="wiki/:slug" element={<Wiki />} />
+              <Route path="memes" element={<Memes />} />
               <Route path="membres" element={<Members />} />
               <Route path="adherer" element={<Apply />} />
               <Route path="candidature/verifier/:token" element={<VerifyEmail />} />
@@ -84,6 +87,7 @@ createRoot(document.getElementById('root')).render(
                   <Route path="wiki" element={<WikiAdmin />} />
                   <Route path="wiki/nouveau" element={<WikiEditor />} />
                   <Route path="wiki/:id" element={<WikiEditor />} />
+                  <Route path="memes" element={<MemesAdmin />} />
                   <Route path="conversations" element={<FlowsAdmin />} />
                   <Route path="conversations/:slug" element={<FlowEditor />} />
                 </Route>

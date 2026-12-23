@@ -26,8 +26,9 @@ mdl/
 
 ## What the site does
 
-- **Public**: home and manifesto, blog, wiki, links, a member directory (public profiles only), and the application form.
+- **Public**: home and manifesto, blog, wiki, meme gallery, links, a member directory (public profiles only), and the application form.
 - **Wiki** (`/wiki`): a table of contents of keywords. A keyword opens its page (title, Markdown text, image grid) in a box over the table. Dots on the edges of the box are handles to related pages: hovering one (or focusing it, or a first tap on a phone) shows a preview, and clicking the preview replaces the page. Administrators manage pages in Gestion > Wiki: images are web addresses (https://) or uploaded files, and a page can have any number of handles (up to 40), each placed on a side of the box.
+- **Mèmes Libres** (`/memes`): a public image gallery, by album, with a search on titles. An image opens full screen (arrows, swipe, download, link to copy); the album and the image are in the address, so both can be shared. Administrators manage it in Gestion > Mèmes: they drop or choose images and whole folders (subfolders included), and each folder becomes an album, whose name can be changed before sending. Images are sent one by one, so a failure only concerns its own file; sending a folder again skips the images already there. The server keeps a version of at most 2000 pixels and a thumbnail, not the original file (JPG, PNG, GIF or WebP, 20 MB maximum; GIFs stay animated). Images can then be renamed, moved to another album or deleted, several at a time.
 - **Applications**: the applicant confirms their email, then every porte-parole must approve (one refusal rejects). On acceptance, the applicant gets a personal signup link. Certified members can co-opt candidates directly.
 - **Questionnaires**: two domains (Droit Naturel, École Autrichienne) and two levels (Bases Acquises, Sait Analyser). Questions are drawn in proportion to their difficulty, the timer runs on the server, and grading happens on the server. Both domains at "Sait Analyser" make a member *Membre certifié* automatically.
 - **Member badge**: the target-and-arrow logo is drawn as an SVG whose rings light up with the member's levels. The top half of each ring is Droit Naturel, the bottom half École Autrichienne. It replaces the ten 480 KB JPEGs.
@@ -82,7 +83,7 @@ On the server, the site folder looks like this:
 ├─ mdl-config.php     domain, database name/user, email settings (no passwords)
 ├─ mdl-secrets.php    passwords only, created by you
 ├─ mdl-storage/       error log
-└─ public_html/       the site (index.html, assets/), the API (api/), blog images (uploads/)
+└─ public_html/       the site (index.html, assets/), the API (api/), blog, wiki and meme images (uploads/)
 ```
 
 ### 1. Prepare the hosting (once, in Site Tools)

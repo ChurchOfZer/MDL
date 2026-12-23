@@ -1,0 +1,108 @@
+<?php
+declare(strict_types=1);
+
+/** @var Router $router */
+
+// ---- « Mèmes Libres » ---------------------------------------------------------
+
+$router->get('/memes', static fn(): array => ['albums' => Memes::albums(Auth::isAdmin()), 'memes' => Memes::list()]);
+
+/**
+ * Prepares a batch: the albums it needs (created if missing) and where its images go in the gallery.
+ * The images are then sent one by one, so a large folder never depends on a single huge request.
+ */
+$router->post('/admin/memes/batch', static function (): array {
+    Auth::requireAdmin();
+    $in = Http::input();
+    $v = new V($in);
+    $count = $v->int('count', 1, Memes::MAX_BULK);
+    $names = $in['albums'] ?? [];
+    if (!is_array($names) || !array_is_list($names) || count($names) > 500) {
+        $v->error('albums', 'Liste d\'albums invalide.');
+        $names = [];
+    }
+    foreach ($names as $name) {
+        if (!is_string($name) || trim($name) === '' || mb_strlen(trim($name)) > 120) {
+            $v->error('albums', 'Nom d\'album invalide (120 caractères maximum).');
+        }
+    }
+    $v->check();
+    return Db::tx(static fn(): array => [
+        'albums' => array_map(static fn(string $n): int => Memes::albumNamed(trim($n)), $names),
+        'position' => Memes::reserve($count),
+    ]);
+});
+
+$router->post('/admin/memes', static function (): array {
+    $admin = Auth::requireAdmin();
+    $v = new V(Http::input());
+    $title = $v->str('title', 1, 200);
+    $position = $v->int('position', -2_000_000_000, 2_000_000_000, false);
+    $v->check();
+    [$meme, $duplicate] = Memes::add($_FILES['file'] ?? [], $title, Memes::albumId($_POST['album_id'] ?? null), $position, (int) $admin['id']);
+    return $duplicate ? ['meme' => $meme, 'duplicate' => true] : Http::created(['meme' => $meme, 'duplicate' => false]);
+});
+
+$router->put('/admin/memes/move', static function (): array {
+    Auth::requireAdmin();
+    $ids = Memes::ids();
+    $album = Memes::albumId(Http::input()['album_id'] ?? null);
+    foreach (array_chunk($ids, 500) as $chunk) {
+        Db::exec('UPDATE memes SET album_id = ? WHERE id IN (' . Db::placeholders($chunk) . ')', [$album, ...$chunk]);
+    }
+    return ['ok' => true];
+});
+
+$router->post('/admin/memes/delete', static function (): array {
+    Auth::requireAdmin();
+    return ['deleted' => Memes::delete(Memes::ids())];
+});
+
+$router->put('/admin/memes/{id}', static function (string $id): array {
+    Auth::requireAdmin();
+    if (!Memes::find((int) $id)) {
+        throw HttpError::notFound('Image introuvable.');
+    }
+    $v = new V(Http::input());
+    $title = $v->str('title', 1, 200);
+    $v->check();
+    Db::update('memes', ['title' => $title], 'id = ?', [(int) $id]);
+    return ['meme' => Memes::find((int) $id)];
+});
+
+$albumName = static function (int $selfId): string {
+    $v = new V(Http::input());
+    $name = $v->str('name', 1, 120);
+    $v->check();
+    $other = Memes::findAlbum($name);
+    if ($other !== null && $other !== $selfId) {
+        throw new HttpError(422, 'Un album porte déjà ce nom.', ['name' => 'Un album porte déjà ce nom.']);
+    }
+    return $name;
+};
+
+$router->post('/admin/meme-albums', static function () use ($albumName): array {
+    Auth::requireAdmin();
+    return Http::created(['id' => Memes::albumNamed($albumName(0))]);
+});
+
+$router->put('/admin/meme-albums/{id}', static function (string $id) use ($albumName): array {
+    Auth::requireAdmin();
+    $id = (int) $id;
+    if (!Db::val('SELECT id FROM meme_albums WHERE id = ?', [$id])) {
+        throw HttpError::notFound('Album introuvable.');
+    }
+    Db::update('meme_albums', ['name' => $albumName($id)], 'id = ?', [$id]);
+    return ['ok' => true];
+});
+
+// Its images stay in the gallery without an album, unless "images": true asks to delete them too.
+$router->delete('/admin/meme-albums/{id}', static function (string $id): array {
+    Auth::requireAdmin();
+    $id = (int) $id;
+    if (Util::bool(Http::input()['images'] ?? false)) {
+        Memes::delete(array_map('intval', array_column(Db::all('SELECT id FROM memes WHERE album_id = ?', [$id]), 'id')));
+    }
+    Db::exec('DELETE FROM meme_albums WHERE id = ?', [$id]);
+    return ['ok' => true];
+});

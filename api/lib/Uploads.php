@@ -1,7 +1,10 @@
 <?php
 declare(strict_types=1);
 
-/** Blog images: validated as real images, renamed randomly, stored under uploads/YYYY/MM/. */
+/**
+ * The uploads folder. Blog and wiki images are validated as real images, renamed randomly and stored under
+ * uploads/YYYY/MM/. Memes manage their own sizes (see Memes) and use the helpers below.
+ */
 final class Uploads
 {
     private const MAX_BYTES = 6 * 1024 * 1024;
@@ -32,7 +35,48 @@ final class Uploads
             throw new RuntimeException("Could not store upload in $dest");
         }
         // Relative to the site folder ("uploads/…"), so content keeps working if the site moves.
-        return rtrim((string) Config::get('uploads_url', 'uploads'), '/') . "/$sub/$name";
+        return self::url("$sub/$name");
+    }
+
+    /** A new random path in a subfolder of uploads (created if needed), without extension: "memes/2026/12/3f9c…". */
+    public static function newPath(string $sub): string
+    {
+        $dir = self::dir() . "/$sub";
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new RuntimeException("Could not create $dir");
+        }
+        return "$sub/" . bin2hex(random_bytes(10));
+    }
+
+    public static function write(string $path, string $bytes): void
+    {
+        if (file_put_contents(self::dir() . "/$path", $bytes) !== strlen($bytes)) {
+            throw new RuntimeException("Could not store upload in $path");
+        }
+    }
+
+    /** Address of a stored path, relative to the site folder: "uploads/memes/…". */
+    public static function url(string $path): string
+    {
+        return self::urlRoot() . "/$path";
+    }
+
+    /** Deletes a stored file from its address. A file already gone is not an error. */
+    public static function delete(string $url): void
+    {
+        $root = self::urlRoot() . '/';
+        if (!str_starts_with($url, $root) || str_contains($url, '..')) {
+            return;
+        }
+        $file = self::dir() . '/' . substr($url, strlen($root));
+        if (is_file($file)) {
+            @unlink($file);
+        }
+    }
+
+    private static function urlRoot(): string
+    {
+        return rtrim((string) Config::get('uploads_url', 'uploads'), '/');
     }
 
     private static function dir(): string
