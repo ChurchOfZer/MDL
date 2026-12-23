@@ -257,6 +257,7 @@ CREATE TABLE memes (
   album_id INT UNSIGNED NULL,
   author_id INT UNSIGNED NULL,
   title VARCHAR(200) NOT NULL,
+  description VARCHAR(2000) NOT NULL DEFAULT '',
   url VARCHAR(200) NOT NULL,
   thumb_url VARCHAR(200) NOT NULL,
   width INT NOT NULL,

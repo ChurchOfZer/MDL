@@ -147,6 +147,7 @@ final class Memes
             'id' => (int) $m['id'],
             'album_id' => $m['album_id'] === null ? null : (int) $m['album_id'],
             'title' => $m['title'],
+            'description' => $m['description'],
             'url' => $m['url'],
             'thumb' => $m['thumb_url'],
             'width' => (int) $m['width'],

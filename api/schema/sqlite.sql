@@ -228,6 +228,7 @@ CREATE TABLE memes (
   album_id INTEGER NULL REFERENCES meme_albums(id) ON DELETE SET NULL,
   author_id INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
   title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
   url TEXT NOT NULL,
   thumb_url TEXT NOT NULL,
   width INTEGER NOT NULL,

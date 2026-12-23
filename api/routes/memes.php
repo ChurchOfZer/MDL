@@ -63,10 +63,14 @@ $router->put('/admin/memes/{id}', static function (string $id): array {
     if (!Memes::find((int) $id)) {
         throw HttpError::notFound('Image introuvable.');
     }
-    $v = new V(Http::input());
-    $title = $v->str('title', 1, 200);
+    $in = Http::input();
+    $v = new V($in);
+    $set = ['title' => $v->str('title', 1, 200)];
+    if (array_key_exists('description', $in)) {
+        $set['description'] = $v->str('description', 0, 2000, false);
+    }
     $v->check();
-    Db::update('memes', ['title' => $title], 'id = ?', [(int) $id]);
+    Db::update('memes', $set, 'id = ?', [(int) $id]);
     return ['meme' => Memes::find((int) $id)];
 });
 

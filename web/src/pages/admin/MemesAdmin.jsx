@@ -279,13 +279,13 @@ function Collection({ data, reload }) {
     last.current = i;
   };
 
-  /** Runs an action from a dialog; closes it and refreshes the page if it worked. */
-  const act = async (fn, done) => {
+  /** Runs an action from a dialog; if it worked, closes it (or opens \`then\` instead) and refreshes the page. */
+  const act = async (fn, done, then = null) => {
     setBusy(true);
     try {
       await fn();
-      toast(done);
-      setDialog(null);
+      if (!then) toast(done); // the next image showing up says it was saved
+      setDialog(then);
       clear();
       await reload();
       return null;
@@ -353,8 +353,11 @@ function Collection({ data, reload }) {
                 <span className={`absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-md border ${on ? 'border-primary bg-primary text-white' : 'border-line-strong bg-surface/90 text-transparent'}`}><Icon name="check" size={15} strokeWidth={3} /></span>
               </button>
               <div className="mt-1 flex items-center gap-1">
-                <p className="min-w-0 flex-1 truncate text-xs text-muted" title={m.title}>{m.title}</p>
-                <Button variant="ghost" size="sm" icon="edit" aria-label={`Renommer « ${m.title} »`} title="Renommer" onClick={() => setDialog({ meme: m })} />
+                <div className="min-w-0 flex-1 text-xs text-muted">
+                  <p className="truncate" title={m.title}>{m.title}</p>
+                  <p className={`truncate ${m.description ? '' : 'italic opacity-70'}`} title={m.description || undefined}>{m.description || 'Sans description'}</p>
+                </div>
+                <Button variant="ghost" size="sm" icon="edit" aria-label={`Modifier « ${m.title} »`} title="Titre et description" onClick={() => setDialog({ meme: m })} />
               </div>
             </li>
           );
@@ -365,8 +368,10 @@ function Collection({ data, reload }) {
         list="meme-album-names" confirmLabel="Déplacer" hint="Un album existant ou un nouveau nom. Laissez vide pour ne mettre les images dans aucun album." />
       <NameDialog open={dialog === 'rename'} title="Renommer l'album" label="Nom de l'album" initial={album?.name} busy={busy} onClose={() => setDialog(null)}
         onSave={(name) => act(() => api(`/admin/meme-albums/${album.id}`, { method: 'PUT', body: { name } }), 'Album renommé')} />
-      <NameDialog open={!!dialog?.meme} title="Renommer l'image" label="Titre" maxLength={200} initial={dialog?.meme?.title} busy={busy} onClose={() => setDialog(null)}
-        onSave={(title) => act(() => api(`/admin/memes/${dialog.meme.id}`, { method: 'PUT', body: { title } }), 'Titre enregistré')} />
+      {dialog?.meme && (
+        <MemeDialog key={dialog.meme.id} meme={dialog.meme} next={shown[shown.findIndex((m) => m.id === dialog.meme.id) + 1]} busy={busy} onClose={() => setDialog(null)}
+          onSave={(body, next) => act(() => api(`/admin/memes/${dialog.meme.id}`, { method: 'PUT', body }), 'Image enregistrée', next && { meme: next })} />
+      )}
       <Confirm open={dialog === 'delete'} onClose={() => setDialog(null)} busy={busy} tone="danger" confirmLabel="Supprimer" title={`Supprimer ${images(ids.length)}`}
         onConfirm={() => act(() => api('/admin/memes/delete', { method: 'POST', body: { ids } }), ids.length > 1 ? 'Images supprimées' : 'Image supprimée')}>
         <p>{ids.length > 1 ? 'Elles seront supprimées' : 'Elle sera supprimée'} définitivement de la galerie et du serveur.</p>
@@ -395,6 +400,38 @@ function NameDialog({ open, title, label, initial = '', hint, list, optional, ma
       <form onSubmit={save}>
         <Field label={label} htmlFor="meme-name" error={error} hint={hint}>
           <input id="meme-name" className="input" list={list} maxLength={maxLength} autoComplete="off" value={value} onChange={(e) => { setValue(e.target.value); setError(''); }} />
+        </Field>
+      </form>
+    </Modal>
+  );
+}
+
+/** Title and description of an image. « Enregistrer et suivante » goes through an album without leaving the window. */
+function MemeDialog({ meme, next, busy, onSave, onClose }) {
+  const [title, setTitle] = useState(meme.title);
+  const [description, setDescription] = useState(meme.description);
+  const [errors, setErrors] = useState({});
+  // The window puts the cursor in its first field; the title is usually right already, so go to the description.
+  useEffect(() => { const t = setTimeout(() => document.getElementById('meme-description')?.focus(), 0); return () => clearTimeout(t); }, []);
+  const save = async (then) => {
+    if (busy) return;
+    if (!title.trim()) { setErrors({ title: 'Ce champ est requis.' }); return; }
+    const failure = await onSave({ title: title.trim(), description: description.trim() }, then);
+    if (failure) setErrors(failure.fields || {});
+  };
+  return (
+    <Modal open onClose={onClose} title="Modifier l'image" footer={<>
+      <Button variant="secondary" onClick={onClose}>Annuler</Button>
+      {next && <Button variant="secondary" disabled={busy} onClick={() => save(next)}>Enregistrer et suivante</Button>}
+      <Button busy={busy} onClick={() => save(null)}>Enregistrer</Button>
+    </>}>
+      <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); save(null); }}>
+        <img src={assetUrl(meme.thumb)} alt="" className="mx-auto max-h-56 rounded-lg border border-line object-contain" />
+        <Field label="Titre" htmlFor="meme-title" error={errors.title}>
+          <input id="meme-title" className="input" maxLength={200} autoComplete="off" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </Field>
+        <Field label="Description" htmlFor="meme-description" error={errors.description} hint="Facultative. Affichée sous l'image, et prise en compte par la recherche : texte de l'image, personnes, thèmes…">
+          <textarea id="meme-description" className="input" rows={4} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
         </Field>
       </form>
     </Modal>

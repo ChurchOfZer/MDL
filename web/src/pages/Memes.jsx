@@ -4,10 +4,10 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { BASE, api, assetUrl } from '../lib/api.js';
 import { useLoad, useTitle } from '../lib/hooks.js';
 import { useSession } from '../lib/session.jsx';
-import { searchKey } from '../lib/format.js';
-import { masonry } from '../lib/memes.js';
+import { masonry, searchMemes } from '../lib/memes.js';
 import { Button, Empty, LoadError, Notice, PageHeader, Skeleton, Tabs, useToast } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
+import { Linkify } from '../components/Linkify.jsx';
 
 /** Public gallery. The album and the open image are in the address (?album=3&image=12), so both can be shared. */
 export default function Memes() {
@@ -23,10 +23,7 @@ export default function Memes() {
   const album = albums.find((a) => String(a.id) === params.get('album'));
   const albumId = album?.id;
   const memes = data?.memes;
-  const shown = useMemo(() => {
-    const q = searchKey(query.trim());
-    return (memes || []).filter((m) => (!albumId || m.album_id === albumId) && (!q || searchKey(m.title).includes(q)));
-  }, [memes, albumId, query]);
+  const shown = useMemo(() => searchMemes((memes || []).filter((m) => !albumId || m.album_id === albumId), query), [memes, albumId, query]);
 
   const go = (changes, options) => {
     const next = new URLSearchParams(params);
@@ -122,7 +119,7 @@ function Lightbox({ list, index, onClose, onMove }) {
       else if (e.key === 'ArrowRight') latest.current.move(1);
       else if (e.key === 'Tab') {
         // Keep the focus inside the window.
-        const items = [...box.current.querySelectorAll('a[href], button:not(:disabled)')];
+        const items = [...box.current.querySelectorAll('a[href], button:not(:disabled), [tabindex="0"]')];
         const at = items.indexOf(document.activeElement);
         if (e.shiftKey ? at <= 0 : at === items.length - 1) { e.preventDefault(); items[e.shiftKey ? items.length - 1 : 0].focus(); }
       }
@@ -163,7 +160,7 @@ function Lightbox({ list, index, onClose, onMove }) {
         <a href={assetUrl(meme.url)} download={`${meme.title.replace(/[\\/:*?"<>|]+/g, ' ').trim()}.${extension}`} className="btn btn-on-dark btn-sm btn-icon" aria-label="Télécharger l'image" title="Télécharger"><Icon name="download" size={16} /></a>
         <Button variant="on-dark" size="sm" icon="x" onClick={onClose} aria-label="Fermer" title="Fermer" />
       </div>
-      <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-20"
+      <div className={`relative flex min-h-0 flex-1 items-center justify-center px-2 [container-type:size] sm:px-20 ${meme.description ? 'pb-3' : 'pb-[max(1rem,env(safe-area-inset-bottom))]'}`}
         onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
         onTouchStart={(e) => { touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }}
         onTouchEnd={(e) => {
@@ -175,10 +172,16 @@ function Lightbox({ list, index, onClose, onMove }) {
         }}>
         {/* The size is known in advance: the thumbnail fills the frame until the full image arrives. */}
         <img key={meme.id} src={assetUrl(meme.url)} alt={meme.title} className="rounded-lg bg-white bg-cover"
-          style={{ aspectRatio: ratio, width: `min(100%, ${meme.width}px, calc((100dvh - 6rem) * ${ratio}))`, backgroundImage: `url("${assetUrl(meme.thumb)}")` }} />
-        {index > 0 && <button type="button" className={`${arrow} left-2 sm:left-5`} onClick={() => move(-1)} aria-label="Image précédente"><Icon name="chevron-left" size={24} /></button>}
-        {index < list.length - 1 && <button type="button" className={`${arrow} right-2 sm:right-5`} onClick={() => move(1)} aria-label="Image suivante"><Icon name="chevron-right" size={24} /></button>}
+          style={{ aspectRatio: ratio, width: `min(100%, ${meme.width}px, calc(100cqh * ${ratio}))`, backgroundImage: `url("${assetUrl(meme.thumb)}")` }} />
       </div>
+      {/* At mid-screen whatever the length of the description, so that they stay under the mouse. */}
+      {index > 0 && <button type="button" className={`${arrow} left-2 sm:left-5`} onClick={() => move(-1)} aria-label="Image précédente"><Icon name="chevron-left" size={24} /></button>}
+      {index < list.length - 1 && <button type="button" className={`${arrow} right-2 sm:right-5`} onClick={() => move(1)} aria-label="Image suivante"><Icon name="chevron-right" size={24} /></button>}
+      {meme.description && (
+        <div key={meme.id} tabIndex={0} role="region" aria-label="Description" className="max-h-[30dvh] shrink-0 overflow-y-auto border-t border-white/10 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-20">
+          <p className="mx-auto max-w-3xl whitespace-pre-line text-sm leading-relaxed text-white/85 [overflow-wrap:anywhere] sm:text-base [&_a]:text-white [&_a]:underline"><Linkify text={meme.description} /></p>
+        </div>
+      )}
     </div>,
     document.body
   );
