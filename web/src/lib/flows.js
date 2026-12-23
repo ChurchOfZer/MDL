@@ -1,6 +1,6 @@
 /*
   Conversation quizzes ("flows"), edited in Gestion › Conversations.
-  The format is described in flow-engine.js, next to the quiz page (e.g. /TaxerVoler/flow-engine.js).
+  The format is described in flow-engine.js, in web/public/conversations/_page/ (and next to each page of its own, e.g. /TaxerVoler/).
   check() applies the same rules as that file and as api/lib/Flows.php: change the three together.
 */
 
@@ -158,4 +158,58 @@ export function stepsByStage(config) {
     g.steps.push(n);
   }
   return [...groups, other].filter((g) => g.steps.length || g.stage);
+}
+
+/** The script a new conversation starts from: a question, two answers and an end, to be rewritten. */
+export function newScript(title) {
+  return {
+    format: 1,
+    meta: {
+      title,
+      eyebrow: 'Conversation simulée',
+      startLabel: 'Commencer la conversation',
+      howTitle: 'Comment ça marche',
+      how: [
+        'Répondez à chaque question : la suite de la conversation dépend de vos réponses.',
+        'Revenez en arrière à tout moment pour essayer une autre réponse.',
+        'Votre parcours reste dans votre navigateur : vous pouvez faire une pause et reprendre plus tard.',
+      ],
+      endEyebrow: 'Fin de la conversation',
+    },
+    stages: [{ id: 'conversation', label: 'Conversation' }],
+    start: 'debut',
+    nodes: [
+      {
+        id: 'debut',
+        label: 'Première question',
+        stage: 'conversation',
+        ask: 'Votre première question ?',
+        choices: [
+          { id: 'oui', label: 'Première réponse', next: 'fin' },
+          { id: 'non', label: 'Deuxième réponse', next: 'fin' },
+        ],
+      },
+      { id: 'fin', label: 'Fin', stage: 'conversation', end: true, title: 'Merci d\'avoir participé.', say: [{ text: 'Votre conclusion.' }] },
+    ],
+  };
+}
+
+/** A copy of the config whose images written relative to its page (images/x.png) also work on another page of the site. */
+export function withSiteImages(config, pageBase) {
+  const c = structuredClone(config);
+  const blocks = (list) => {
+    if (!Array.isArray(list)) return;
+    for (const b of list) {
+      if (typeof b?.image !== 'string' || !b.image || /^(\/|[a-z][a-z0-9+.-]*:)/i.test(b.image)) continue;
+      const url = new URL(b.image, pageBase);
+      b.image = url.pathname + url.search;
+    }
+  };
+  for (const n of c.nodes || []) {
+    blocks(n.say);
+    blocks(n.sayAgain);
+    for (const ch of n.choices || []) blocks(ch.reply);
+  }
+  if (Array.isArray(c.meta?.about)) for (const a of c.meta.about) blocks(a?.say);
+  return c;
 }

@@ -3,25 +3,25 @@ import { Link, useParams } from 'react-router';
 import { api } from '../../lib/api.js';
 import { useLoad, useTitle } from '../../lib/hooks.js';
 import { fmtDateTime, plural, searchKey } from '../../lib/format.js';
-import { check, makeId, plain, renameStep, stepOfMessage, stepsByStage, variablesOf } from '../../lib/flows.js';
-import { Button, Confirm, Empty, Field, LoadError, Notice, Skeleton, Spinner, Tabs, useToast } from '../../components/ui.jsx';
+import { check, makeId, plain, renameStep, stepOfMessage, stepsByStage, variablesOf, withSiteImages } from '../../lib/flows.js';
+import { Button, Confirm, Empty, Field, LoadError, Notice, Skeleton, Spinner, Switch, Tabs, useToast } from '../../components/ui.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { AdminOnly } from './AdminLayout.jsx';
-import { pageUrl } from './FlowsAdmin.jsx';
+import { draftKey, pageUrl } from './FlowsAdmin.jsx';
 import { BlocksEditor, StepEditor, StepSelect } from './FlowParts.jsx';
 
 /*
   Gestion › Conversations › one conversation. The whole script is edited as a draft in the browser (kept in
   localStorage until saved, so a closed tab loses nothing), checked as you type with the rules the server
   applies, and tried in the real page with « Tester » (the page, opened with ?apercu, shows the draft).
-  « Enregistrer » publishes it: the quiz page reads the saved version at every visit.
+  « Enregistrer » saves it: the quiz page reads the saved version at every visit. The « Publiée » switch says whether
+  visitors see the page; it acts at once and does not touch the script.
 */
 
 export default function FlowEditor() {
   return <AdminOnly><Editor /></AdminOnly>;
 }
 
-const draftKey = (slug) => `mdl.flow-draft.${slug}`;
 const stepName = (n) => (n ? n.label || n.id : '');
 
 function downloadJson(config, name) {
@@ -47,6 +47,7 @@ function Editor() {
   const [testing, setTesting] = useState(false);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [switching, setSwitching] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [recovered, setRecovered] = useState(null);
   const [askDiscard, setAskDiscard] = useState(false);
@@ -117,11 +118,24 @@ function Editor() {
       setSaved(JSON.stringify(draft));
       setNote('');
       try { localStorage.removeItem(draftKey(slug)); } catch { /* ignore */ }
-      toast('Enregistré : la page publique affiche cette version');
+      toast(r.flow.published ? 'Enregistré : la page publique affiche cette version' : 'Brouillon enregistré');
     } catch (e) {
       setSaveError(e.message);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const publish = async (published) => {
+    setSwitching(true);
+    try {
+      await api(`/admin/flows/${slug}/published`, { method: 'PUT', body: { published } });
+      setFlow((f) => ({ ...f, published }));
+      toast(!published ? 'Repassée en brouillon : les visiteurs ne la voient plus' : dirty ? 'Publiée, dans sa version enregistrée' : 'Conversation publiée');
+    } catch (e) {
+      toast(e.message, 'error');
+    } finally {
+      setSwitching(false);
     }
   };
 
@@ -145,13 +159,16 @@ function Editor() {
           </Link>
           <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{plain(draft.meta?.title) || flow.title}</h1>
           <p className="mt-1 text-sm text-muted">
-            Page publique : <a href={pageBase} target="_blank" rel="noopener" className="font-semibold text-link hover:underline">{flow.url}</a>
+            {flow.published ? 'Page publique' : 'Page, visible des administrateurs seulement'} : <a href={pageBase} target="_blank" rel="noopener" className="font-semibold text-link hover:underline">{flow.url}</a>
             {' '}· enregistrée le {fmtDateTime(flow.updated_at)}
           </p>
         </div>
-        <Button variant={testing ? 'primary' : 'secondary'} icon="eye" onClick={() => setTesting((t) => !t)} aria-pressed={testing}>
-          {testing ? 'Masquer l\'aperçu' : 'Tester'}
-        </Button>
+        <div className="flex shrink-0 items-center gap-4">
+          {!flow.own_page && <Switch id="flow-published" checked={flow.published} disabled={switching} onChange={publish} label="Publiée" />}
+          <Button variant={testing ? 'primary' : 'secondary'} icon="eye" onClick={() => setTesting((t) => !t)} aria-pressed={testing}>
+            {testing ? 'Masquer l\'aperçu' : 'Tester'}
+          </Button>
+        </div>
       </div>
 
       {recovered && (
@@ -198,10 +215,10 @@ function Editor() {
       {tab === 'stages' && <StagesEditor config={draft} update={update} />}
       {tab === 'check' && <CheckView config={draft} result={result} onGo={go} />}
       {tab === 'history' && (
-        <HistoryView slug={slug} flow={flow} dirty={dirty}
-          onLoad={(config, when) => { setDraft(config); setTab('steps'); toast(`Version du ${when} chargée : enregistrez pour la publier`); }} />
+        <HistoryView slug={slug} flow={flow} pageBase={pageBase} dirty={dirty}
+          onLoad={(config, when) => { setDraft(config); setTab('steps'); toast(`Version du ${when} chargée : enregistrez pour la rétablir`); }} />
       )}
-      {tab === 'json' && <JsonView draft={draft} slug={slug} onApply={(c) => { setDraft(c); toast('JSON appliqué au brouillon'); }} />}
+      {tab === 'json' && <JsonView draft={draft} slug={slug} pageBase={pageBase} onApply={(c) => { setDraft(c); toast('JSON appliqué au brouillon'); }} />}
 
       <div className="sticky bottom-0 z-20 -mx-4 mt-10 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-t-2xl sm:border-x">
         {saveError && <Notice tone="error" className="mb-3">{saveError}</Notice>}
@@ -291,7 +308,7 @@ function Tester({ flow, draft, blocked, onClose }) {
   const frame = useRef(null);
   const [ready, setReady] = useState(false);
   const target = useMemo(() => {
-    const u = new URL(flow.url, window.location.origin);
+    const u = new URL(pageUrl(flow.url));
     u.searchParams.set('apercu', '');
     return u;
   }, [flow.url]);
@@ -427,8 +444,8 @@ function MetaEditor({ config, update, variables, pageBase }) {
           <input id="meta-next-title" className="input" value={m.next?.title || ''} onChange={(e) => setIn('next', 'title', e.target.value)} />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Partage : adresse" htmlFor="meta-share-url">
-            <input id="meta-share-url" className="input" value={m.share?.url || ''} placeholder="https://www.taxervoler.xyz" onChange={(e) => setIn('share', 'url', e.target.value)} />
+          <Field label="Partage : adresse" htmlFor="meta-share-url" hint="Facultative : sinon, celle de la page.">
+            <input id="meta-share-url" className="input" value={m.share?.url || ''} placeholder={pageBase} onChange={(e) => setIn('share', 'url', e.target.value)} />
           </Field>
           <Field label="Partage : message" htmlFor="meta-share-text">
             <input id="meta-share-text" className="input" value={m.share?.text || ''} onChange={(e) => setIn('share', 'text', e.target.value)} />
@@ -545,7 +562,7 @@ function CheckView({ config, result, onGo }) {
   );
 }
 
-function HistoryView({ slug, flow, dirty, onLoad }) {
+function HistoryView({ slug, flow, pageBase, dirty, onLoad }) {
   const toast = useToast();
   const { data, error, loading, reload } = useLoad(() => api(`/admin/flows/${slug}/revisions`).then((d) => d.revisions), [slug, flow.revision]);
   const [asking, setAsking] = useState(null);
@@ -560,7 +577,7 @@ function HistoryView({ slug, flow, dirty, onLoad }) {
   };
   return (
     <div className="max-w-3xl">
-      <p className="mb-4 text-sm text-muted">Chaque enregistrement est conservé. Chargez une version dans l'éditeur pour la revoir ou la tester, puis enregistrez-la pour la publier à nouveau.</p>
+      <p className="mb-4 text-sm text-muted">Chaque enregistrement est conservé. Chargez une version dans l'éditeur pour la revoir ou la tester, puis enregistrez-la pour la rétablir.</p>
       {error && <LoadError error={error} onRetry={reload} />}
       {loading && !data && <Skeleton className="h-40" />}
       {data && (
@@ -575,7 +592,7 @@ function HistoryView({ slug, flow, dirty, onLoad }) {
                 <p className="text-sm text-muted">{[r.author || 'Import', r.note, `${(Math.round(r.size / 100) / 10).toLocaleString('fr-FR')} ko`].filter(Boolean).join(' · ')}</p>
               </div>
               <Button variant="ghost" size="sm" icon="download" aria-label="Télécharger en JSON" title="Télécharger en JSON"
-                onClick={async () => { const rev = await fetchRevision(r); if (rev) downloadJson(rev.config, `${slug}-${rev.created_at.slice(0, 16).replace(/[:T]/g, '-')}.json`); }} />
+                onClick={async () => { const rev = await fetchRevision(r); if (rev) downloadJson(withSiteImages(rev.config, pageBase), `${slug}-${rev.created_at.slice(0, 16).replace(/[:T]/g, '-')}.json`); }} />
               <Button variant="secondary" size="sm" busy={busy === r.id} onClick={() => (dirty ? setAsking(r) : load(r))}>Charger</Button>
             </li>
           ))}
@@ -589,7 +606,7 @@ function HistoryView({ slug, flow, dirty, onLoad }) {
   );
 }
 
-function JsonView({ draft, slug, onApply }) {
+function JsonView({ draft, slug, pageBase, onApply }) {
   const [text, setText] = useState(() => JSON.stringify(draft, null, 2));
   const [error, setError] = useState('');
   useEffect(() => { setText(JSON.stringify(draft, null, 2)); }, [draft]);
@@ -603,9 +620,9 @@ function JsonView({ draft, slug, onApply }) {
   };
   return (
     <div className="space-y-4">
-      <p className="max-w-3xl text-sm text-muted">Le script complet, pour l'enregistrer ailleurs ou le modifier en une fois. Le format est décrit dans le fichier flow-engine.js de la page.</p>
+      <p className="max-w-3xl text-sm text-muted">Le script complet, pour l'enregistrer ailleurs ou le modifier en une fois. Le format est décrit dans le fichier flow-engine.js de la page. Pour copier la conversation : téléchargez-le, puis « Nouvelle conversation », « Fichier JSON ».</p>
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" icon="download" onClick={() => downloadJson(draft, `${slug}.json`)}>Télécharger le brouillon</Button>
+        <Button variant="secondary" icon="download" onClick={() => downloadJson(withSiteImages(draft, pageBase), `${slug}.json`)}>Télécharger le brouillon</Button>
         <label className="btn btn-secondary cursor-pointer">
           <Icon name="upload" size={18} />Importer un fichier
           <input type="file" accept=".json,application/json" className="sr-only" onChange={async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) apply(await f.text()); }} />

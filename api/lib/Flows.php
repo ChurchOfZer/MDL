@@ -2,11 +2,16 @@
 declare(strict_types=1);
 
 /**
- * Conversation quizzes ("flows"), such as « Taxer, c'est voler ? » shown at /TaxerVoler/.
+ * Conversation quizzes ("flows"), such as « Taxer, c'est voler ? ».
  * A flow is one JSON document: its parts, its steps, their answers and which step follows which answer
- * (the format is described in flow-engine.js, next to the quiz page). The page reads it from
+ * (the format is described in web/public/conversations/_page/flow-engine.js). The page reads it from
  * GET /api/flows/{slug}; Gestion › Conversations edits it. Every save is also kept in flow_revisions,
  * so an earlier version can be brought back.
+ *
+ * Its page is either the automatic one, /conversations/{slug} (see routes/flows.php and pages/conversation.php),
+ * or a folder of its own on the server, like /TaxerVoler/. An automatic page can be a draft (published = 0):
+ * then only administrators see it, and its script. A page of its own is always online: it plays the copy of the
+ * script shipped with it when the API refuses, so taking the flow offline here would hide nothing.
  *
  * check() applies the same rules as flow-engine.js (the quiz page) and web/src/lib/flows.js (the editor):
  * change them together.
@@ -17,6 +22,24 @@ final class Flows
     public const KEEP_REVISIONS = 200;
     public const SLUG = '/^[a-z0-9][a-z0-9-]{0,63}$/';
     private const ID = '/^[a-z0-9][a-z0-9_-]{0,63}$/';
+
+    /** The address of the automatic page of a flow. */
+    public static function pageOf(string $slug): string
+    {
+        return "/conversations/$slug";
+    }
+
+    public static function hasOwnPage(array $f): bool
+    {
+        return $f['url'] !== self::pageOf($f['slug']);
+    }
+
+    /** What this visitor may see: published flows, and drafts for administrators. */
+    public static function visible(string $slug): ?array
+    {
+        $flow = self::find($slug);
+        return $flow && ($flow['published'] || Auth::isAdmin()) ? $flow : null;
+    }
 
     public static function find(string $slug): ?array
     {
@@ -32,10 +55,12 @@ final class Flows
                 'slug' => $f['slug'],
                 'title' => $f['title'],
                 'url' => $f['url'],
+                'own_page' => self::hasOwnPage($f),
+                'published' => (bool) $f['published'],
                 'steps' => is_array($config['nodes'] ?? null) ? count($config['nodes']) : 0,
                 'updated_at' => Util::iso($f['updated_at']),
             ];
-        }, Db::all('SELECT slug, title, url, config, updated_at FROM flows ORDER BY title'));
+        }, Db::all('SELECT slug, title, url, published, config, updated_at FROM flows ORDER BY title'));
     }
 
     /** What the quiz page needs. */
@@ -54,6 +79,8 @@ final class Flows
     {
         return self::publicView($f) + [
             'url' => $f['url'],
+            'own_page' => self::hasOwnPage($f),
+            'published' => (bool) $f['published'],
             'revision' => (int) Db::val('SELECT MAX(id) FROM flow_revisions WHERE flow_id = ?', [(int) $f['id']]),
         ];
     }
@@ -89,10 +116,12 @@ final class Flows
 
     /**
      * Checks and saves a script, creating the flow when it does not exist yet, and keeps it as a new version.
+     * $url is only needed for a page of its own; a new flow without one gets the automatic page.
+     * $published only counts when the flow is created (see publish()).
      * $config is the decoded JSON with objects kept as objects (so an empty {} stays an object once saved).
      * @return array{0: array, 1: string[]} the saved flow row and the warnings
      */
-    public static function save(string $slug, mixed $config, ?string $url, ?int $authorId, string $note = ''): array
+    public static function save(string $slug, mixed $config, ?string $url, ?int $authorId, string $note = '', bool $published = true): array
     {
         if (!preg_match(self::SLUG, $slug)) {
             throw new HttpError(422, 'Identifiant de conversation invalide.');
@@ -113,17 +142,25 @@ final class Flows
             if ($url === '' || mb_strlen($url) > 300 || !preg_match('#^(/|https?://)[^\s<>"\']*$#', $url)) {
                 throw new HttpError(422, 'Adresse de la page invalide.', ['url' => 'Indiquez une adresse comme /TaxerVoler/.']);
             }
+            if (preg_match('#^/conversations(/|$)#', $url)) {
+                if (rtrim($url, '/') !== self::pageOf($slug)) {
+                    throw new HttpError(422, 'Adresse de la page invalide.', ['url' => 'La page automatique de cette conversation est ' . self::pageOf($slug) . '.']);
+                }
+                $url = self::pageOf($slug);
+            }
         } elseif (!$existing) {
-            throw new HttpError(422, 'Indiquez l\'adresse de la page qui affiche la conversation.', ['url' => 'Indiquez une adresse comme /TaxerVoler/.']);
+            $url = self::pageOf($slug);
         }
+        $ownPage = $url !== null && $url !== self::pageOf($slug); // always online
+        $published = $published || $ownPage;
 
-        Db::tx(static function () use ($existing, $slug, $title, $url, $json, $authorId, $note): void {
+        Db::tx(static function () use ($existing, $slug, $title, $url, $json, $authorId, $note, $published, $ownPage): void {
             $now = Util::now();
             if ($existing) {
-                Db::update('flows', ['title' => $title, 'config' => $json, 'updated_at' => $now] + ($url !== null ? ['url' => $url] : []), 'id = ?', [(int) $existing['id']]);
+                Db::update('flows', ['title' => $title, 'config' => $json, 'updated_at' => $now] + ($url !== null ? ['url' => $url] : []) + ($ownPage ? ['published' => 1] : []), 'id = ?', [(int) $existing['id']]);
                 $id = (int) $existing['id'];
             } else {
-                $id = Db::insert('flows', ['slug' => $slug, 'title' => $title, 'url' => $url, 'config' => $json, 'updated_at' => $now]);
+                $id = Db::insert('flows', ['slug' => $slug, 'title' => $title, 'url' => $url, 'published' => $published ? 1 : 0, 'config' => $json, 'updated_at' => $now]);
             }
             Db::insert('flow_revisions', [
                 'flow_id' => $id,
@@ -139,6 +176,31 @@ final class Flows
             }
         });
         return [self::find($slug), $warnings];
+    }
+
+    /** Puts the automatic page of a flow online, or back to draft. The saved script does not change. */
+    public static function publish(array $f, bool $published): void
+    {
+        if (!$published && self::hasOwnPage($f)) {
+            throw HttpError::conflict('Cette conversation a sa propre page sur le serveur, qui reste en ligne.');
+        }
+        Db::update('flows', ['published' => $published ? 1 : 0], 'id = ?', [(int) $f['id']]);
+    }
+
+    /** Deletes a draft and its versions. */
+    public static function delete(array $f): void
+    {
+        if ($f['published']) {
+            throw HttpError::conflict('Repassez d\'abord la conversation en brouillon.');
+        }
+        Db::exec('DELETE FROM flows WHERE id = ?', [(int) $f['id']]);
+    }
+
+    /** A short plain text for search engines and shared links, from the introduction of the page. */
+    public static function description(array $config): string
+    {
+        $lead = is_string($config['meta']['lead'] ?? null) ? $config['meta']['lead'] : '';
+        return Posts::excerpt($lead, 200);
     }
 
     /** The plain title of a script: its meta.title without Markdown marks. */

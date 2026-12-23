@@ -13,6 +13,8 @@ export default defineConfig({
     proxy: {
       '/api': 'http://127.0.0.1:8081',
       '/uploads': 'http://127.0.0.1:8081',
+      // Pages of the conversations (their styles and scripts, in /conversations/_page/, come from public/).
+      '^/conversations/[a-z0-9][a-z0-9-]*/?(\\?.*)?$': 'http://127.0.0.1:8081',
     },
   },
   build: {

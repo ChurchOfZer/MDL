@@ -10,14 +10,17 @@ final class Http
 
     public static function method(): string
     {
-        return strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+        $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+        return $method === 'HEAD' ? 'GET' : $method; // the web server leaves the body out
     }
 
     /** The route path, without the /api prefix: "/api/posts/3" -> "/posts/3". */
     public static function path(): string
     {
         $uri = rawurldecode(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
-        if (preg_match('#/api(/.*)?$#', $uri, $m)) {
+        if (!str_contains($uri, '/api/') && preg_match('#/conversations/[^/]+/?$#', $uri, $m)) {
+            $uri = $m[0]; // a conversation page, the only address served here outside /api
+        } elseif (preg_match('#/api(/.*)?$#', $uri, $m)) {
             $uri = $m[1] ?? '/';
         }
         return rtrim($uri, '/') ?: '/';

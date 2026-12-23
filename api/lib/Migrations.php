@@ -14,6 +14,7 @@ final class Migrations
         ['settings', 'image_blur_top', 'INT NOT NULL DEFAULT 55 AFTER sa_open', 'INTEGER NOT NULL DEFAULT 55'],
         ['settings', 'image_blur_bottom', 'INT NOT NULL DEFAULT 100 AFTER image_blur_top', 'INTEGER NOT NULL DEFAULT 100'],
         ['resources', 'position', 'INT NOT NULL DEFAULT 0 AFTER description', 'INTEGER NOT NULL DEFAULT 0'],
+        ['flows', 'published', 'TINYINT(1) NOT NULL DEFAULT 1 AFTER url', 'INTEGER NOT NULL DEFAULT 1'],
     ];
 
     /** Tables added after the first release, created from schema/*.sql (in this order, for the foreign keys). */

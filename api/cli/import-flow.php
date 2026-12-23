@@ -2,8 +2,9 @@
 declare(strict_types=1);
 
 // Creates or replaces a conversation quiz from a JSON file (the previous script stays in its history).
-// Usage:  php api/cli/import-flow.php <slug> <file.json> [--url=/TaxerVoler/] [--if-missing]
-//   --url         address of the page that shows it (required the first time)
+// Usage:  php api/cli/import-flow.php <slug> <file.json> [--url=/TaxerVoler/] [--draft] [--if-missing]
+//   --url         address of the page that shows it, when it has its own (otherwise: /conversations/<slug>)
+//   --draft       a new conversation with the automatic page starts as a draft instead of going online
 //   --if-missing  do nothing when the conversation already exists (safe to run at every deploy)
 if (PHP_SAPI !== 'cli') {
     exit;
@@ -21,7 +22,7 @@ foreach ($args as $a) {
     }
 }
 if (count($pos) !== 2) {
-    fwrite(STDERR, "Usage: php api/cli/import-flow.php <slug> <file.json> [--url=/TaxerVoler/] [--if-missing]\n");
+    fwrite(STDERR, "Usage: php api/cli/import-flow.php <slug> <file.json> [--url=/TaxerVoler/] [--draft] [--if-missing]\n");
     exit(1);
 }
 [$slug, $file] = $pos;
@@ -40,7 +41,7 @@ if ($config === null) {
     exit(1);
 }
 try {
-    [$flow, $warnings] = Flows::save($slug, $config, is_string($opts['url'] ?? null) ? $opts['url'] : null, null, 'Importé depuis ' . basename($file));
+    [$flow, $warnings] = Flows::save($slug, $config, is_string($opts['url'] ?? null) ? $opts['url'] : null, null, 'Importé depuis ' . basename($file), !isset($opts['draft']));
 } catch (HttpError $e) {
     fwrite(STDERR, $e->getMessage() . "\n" . implode("\n", $e->fields) . "\n");
     exit(1);

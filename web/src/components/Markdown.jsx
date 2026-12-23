@@ -31,7 +31,8 @@ export function Markdown({ source, className = '' }) {
     const base = BASE.replace(/\/$/, '');
     if (url.origin !== window.location.origin || !url.pathname.startsWith(`${base}/`)) return;
     const path = url.pathname.slice(base.length);
-    if (/^\/(api|uploads)(\/|$)/.test(path)) return;
+    // Served outside the app: files, conversation pages and the separate pages in their own folders.
+    if (/^\/(api|uploads|conversations|QuizLiberal|TaxerVoler|Naufrages)(\/|$)/i.test(path)) return;
     e.preventDefault();
     navigate(path + url.search + url.hash);
   };

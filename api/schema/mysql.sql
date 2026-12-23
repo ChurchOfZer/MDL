@@ -220,12 +220,13 @@ CREATE TABLE wiki_handles (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Conversation quizzes ("flows", e.g. « Taxer, c'est voler ? »): the whole script as one JSON document,
--- the address of the page that shows it, and every saved version (so an earlier one can be brought back).
+-- the address of the page that shows it, whether visitors see it, and every saved version (so an earlier one can be brought back).
 CREATE TABLE flows (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   slug VARCHAR(64) NOT NULL,
   title VARCHAR(200) NOT NULL,
   url VARCHAR(300) NOT NULL,
+  published TINYINT(1) NOT NULL DEFAULT 1,
   config MEDIUMTEXT NOT NULL,
   updated_at DATETIME NOT NULL,
   UNIQUE KEY flows_slug (slug)

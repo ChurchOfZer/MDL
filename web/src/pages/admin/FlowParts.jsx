@@ -209,7 +209,7 @@ export function BlocksEditor({ id, value, onChange, config, variables, here, pag
                 {b.image && <img src={imageSrc(b.image)} alt="" className="h-20 w-32 shrink-0 rounded-lg border border-line bg-black object-contain" />}
                 <div className="min-w-56 flex-1 space-y-2">
                   <div className="flex gap-2">
-                    <input id={bid} aria-label={`Adresse de l'image ${i + 1}`} className="input flex-1" placeholder="images/exemple.png ou https://…" value={b.image}
+                    <input id={bid} aria-label={`Adresse de l'image ${i + 1}`} className="input flex-1" placeholder="/uploads/… ou https://…" value={b.image}
                       onChange={(e) => set(i, { ...b, image: e.target.value })} aria-invalid={!b.image ? 'true' : undefined} />
                     <label className={`btn btn-secondary shrink-0 cursor-pointer ${uploading === i ? 'pointer-events-none opacity-60' : ''}`}>
                       <Icon name="upload" size={18} /><span className="hidden sm:inline">Envoyer</span>
