@@ -239,3 +239,24 @@ CREATE TABLE memes (
   created_at TEXT NOT NULL
 );
 CREATE INDEX memes_album ON memes(album_id);
+
+CREATE TABLE books (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_by INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  subtitle TEXT NOT NULL DEFAULT '',
+  author TEXT NOT NULL DEFAULT '',
+  lang TEXT NOT NULL,
+  category TEXT NOT NULL,
+  url TEXT NULL,
+  cover_url TEXT NULL,
+  position INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE page_texts (
+  name TEXT PRIMARY KEY,
+  body TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);

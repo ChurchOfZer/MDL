@@ -26,3 +26,15 @@ export function hostOf(url) {
 export function searchKey(s) {
   return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
+
+// The same letters however they are typed: accents, case, curly or straight apostrophes, œ or oe.
+const plainText = (s) => searchKey(s).replace(/[’ʼ]/g, "'").replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+
+/** A function telling whether a text contains every word of the search, in any order. */
+export function matcher(query) {
+  const words = plainText(query).split(/\s+/).filter(Boolean);
+  return (text) => {
+    const plain = plainText(text);
+    return words.every((w) => plain.includes(w));
+  };
+}

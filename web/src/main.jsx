@@ -38,6 +38,8 @@ const Wiki = lazy(() => import('./pages/Wiki.jsx'));
 const WikiAdmin = lazy(() => import('./pages/admin/WikiAdmin.jsx'));
 const WikiEditor = lazy(() => import('./pages/admin/WikiEditor.jsx'));
 const Memes = lazy(() => import('./pages/Memes.jsx'));
+const Library = lazy(() => import('./pages/Library.jsx'));
+const LibraryAdmin = lazy(() => import('./pages/admin/LibraryAdmin.jsx'));
 const MemesAdmin = lazy(() => import('./pages/admin/MemesAdmin.jsx'));
 const FlowsAdmin = lazy(() => import('./pages/admin/FlowsAdmin.jsx'));
 const FlowEditor = lazy(() => import('./pages/admin/FlowEditor.jsx'));
@@ -58,6 +60,7 @@ createRoot(document.getElementById('root')).render(
           <Routes>
             <Route element={<Layout />}>
               <Route index element={<Home />} />
+              <Route path="librairie" element={<Library />} />
               <Route path="blog" element={<BlogList />} />
               <Route path="blog/:slug" element={<PostPage />} />
               <Route path="liens" element={<Links />} />
@@ -83,6 +86,7 @@ createRoot(document.getElementById('root')).render(
                   <Route path="articles" element={<PostsAdmin />} />
                   <Route path="articles/nouveau" element={<PostEditor />} />
                   <Route path="articles/:id" element={<PostEditor />} />
+                  <Route path="librairie" element={<LibraryAdmin />} />
                   <Route path="liens" element={<LinksAdmin />} />
                   <Route path="wiki" element={<WikiAdmin />} />
                   <Route path="wiki/nouveau" element={<WikiEditor />} />

@@ -1,4 +1,4 @@
-import { searchKey } from './format.js';
+import { matcher, searchKey } from './format.js';
 
 export const MAX_BYTES = 20 * 1024 * 1024;
 export const MAX_FILES = 5000;
@@ -66,17 +66,10 @@ export function suggestAlbums(folders) {
   return Object.fromEntries(folders.map((f) => [f, (count[searchKey(leaf(f))] > 1 ? f.split('/').join(' / ') : leaf(f)).slice(-120).trim()]));
 }
 
-// The same letters however they are typed: accents, case, curly or straight apostrophes, œ or oe.
-const plainText = (s) => searchKey(s).replace(/[’ʼ]/g, "'").replace(/œ/g, 'oe').replace(/æ/g, 'ae');
-
 /** The images whose title and description contain every word of the search, in any order. */
 export function searchMemes(memes, query) {
-  const words = plainText(query).split(/\s+/).filter(Boolean);
-  if (!words.length) return memes;
-  return memes.filter((m) => {
-    const text = plainText(`${m.title}\n${m.description}`);
-    return words.every((w) => text.includes(w));
-  });
+  const matches = matcher(query);
+  return memes.filter((m) => matches(`${m.title}\n${m.description}`));
 }
 
 /**

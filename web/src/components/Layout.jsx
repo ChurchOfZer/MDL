@@ -12,6 +12,7 @@ const PUBLIC_LINKS = [
   { href: '/QuizLiberal/', label: 'Quiz' },
   { href: '/TaxerVoler/', label: 'Taxer\u00A0=\u00A0Voler\u00A0?' }, // non-breaking spaces: stays on one line
   { href: '/Naufrages/', label: 'Naufrages' },
+  { to: '/librairie', label: 'Librairie' },
   { to: '/blog', label: 'Blog' },
   { to: '/wiki', label: 'Wiki' },
   { to: '/memes', label: 'Mèmes\u00A0Libres' },
@@ -40,7 +41,7 @@ export function PageSpinner() {
 
 function navClass({ isActive }) {
   // Slightly tighter in the full bar, so that every link fits on one line.
-  return `rounded-lg px-3 py-2 nav:px-2 text-[0.9375rem] font-medium transition-colors ${isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink'}`;
+  return `rounded-lg px-3 py-2 nav:px-1.5 text-[0.9375rem] font-medium transition-colors ${isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink'}`;
 }
 
 function NavItem({ link }) {
@@ -60,7 +61,7 @@ function Header() {
       <div className="page flex h-16 items-center gap-3">
         <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label="Mouvement des Libertariens, accueil">
           <Mark size={36} levels={{ DN: 'SA', EA: 'SA' }} label="Mouvement des Libertariens" />
-          <span className="hidden font-display text-[15px] font-bold leading-tight min-[400px]:block">Mouvement<br className="sm:hidden" /> des Libertariens</span>
+          <span className="hidden font-display text-[15px] font-bold leading-tight whitespace-nowrap min-[400px]:block">Mouvement<br className="sm:hidden nav:inline" /> des Libertariens</span>
         </Link>
         <nav className="ml-2 hidden items-center nav:flex" aria-label="Navigation principale">
           {links.map((l) => <NavItem key={l.to || l.href} link={l} />)}
@@ -111,9 +112,9 @@ function AccountMenu() {
   const item = 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-sunken';
   return (
     <div className="relative" ref={ref}>
-      <button className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface pl-1 pr-2.5 hover:bg-sunken" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu">
+      <button className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface pl-1 pr-2.5 hover:bg-sunken" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" aria-label={`Mon compte (${user.first_name})`}>
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">{initials(user)}</span>
-        <span className="hidden max-w-[9rem] truncate text-sm font-semibold sm:block">{user.first_name}</span>
+        <span className="hidden max-w-[9rem] truncate text-sm font-semibold sm:block nav:hidden">{user.first_name}</span>
         <Icon name="chevron-down" size={16} className="text-muted" />
       </button>
       {open && (
@@ -182,6 +183,7 @@ function Footer() {
           <Link to="/blog" className="text-muted hover:text-ink">Blog</Link>
           <Link to="/membres" className="text-muted hover:text-ink">Membres</Link>
           <Link to="/wiki" className="text-muted hover:text-ink">Wiki</Link>
+          <Link to="/librairie" className="text-muted hover:text-ink">Librairie</Link>
           <Link to="/memes" className="text-muted hover:text-ink">Mèmes Libres</Link>
           <Link to="/liens" className="text-muted hover:text-ink">Liens</Link>
           <Link to="/adherer" className="text-muted hover:text-ink">Adhérer</Link>

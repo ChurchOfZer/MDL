@@ -271,3 +271,27 @@ CREATE TABLE memes (
   CONSTRAINT memes_album_fk FOREIGN KEY (album_id) REFERENCES meme_albums(id) ON DELETE SET NULL,
   CONSTRAINT memes_author_fk FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- « Librairie »: the public list of books.
+CREATE TABLE books (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  created_by INT UNSIGNED NULL,
+  title VARCHAR(300) NOT NULL,
+  subtitle VARCHAR(300) NOT NULL DEFAULT '',
+  author VARCHAR(300) NOT NULL DEFAULT '',
+  lang CHAR(2) NOT NULL,
+  category VARCHAR(20) NOT NULL,
+  url VARCHAR(500) NULL,
+  cover_url VARCHAR(255) NULL,
+  position INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  CONSTRAINT books_user_fk FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Markdown texts shown on some pages (see Books::TEXTS).
+CREATE TABLE page_texts (
+  name VARCHAR(40) PRIMARY KEY,
+  body MEDIUMTEXT NOT NULL,
+  updated_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

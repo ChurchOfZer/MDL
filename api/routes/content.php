@@ -89,7 +89,7 @@ $resourceInput = static function (): array {
     ];
     $v->check();
     if (array_key_exists('image', $in)) {
-        $row['image_url'] = $in['image'] === null ? null : LinkPreviews::store(LinkPreviews::fromDataUrl($in['image']));
+        $row['image_url'] = $in['image'] === null ? null : LinkPreviews::store($in['image']);
     }
     return $row;
 };
@@ -98,12 +98,12 @@ $resourceInput = static function (): array {
 $router->post('/admin/resources/preview', static function (): array {
     Auth::requireAdmin();
     if (isset($_FILES['file'])) {
-        return ['image' => LinkPreviews::toDataUrl(LinkPreviews::fromUpload($_FILES['file']))];
+        return ['image' => Images::toDataUrl(LinkPreviews::fromUpload($_FILES['file']))];
     }
     $v = new V(Http::input());
     $url = $v->url('url');
     $v->check();
-    return ['image' => LinkPreviews::toDataUrl(LinkPreviews::fromSite($url))];
+    return ['image' => Images::toDataUrl(LinkPreviews::fromSite($url))];
 });
 
 $router->post('/admin/resources', static function () use ($resourceInput, $resourceShape): array {
@@ -118,22 +118,7 @@ $router->post('/admin/resources', static function () use ($resourceInput, $resou
 // Declared before /admin/resources/{id}, which would otherwise take "order" for an id.
 $router->put('/admin/resources/order', static function (): array {
     Auth::requireAdmin();
-    $ids = Http::input()['ids'] ?? null;
-    if (!is_array($ids) || !array_is_list($ids) || array_filter($ids, static fn($id) => !is_int($id) || $id < 1)) {
-        throw new HttpError(422, 'Liste de liens invalide.');
-    }
-    $existing = array_map('intval', array_column(Db::all('SELECT id FROM resources'), 'id'));
-    $given = array_unique($ids);
-    sort($existing);
-    sort($given);
-    if (count($given) !== count($ids) || $given !== $existing) {
-        throw HttpError::conflict('La liste des liens a changé entre-temps. Rechargez la page, puis recommencez.');
-    }
-    Db::tx(static function () use ($ids): void {
-        foreach ($ids as $i => $id) {
-            Db::exec('UPDATE resources SET position = ? WHERE id = ?', [$i, $id]);
-        }
-    });
+    Order::save('resources', Http::input()['ids'] ?? null, 'La liste des liens a changé entre-temps. Rechargez la page, puis recommencez.');
     return ['ok' => true];
 });
 

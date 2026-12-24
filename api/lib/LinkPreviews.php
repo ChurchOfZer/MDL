@@ -13,12 +13,8 @@ final class LinkPreviews
     private const WIDTH = 960;
     private const HEIGHT = 504; // 1.91:1, the usual shape of link previews
     private const MAX_PAGE_BYTES = 3 * 1024 * 1024;
-    private const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
-    private const MAX_PIXELS = 40_000_000;
     private const MAX_REDIRECTS = 6;
     private const MAX_SECONDS = 25; // for one preview, all downloads included
-    private const TYPES = [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP];
-    private const DATA_PREFIX = 'data:image/jpeg;base64,';
 
     // ---- Making a tile -------------------------------------------------------------
 
@@ -28,11 +24,11 @@ final class LinkPreviews
         $deadline = microtime(true) + self::MAX_SECONDS;
         [$page, $body, $type] = self::get($url, 'text/html,application/xhtml+xml,image/*;q=0.8', self::MAX_PAGE_BYTES, $deadline);
         if (str_starts_with($type, 'image/')) {
-            return self::tile(self::decode(self::get($page, 'image/*', self::MAX_IMAGE_BYTES, $deadline)[1]));
+            return self::tile(Images::decode(self::get($page, 'image/*', Images::MAX_BYTES, $deadline)[1]));
         }
         foreach (self::candidates($body, $page) as [$address, $minWidth, $minHeight]) {
             try {
-                $img = self::decode(self::get($address, 'image/webp,image/png,image/jpeg,image/gif', self::MAX_IMAGE_BYTES, $deadline)[1]);
+                $img = Images::decode(self::get($address, 'image/webp,image/png,image/jpeg,image/gif', Images::MAX_BYTES, $deadline)[1]);
             } catch (HttpError) {
                 continue; // missing or unreadable: try the next one
             }
@@ -46,41 +42,19 @@ final class LinkPreviews
     /** The tile of a file sent by an administrator, as JPEG bytes. */
     public static function fromUpload(array $file): string
     {
-        $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
-        if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || ($file['size'] ?? 0) > self::MAX_IMAGE_BYTES) {
-            throw new HttpError(422, 'Image trop lourde (12 Mo maximum).');
-        }
-        if ($error !== UPLOAD_ERR_OK) {
-            throw new HttpError(422, 'Aucune image reçue.');
-        }
-        $img = self::decode((string) file_get_contents($file['tmp_name']));
-        return self::tile(Memes::upright($img, $file['tmp_name']));
+        return self::tile(Images::fromUpload($file));
     }
 
-    /** What the edit form shows and sends back when the link is saved: nothing is stored before that. */
-    public static function toDataUrl(string $jpeg): string
+    /** Stores the tile sent back by the edit form and returns its address. */
+    public static function store(mixed $dataUrl): string
     {
-        return self::DATA_PREFIX . base64_encode($jpeg);
-    }
-
-    /** @return string the JPEG bytes of a tile made by toDataUrl() */
-    public static function fromDataUrl(mixed $value): string
-    {
-        $jpeg = is_string($value) && str_starts_with($value, self::DATA_PREFIX)
-            ? base64_decode(substr($value, strlen(self::DATA_PREFIX)), true) : false;
-        $info = $jpeg ? @getimagesizefromstring($jpeg) : false;
-        if (!$info || [$info[0], $info[1], $info[2]] !== [self::WIDTH, self::HEIGHT, IMAGETYPE_JPEG] || !@imagecreatefromstring($jpeg)) {
-            throw new HttpError(422, 'Aperçu invalide.', ['image' => 'Aperçu invalide.']);
-        }
-        return $jpeg;
+        return self::keep(Images::fromDataUrl($dataUrl, 'image', static fn(int $w, int $h): bool => $w === self::WIDTH && $h === self::HEIGHT));
     }
 
     /** Stores a tile and returns its address, relative to the site folder. */
-    public static function store(string $jpeg): string
+    public static function keep(string $jpeg): string
     {
-        $path = Uploads::newPath('links') . '.jpg';
-        Uploads::write($path, $jpeg);
-        return Uploads::url($path);
+        return Images::store($jpeg, 'links');
     }
 
     // ---- Reading the site ----------------------------------------------------------
@@ -265,26 +239,6 @@ final class LinkPreviews
 
     // ---- Drawing -------------------------------------------------------------------
 
-    private static function decode(string $bytes): GdImage
-    {
-        $info = @getimagesizefromstring($bytes);
-        if (!$info || !in_array($info[2], self::TYPES, true)) {
-            throw new HttpError(422, 'Format non pris en charge : JPG, PNG, GIF ou WebP.');
-        }
-        if ($info[0] * $info[1] > self::MAX_PIXELS) {
-            throw new HttpError(422, 'Image trop grande (40 millions de pixels maximum).');
-        }
-        if (($limit = ini_parse_quantity((string) ini_get('memory_limit'))) > 0 && $limit < 512 * 1024 * 1024) {
-            @ini_set('memory_limit', '512M');
-        }
-        $img = @imagecreatefromstring($bytes);
-        if (!$img) {
-            throw new HttpError(422, 'Image illisible (fichier abîmé, ou WebP animé).');
-        }
-        imagepalettetotruecolor($img);
-        return $img;
-    }
-
     /**
      * Fits any picture in the tile: a banner fills it, another shape is shown whole over a blurred copy of
      * itself, and a cut-out logo goes on white or on dark, whichever it stands out from.
@@ -299,7 +253,7 @@ final class LinkPreviews
             $scale = min(0.84 * $W / $w, 0.8 * $H / $h, 2);
         } elseif ($w / $h >= 1.7 && $w / $h <= 2.15) {
             self::cover($out, $src);
-            return self::jpeg($out);
+            return Images::jpeg($out);
         } else {
             // Blurred small, then enlarged smoothly in two steps: quick, and without visible squares.
             $blur = imagecreatetruecolor(48, 25);
@@ -316,7 +270,7 @@ final class LinkPreviews
         }
         [$dw, $dh] = [max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale))];
         imagecopyresampled($out, $src, intdiv($W - $dw, 2), intdiv($H - $dh, 2), 0, 0, $dw, $dh, $w, $h);
-        return self::jpeg($out);
+        return Images::jpeg($out);
     }
 
     /** Fills $out with the middle of $src. */
@@ -344,13 +298,5 @@ final class LinkPreviews
             }
         }
         return $clear / $n < 0.05 ? null : ($weight > 0 ? $sum / $weight : 0.0);
-    }
-
-    private static function jpeg(GdImage $img): string
-    {
-        imageinterlace($img, true);
-        ob_start();
-        imagejpeg($img, null, 82);
-        return (string) ob_get_clean();
     }
 }

@@ -20,7 +20,7 @@ final class Migrations
     ];
 
     /** Tables added after the first release, created from schema/*.sql (in this order, for the foreign keys). */
-    private const TABLES = ['wiki_pages', 'wiki_images', 'wiki_handles', 'flows', 'flow_revisions', 'meme_albums', 'memes'];
+    private const TABLES = ['wiki_pages', 'wiki_images', 'wiki_handles', 'flows', 'flow_revisions', 'meme_albums', 'memes', 'books', 'page_texts'];
 
     /** @return string[] the changes made, e.g. ["questions.image_url", "table wiki_pages"] */
     public static function run(): array
