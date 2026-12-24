@@ -69,6 +69,7 @@ $resourceShape = static fn(array $r): array => [
     'title' => $r['title'],
     'url' => $r['url'],
     'description' => $r['description'] ?? '',
+    'image' => $r['image_url'],
     'created_at' => Util::iso($r['created_at']),
 ];
 
@@ -77,16 +78,33 @@ $router->get('/resources', static fn(): array => [
     'resources' => array_map($resourceShape, Db::all('SELECT * FROM resources ORDER BY position, created_at DESC, id DESC')),
 ]);
 
+/** The fields of a link. "image" is optional: absent = unchanged, null = none, otherwise a tile made by /admin/resources/preview. */
 $resourceInput = static function (): array {
-    $v = new V(Http::input());
+    $in = Http::input();
+    $v = new V($in);
     $row = [
         'title' => $v->str('title', 1, 200),
         'url' => $v->url('url'),
         'description' => $v->str('description', 0, 1000, false),
     ];
     $v->check();
+    if (array_key_exists('image', $in)) {
+        $row['image_url'] = $in['image'] === null ? null : LinkPreviews::store(LinkPreviews::fromDataUrl($in['image']));
+    }
     return $row;
 };
+
+/** Makes a preview image from the site at "url" or from an uploaded file. It is only stored when the link is saved. */
+$router->post('/admin/resources/preview', static function (): array {
+    Auth::requireAdmin();
+    if (isset($_FILES['file'])) {
+        return ['image' => LinkPreviews::toDataUrl(LinkPreviews::fromUpload($_FILES['file']))];
+    }
+    $v = new V(Http::input());
+    $url = $v->url('url');
+    $v->check();
+    return ['image' => LinkPreviews::toDataUrl(LinkPreviews::fromSite($url))];
+});
 
 $router->post('/admin/resources', static function () use ($resourceInput, $resourceShape): array {
     $admin = Auth::requireAdmin();
@@ -121,15 +139,24 @@ $router->put('/admin/resources/order', static function (): array {
 
 $router->put('/admin/resources/{id}', static function (string $id) use ($resourceInput, $resourceShape): array {
     Auth::requireAdmin();
-    if (!Db::update('resources', $resourceInput() + ['updated_at' => Util::now()], 'id = ?', [(int) $id])
-        && !Db::val('SELECT id FROM resources WHERE id = ?', [(int) $id])) {
+    $old = Db::one('SELECT image_url FROM resources WHERE id = ?', [(int) $id]);
+    if (!$old) {
         throw HttpError::notFound('Lien introuvable.');
+    }
+    $row = $resourceInput();
+    Db::update('resources', $row + ['updated_at' => Util::now()], 'id = ?', [(int) $id]);
+    if (array_key_exists('image_url', $row) && $old['image_url']) {
+        Uploads::delete($old['image_url']);
     }
     return ['resource' => $resourceShape(Db::one('SELECT * FROM resources WHERE id = ?', [(int) $id]))];
 });
 
 $router->delete('/admin/resources/{id}', static function (string $id): array {
     Auth::requireAdmin();
+    $image = Db::val('SELECT image_url FROM resources WHERE id = ?', [(int) $id]);
     Db::exec('DELETE FROM resources WHERE id = ?', [(int) $id]);
+    if ($image) {
+        Uploads::delete($image);
+    }
     return ['ok' => true];
 });

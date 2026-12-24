@@ -167,6 +167,7 @@ CREATE TABLE resources (
   title VARCHAR(200) NOT NULL,
   url VARCHAR(500) NOT NULL,
   description TEXT NULL,
+  image_url VARCHAR(255) NULL,
   position INT NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL,
   updated_at DATETIME NOT NULL,

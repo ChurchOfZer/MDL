@@ -211,7 +211,7 @@ final class Memes
     }
 
     /** Phones store photos lying down with a note saying how to turn them; re-encoding would lose the note. */
-    private static function upright(GdImage $img, string $file): GdImage
+    public static function upright(GdImage $img, string $file): GdImage
     {
         if (!function_exists('exif_read_data')) {
             return $img;
