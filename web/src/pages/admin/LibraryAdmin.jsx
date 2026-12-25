@@ -118,7 +118,8 @@ function BookForm({ book, categories, onClose, onSaved }) {
   const { cover: savedCover, id, ...fields } = book;
   const form = useForm({ ...fields, url: book.url || '', tags: book.tags.join(', ') });
   const tags = form.values.tags.split(',').map((t) => t.trim()).filter(Boolean);
-  const others = categories.filter((c) => !tags.some((t) => tagKey(t) === c.key));
+  // Those not in the field yet, written as they are typed: "_Hoppe", "Économie".
+  const others = categories.filter((c) => !tags.some((t) => tagKey(t) === c.key)).map((c) => ({ ...c, tag: c.author ? `_${c.label}` : c.label }));
   const addTag = (name) => form.setValues((v) => ({ ...v, tags: [...tags, name].join(', ') }));
   // The server reduces the chosen file and returns it as a data: address; it is stored when the book is saved.
   const [cover, setCover] = useState(savedCover);
@@ -163,7 +164,7 @@ function BookForm({ book, categories, onClose, onSaved }) {
             <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Catégories existantes">
               {others.map((c) => (
                 <button key={c.key} type="button" className={`pill ${c.author ? 'pill-neutral' : 'pill-green'} hover:text-ink`} aria-label={`Ajouter ${c.label}`}
-                  onClick={() => addTag(c.author ? `_${c.label}` : c.label)}><Icon name="plus" size={12} />{c.label}</button>
+                  onClick={() => addTag(c.tag)}><Icon name="plus" size={12} />{c.tag}</button>
               ))}
             </div>
           )}
