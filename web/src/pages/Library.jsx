@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { api, assetUrl } from '../lib/api.js';
-import { categoriesOf, inCategory } from '../lib/books.js';
+import { bookText, categoriesOf, inAnyCategory } from '../lib/books.js';
 import { matcher } from '../lib/format.js';
 import { useLoad, useTitle } from '../lib/hooks.js';
 import { useSession } from '../lib/session.jsx';
-import { Button, Empty, LoadError, PageHeader, Skeleton, Tabs } from '../components/ui.jsx';
+import { Button, Empty, LoadError, PageHeader, Skeleton, Tabs, Toggles } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { Markdown } from '../components/Markdown.jsx';
 
@@ -17,19 +17,21 @@ export default function Library() {
   const { data, error, loading, reload } = useLoad(() => api('/books'), []);
   const [query, setQuery] = useState('');
   const [lang, setLang] = useState('');
-  const [category, setCategory] = useState('');
+  const [chosen, setChosen] = useState([]); // categories, by key
   const books = data?.books;
 
   const found = useMemo(() => {
     const matches = matcher(query);
-    return (books || []).filter((b) => matches(`${b.title}\n${b.subtitle}\n${b.author}\n${b.tags.join('\n')}`));
+    return (books || []).filter((b) => matches(bookText(b)));
   }, [books, query]);
   const categories = useMemo(() => categoriesOf(books || []), [books]);
-  // The language and the category add up. Each choice says how many books it would show with the other one as it is.
-  const inLang = (l) => (b) => !l || b.lang === l;
-  const inCat = (c) => (b) => !c || inCategory(b, c);
-  const shown = found.filter(inLang(lang)).filter(inCat(category));
-  const choices = (all, count) => all.map(([value, label]) => ({ value, label, count: found.filter(count(value)).length }));
+  // Books in the language AND in any of the chosen categories.
+  const pick = (l, keys) => found.filter((b) => (!l || b.lang === l) && inAnyCategory(b, keys));
+  const shown = pick(lang, chosen);
+  const toggle = (key) => setChosen((now) => {
+    if (!key) return []; // « Tous »
+    return now.includes(key) ? now.filter((k) => k !== key) : [...now, key];
+  });
   const essays = shown.filter((b) => b.category !== 'fiction');
   const fiction = shown.filter((b) => b.category === 'fiction');
 
@@ -47,10 +49,10 @@ export default function Library() {
           <div className="mb-8 space-y-4">
             <div className="flex flex-col gap-3 lg:flex-row lg:gap-5">
               <Tabs label="Langue" className="lg:shrink-0" value={lang} onChange={setLang}
-                tabs={choices([['', 'Tous'], ...Object.entries(LANGS)], (l) => (b) => inLang(l)(b) && inCat(category)(b))} />
+                tabs={[['', 'Tous'], ...Object.entries(LANGS)].map(([value, label]) => ({ value, label, count: pick(value, chosen).length }))} />
               {categories.length > 0 && (
-                <Tabs label="Catégorie" className="min-w-0 lg:flex-1 lg:flex-wrap lg:border-l lg:border-line lg:pl-5" value={category} onChange={setCategory}
-                  tabs={choices([['', 'Tous'], ...categories.map((c) => [c, c])], (c) => (b) => inCat(c)(b) && inLang(lang)(b))} />
+                <Toggles label="Catégories" className="min-w-0 lg:flex-1 lg:flex-wrap lg:border-l lg:border-line lg:pl-5" values={chosen.length ? chosen : ['']} onToggle={toggle}
+                  tabs={[{ value: '', label: 'Tous', count: pick(lang, []).length }, ...categories.map((c) => ({ value: c.key, label: c.label, green: !c.author, count: pick(lang, [c.key]).length }))]} />
               )}
             </div>
             <label className="relative block w-full max-w-sm">

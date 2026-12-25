@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { api, assetUrl } from '../../lib/api.js';
-import { categoriesOf, inCategory } from '../../lib/books.js';
+import { bookText, categoriesOf, isAuthor, tagKey, tagLabel } from '../../lib/books.js';
 import { hostOf, matcher } from '../../lib/format.js';
 import { useForm, useLoad, useTitle } from '../../lib/hooks.js';
 import { Button, Confirm, Empty, Field, LoadError, Modal, Notice, Skeleton, Spinner, Tabs, useToast } from '../../components/ui.jsx';
@@ -30,7 +30,7 @@ function LibraryPage() {
   const searching = query.trim() !== '';
   const shown = useMemo(() => {
     const matches = matcher(query);
-    return section.filter((b) => matches(`${b.title}\n${b.subtitle}\n${b.author}\n${b.tags.join('\n')}`));
+    return section.filter((b) => matches(bookText(b)));
   }, [section, query]);
   const count = (c) => (books || []).filter((b) => b.category === c).length;
 
@@ -77,7 +77,7 @@ function LibraryPage() {
                 <p className="font-semibold leading-snug">{b.title} <span className="font-normal uppercase text-muted">· {b.lang}</span></p>
                 {b.subtitle && <p className="line-clamp-1 text-sm text-muted">{b.subtitle}</p>}
                 <p className="line-clamp-2 text-sm text-muted [overflow-wrap:anywhere]">{[b.author, b.url ? hostOf(b.url) : 'sans lien'].filter(Boolean).join(' · ')}</p>
-                {b.tags.length > 0 && <p className="mt-1 flex flex-wrap gap-1">{b.tags.map((t) => <span key={t} className="pill pill-neutral">{t}</span>)}</p>}
+                {b.tags.length > 0 && <p className="mt-1 flex flex-wrap gap-1">{b.tags.map((t) => <span key={t} className={`pill ${isAuthor(t) ? 'pill-neutral' : 'pill-green'}`}>{tagLabel(t)}</span>)}</p>}
               </div>
             </>
           )}
@@ -118,6 +118,7 @@ function BookForm({ book, categories, onClose, onSaved }) {
   const { cover: savedCover, id, ...fields } = book;
   const form = useForm({ ...fields, url: book.url || '', tags: book.tags.join(', ') });
   const tags = form.values.tags.split(',').map((t) => t.trim()).filter(Boolean);
+  const others = categories.filter((c) => !tags.some((t) => tagKey(t) === c.key));
   const addTag = (name) => form.setValues((v) => ({ ...v, tags: [...tags, name].join(', ') }));
   // The server reduces the chosen file and returns it as a data: address; it is stored when the book is saved.
   const [cover, setCover] = useState(savedCover);
@@ -156,12 +157,13 @@ function BookForm({ book, categories, onClose, onSaved }) {
         <Field label="Titre" error={form.errors.title} htmlFor="title"><input className="input" {...form.field('title')} /></Field>
         <Field label="Sous-titre (facultatif)" error={form.errors.subtitle} htmlFor="subtitle"><input className="input" {...form.field('subtitle')} /></Field>
         <Field label="Auteur" error={form.errors.author} htmlFor="author"><input className="input" {...form.field('author')} /></Field>
-        <Field label="Catégorie (facultatif)" error={form.errors.tags} htmlFor="tags" hint="Plusieurs catégories possibles, séparées par des virgules. Elles servent à filtrer la Librairie.">
-          <input className="input" autoComplete="off" placeholder="Rothbard, Hoppe" {...form.field('tags')} />
-          {categories.some((c) => !inCategory({ tags }, c)) && (
+        <Field label="Catégorie (facultatif)" error={form.errors.tags} htmlFor="tags" hint="Séparez par des virgules. Un auteur commence par _ (_Hoppe) ; sans _, c'est une vraie catégorie (Économie), affichée en vert après les auteurs.">
+          <input className="input" autoComplete="off" placeholder="_Hoppe, Économie" {...form.field('tags')} />
+          {others.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Catégories existantes">
-              {categories.filter((c) => !inCategory({ tags }, c)).map((c) => (
-                <button key={c} type="button" className="pill pill-neutral hover:text-ink" onClick={() => addTag(c)} aria-label={`Ajouter la catégorie ${c}`}><Icon name="plus" size={12} />{c}</button>
+              {others.map((c) => (
+                <button key={c.key} type="button" className={`pill ${c.author ? 'pill-neutral' : 'pill-green'} hover:text-ink`} aria-label={`Ajouter ${c.label}`}
+                  onClick={() => addTag(c.author ? `_${c.label}` : c.label)}><Icon name="plus" size={12} />{c.label}</button>
               ))}
             </div>
           )}

@@ -212,6 +212,28 @@ export function ToastProvider({ children }) {
 }
 export const useToast = () => useContext(ToastContext);
 
+/** Buttons that can be on together, looking like Tabs. `tabs`: [{ value, label, count, green }]; `values`: those that are on. */
+export function Toggles({ tabs, values, onToggle, label, className = '' }) {
+  const look = (on, green) => {
+    if (green) return on ? 'bg-success text-bg' : 'text-success hover:bg-success-soft';
+    return on ? 'bg-ink text-bg' : 'text-muted hover:bg-sunken hover:text-ink';
+  };
+  return (
+    <div className={`-mx-1 flex gap-1 overflow-x-auto overflow-y-hidden px-1 py-px [scrollbar-width:none] ${className}`} role="group" aria-label={label}>
+      {tabs.map((t) => {
+        const on = values.includes(t.value);
+        return (
+          <button key={t.value} type="button" aria-pressed={on} onClick={() => onToggle(t.value)}
+            className={`flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${look(on, t.green)}`}>
+            {t.label}
+            <span className={`rounded-full px-1.5 text-xs tabular-nums ${on ? 'bg-bg/20' : t.green ? 'bg-success-soft' : 'bg-sunken'}`}>{t.count}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function Tabs({ tabs, value, onChange, label, className = '' }) {
   return (
     <div className={`-mx-1 flex gap-1 overflow-x-auto overflow-y-hidden px-1 py-px [scrollbar-width:none] ${className}`} role="tablist" aria-label={label}>

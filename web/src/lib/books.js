@@ -1,16 +1,29 @@
 import { searchKey } from './format.js';
 
-/** Whether a book is in a category, however it was typed ("rothbard" is "Rothbard"). */
-export const inCategory = (book, name) => book.tags.some((t) => searchKey(t) === searchKey(name));
+/*
+ * Categories of a book, as typed in its form: "_Hoppe" is an author, "Économie" a category proper.
+ * The underscore is never shown to visitors. "_Hoppe", "Hoppe" and "hoppe" are one and the same.
+ */
+export const isAuthor = (tag) => tag.startsWith('_');
+export const tagLabel = (tag) => tag.replace(/^_+\s*/, '');
+export const tagKey = (tag) => searchKey(tagLabel(tag));
 
-/** Every category in use, those with the most books first. */
+/** What the search looks into. */
+export const bookText = (b) => [b.title, b.subtitle, b.author, ...b.tags.map(tagLabel)].join('\n');
+
+/** Whether a book is in at least one of these categories (keys). None chosen: every book is. */
+export const inAnyCategory = (book, keys) => keys.length === 0 || book.tags.some((t) => keys.includes(tagKey(t)));
+
+/** Every category in use, [{ key, label, author }]: authors, then the others, those with the most books first. */
 export function categoriesOf(books) {
   const found = new Map();
   for (const b of books) {
     for (const t of b.tags) {
-      const known = found.get(searchKey(t));
-      if (known) known.count += 1; else found.set(searchKey(t), { name: t, count: 1 });
+      const c = found.get(tagKey(t)) || { key: tagKey(t), label: tagLabel(t), author: false, count: 0 };
+      c.count += 1;
+      c.author ||= isAuthor(t); // one book with the underscore is enough
+      found.set(c.key, c);
     }
   }
-  return [...found.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'fr')).map((c) => c.name);
+  return [...found.values()].sort((a, b) => b.author - a.author || b.count - a.count || a.label.localeCompare(b.label, 'fr'));
 }

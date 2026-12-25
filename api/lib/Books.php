@@ -4,7 +4,8 @@ declare(strict_types=1);
 /**
  * « Librairie »: the public list of books, in the order chosen by the administrators. A book may have a link
  * (to read or download it) and a cover, stored under uploads/books/ at COVER_WIDTH x COVER_HEIGHT at most.
- * "category" is the section of the page (« Rubrique »); "tags" are its categories (« Catégorie »), as many as needed.
+ * "category" is the section of the page (« Rubrique »); "tags" are its categories (« Catégorie »), as many as
+ * needed: "_Hoppe" for an author, "Économie" for a category proper.
  * The texts above and below the list are Markdown, kept in page_texts.
  */
 final class Books
@@ -82,12 +83,16 @@ final class Books
         return $row;
     }
 
-    /** " Hoppe,rothbard, Hoppe " -> "Hoppe, rothbard" */
+    /** " _ Hoppe,économie, hoppe, _ " -> "_Hoppe, économie" */
     private static function tags(string $text): string
     {
         $tags = [];
         foreach (self::split(preg_replace('/\s+/u', ' ', $text) ?? '') as $tag) {
-            $tags[Util::ascii($tag)] ??= $tag;
+            $name = ltrim($tag, '_ ');
+            $key = Util::ascii($name);
+            if ($name !== '' && ($tag[0] === '_' || !isset($tags[$key]))) {
+                $tags[$key] = ($tag[0] === '_' ? '_' : '') . $name;
+            }
         }
         return implode(', ', $tags);
     }
