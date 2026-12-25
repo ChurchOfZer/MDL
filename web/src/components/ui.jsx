@@ -212,9 +212,9 @@ export function ToastProvider({ children }) {
 }
 export const useToast = () => useContext(ToastContext);
 
-export function Tabs({ tabs, value, onChange, className = '' }) {
+export function Tabs({ tabs, value, onChange, label, className = '' }) {
   return (
-    <div className={`-mx-1 flex gap-1 overflow-x-auto overflow-y-hidden px-1 py-px [scrollbar-width:none] ${className}`} role="tablist">
+    <div className={`-mx-1 flex gap-1 overflow-x-auto overflow-y-hidden px-1 py-px [scrollbar-width:none] ${className}`} role="tablist" aria-label={label}>
       {tabs.map((t) => (
         <button key={t.value} role="tab" aria-selected={value === t.value} onClick={() => onChange(t.value)}
           className={`flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${value === t.value ? 'bg-ink text-bg' : 'text-muted hover:bg-sunken hover:text-ink'}`}>

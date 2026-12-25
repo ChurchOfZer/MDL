@@ -246,6 +246,7 @@ CREATE TABLE books (
   title TEXT NOT NULL,
   subtitle TEXT NOT NULL DEFAULT '',
   author TEXT NOT NULL DEFAULT '',
+  tags TEXT NOT NULL DEFAULT '',
   lang TEXT NOT NULL,
   category TEXT NOT NULL,
   url TEXT NULL,

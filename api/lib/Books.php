@@ -4,6 +4,7 @@ declare(strict_types=1);
 /**
  * « Librairie »: the public list of books, in the order chosen by the administrators. A book may have a link
  * (to read or download it) and a cover, stored under uploads/books/ at COVER_WIDTH x COVER_HEIGHT at most.
+ * "category" is the section of the page (« Rubrique »); "tags" are its categories (« Catégorie »), as many as needed.
  * The texts above and below the list are Markdown, kept in page_texts.
  */
 final class Books
@@ -12,6 +13,8 @@ final class Books
     public const LANGUAGES = ['fr', 'en'];
     /** Texts of the page and their maximum length. */
     public const TEXTS = ['library_intro' => 5000, 'library_sources' => 20000];
+    private const MAX_TAG = 60;
+    private const MAX_TAGS = 500;
     private const COVER_WIDTH = 440;
     private const COVER_HEIGHT = 720;
 
@@ -47,7 +50,7 @@ final class Books
 
     /**
      * Checks the fields of a book. "cover" is optional: absent = unchanged, null = none, otherwise an image
-     * made by coverFromUpload().
+     * made by coverFromUpload(). "tags" is optional too: categories separated by commas.
      */
     public static function row(array $in): array
     {
@@ -60,12 +63,39 @@ final class Books
             'category' => $v->in('category', self::CATEGORIES),
             'url' => $v->url('url', false),
         ];
+        if (array_key_exists('tags', $in)) {
+            $row['tags'] = self::tags((string) $v->str('tags', 0, self::MAX_TAGS, false));
+            if (mb_strlen($row['tags']) > self::MAX_TAGS) {
+                $v->error('tags', self::MAX_TAGS . ' caractères maximum.');
+            }
+            foreach (self::split($row['tags']) as $tag) {
+                if (mb_strlen($tag) > self::MAX_TAG) {
+                    $v->error('tags', self::MAX_TAG . ' caractères maximum par catégorie. Séparez-les par des virgules.');
+                }
+            }
+        }
         $v->check();
         if (array_key_exists('cover', $in)) {
             $row['cover_url'] = $in['cover'] === null ? null : self::store(Images::fromDataUrl($in['cover'], 'cover',
                 static fn(int $w, int $h): bool => $w <= self::COVER_WIDTH && $h <= self::COVER_HEIGHT));
         }
         return $row;
+    }
+
+    /** " Hoppe,rothbard, Hoppe " -> "Hoppe, rothbard" */
+    private static function tags(string $text): string
+    {
+        $tags = [];
+        foreach (self::split(preg_replace('/\s+/u', ' ', $text) ?? '') as $tag) {
+            $tags[Util::ascii($tag)] ??= $tag;
+        }
+        return implode(', ', $tags);
+    }
+
+    /** @return string[] */
+    private static function split(string $tags): array
+    {
+        return array_values(array_filter(array_map('trim', explode(',', $tags)), static fn(string $t): bool => $t !== ''));
     }
 
     /** Adds a book at the top of the list. */
@@ -123,6 +153,7 @@ final class Books
             'title' => $b['title'],
             'subtitle' => $b['subtitle'],
             'author' => $b['author'],
+            'tags' => self::split($b['tags']),
             'lang' => $b['lang'],
             'category' => $b['category'],
             'url' => $b['url'],

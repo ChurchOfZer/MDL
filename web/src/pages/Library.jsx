@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { api, assetUrl } from '../lib/api.js';
+import { categoriesOf, inCategory } from '../lib/books.js';
 import { matcher } from '../lib/format.js';
 import { useLoad, useTitle } from '../lib/hooks.js';
 import { useSession } from '../lib/session.jsx';
@@ -16,13 +17,19 @@ export default function Library() {
   const { data, error, loading, reload } = useLoad(() => api('/books'), []);
   const [query, setQuery] = useState('');
   const [lang, setLang] = useState('');
+  const [category, setCategory] = useState('');
   const books = data?.books;
 
   const found = useMemo(() => {
     const matches = matcher(query);
-    return (books || []).filter((b) => matches(`${b.title}\n${b.subtitle}\n${b.author}`));
+    return (books || []).filter((b) => matches(`${b.title}\n${b.subtitle}\n${b.author}\n${b.tags.join('\n')}`));
   }, [books, query]);
-  const shown = lang ? found.filter((b) => b.lang === lang) : found;
+  const categories = useMemo(() => categoriesOf(books || []), [books]);
+  // The language and the category add up. Each choice says how many books it would show with the other one as it is.
+  const inLang = (l) => (b) => !l || b.lang === l;
+  const inCat = (c) => (b) => !c || inCategory(b, c);
+  const shown = found.filter(inLang(lang)).filter(inCat(category));
+  const choices = (all, count) => all.map(([value, label]) => ({ value, label, count: found.filter(count(value)).length }));
   const essays = shown.filter((b) => b.category !== 'fiction');
   const fiction = shown.filter((b) => b.category === 'fiction');
 
@@ -37,13 +44,19 @@ export default function Library() {
       {books?.length === 0 && <Empty icon="book" title="Aucun livre pour l'instant" action={user?.is_admin && <Button to="/gestion/librairie" icon="plus">Ajouter un livre</Button>} />}
       {books?.length > 0 && (
         <>
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <Tabs value={lang} onChange={setLang}
-              tabs={[{ value: '', label: 'Tous', count: found.length }, ...Object.entries(LANGS).map(([value, label]) => ({ value, label, count: found.filter((b) => b.lang === value).length }))]} />
-            <label className="relative block w-full max-w-sm sm:w-72 sm:shrink-0">
+          <div className="mb-8 space-y-4">
+            <div className="flex flex-col gap-3 lg:flex-row lg:gap-5">
+              <Tabs label="Langue" className="lg:shrink-0" value={lang} onChange={setLang}
+                tabs={choices([['', 'Tous'], ...Object.entries(LANGS)], (l) => (b) => inLang(l)(b) && inCat(category)(b))} />
+              {categories.length > 0 && (
+                <Tabs label="Catégorie" className="min-w-0 lg:flex-1 lg:flex-wrap lg:border-l lg:border-line lg:pl-5" value={category} onChange={setCategory}
+                  tabs={choices([['', 'Tous'], ...categories.map((c) => [c, c])], (c) => (b) => inCat(c)(b) && inLang(lang)(b))} />
+              )}
+            </div>
+            <label className="relative block w-full max-w-sm">
               <span className="sr-only">Rechercher un livre</span>
               <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-              <input id="books-search" type="search" className="input pl-10" placeholder="Titre ou auteur" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <input id="books-search" type="search" className="input pl-10" placeholder="Titre, auteur ou catégorie" value={query} onChange={(e) => setQuery(e.target.value)} />
             </label>
           </div>
           {shown.length === 0 && <Empty icon="search" title="Aucun livre trouvé" />}

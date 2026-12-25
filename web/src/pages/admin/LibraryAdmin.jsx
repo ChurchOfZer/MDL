@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { api, assetUrl } from '../../lib/api.js';
+import { categoriesOf, inCategory } from '../../lib/books.js';
 import { hostOf, matcher } from '../../lib/format.js';
 import { useForm, useLoad, useTitle } from '../../lib/hooks.js';
 import { Button, Confirm, Empty, Field, LoadError, Modal, Notice, Skeleton, Spinner, Tabs, useToast } from '../../components/ui.jsx';
@@ -29,7 +30,7 @@ function LibraryPage() {
   const searching = query.trim() !== '';
   const shown = useMemo(() => {
     const matches = matcher(query);
-    return section.filter((b) => matches(`${b.title}\n${b.subtitle}\n${b.author}`));
+    return section.filter((b) => matches(`${b.title}\n${b.subtitle}\n${b.author}\n${b.tags.join('\n')}`));
   }, [section, query]);
   const count = (c) => (books || []).filter((b) => b.category === c).length;
 
@@ -46,7 +47,7 @@ function LibraryPage() {
       <SectionHeader title="Librairie" actions={<>
         <SaveStatus status={status} />
         <Button variant="secondary" icon="edit" disabled={!data} onClick={() => setTexts(true)}>Textes de la page</Button>
-        <Button icon="plus" onClick={() => setEditing({ title: '', subtitle: '', author: '', url: '', lang: 'fr', category, cover: null })}>Ajouter un livre</Button>
+        <Button icon="plus" onClick={() => setEditing({ title: '', subtitle: '', author: '', tags: [], url: '', lang: 'fr', category, cover: null })}>Ajouter un livre</Button>
       </>}>
         Les livres apparaissent sur la page « Librairie » dans cet ordre. Pour le changer, faites glisser un livre, utilisez les flèches ou tapez sa nouvelle place. Un nouveau livre s'ajoute en tête de liste.
       </SectionHeader>
@@ -58,7 +59,7 @@ function LibraryPage() {
           <label className="relative block w-full max-w-sm sm:w-72">
             <span className="sr-only">Rechercher un livre</span>
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input id="books-search" type="search" className="input pl-10" placeholder="Titre ou auteur" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input id="books-search" type="search" className="input pl-10" placeholder="Titre, auteur ou catégorie" value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
         </div>
       )}
@@ -76,12 +77,13 @@ function LibraryPage() {
                 <p className="font-semibold leading-snug">{b.title} <span className="font-normal uppercase text-muted">· {b.lang}</span></p>
                 {b.subtitle && <p className="line-clamp-1 text-sm text-muted">{b.subtitle}</p>}
                 <p className="line-clamp-2 text-sm text-muted [overflow-wrap:anywhere]">{[b.author, b.url ? hostOf(b.url) : 'sans lien'].filter(Boolean).join(' · ')}</p>
+                {b.tags.length > 0 && <p className="mt-1 flex flex-wrap gap-1">{b.tags.map((t) => <span key={t} className="pill pill-neutral">{t}</span>)}</p>}
               </div>
             </>
           )}
         </SortableList>
       )}
-      {editing && <BookForm book={editing} onClose={() => setEditing(null)} onSaved={(b) => { setEditing(null); setCategory(b.category); reload(); }} />}
+      {editing && <BookForm book={editing} categories={categoriesOf(books || [])} onClose={() => setEditing(null)} onSaved={(b) => { setEditing(null); setCategory(b.category); reload(); }} />}
       {texts && <TextsForm texts={data.texts} onClose={() => setTexts(false)} onSaved={(t) => { setTexts(false); setData((d) => ({ ...d, texts: t })); }} />}
       <Confirm open={!!del} onClose={() => setDel(null)} busy={busy} tone="danger" confirmLabel="Supprimer" title="Supprimer le livre"
         onConfirm={async () => {
@@ -111,10 +113,12 @@ function Place({ index, count, title, onMove }) {
   );
 }
 
-function BookForm({ book, onClose, onSaved }) {
+function BookForm({ book, categories, onClose, onSaved }) {
   const toast = useToast();
   const { cover: savedCover, id, ...fields } = book;
-  const form = useForm({ ...fields, url: book.url || '' });
+  const form = useForm({ ...fields, url: book.url || '', tags: book.tags.join(', ') });
+  const tags = form.values.tags.split(',').map((t) => t.trim()).filter(Boolean);
+  const addTag = (name) => form.setValues((v) => ({ ...v, tags: [...tags, name].join(', ') }));
   // The server reduces the chosen file and returns it as a data: address; it is stored when the book is saved.
   const [cover, setCover] = useState(savedCover);
   const [reading, setReading] = useState(false);
@@ -152,6 +156,16 @@ function BookForm({ book, onClose, onSaved }) {
         <Field label="Titre" error={form.errors.title} htmlFor="title"><input className="input" {...form.field('title')} /></Field>
         <Field label="Sous-titre (facultatif)" error={form.errors.subtitle} htmlFor="subtitle"><input className="input" {...form.field('subtitle')} /></Field>
         <Field label="Auteur" error={form.errors.author} htmlFor="author"><input className="input" {...form.field('author')} /></Field>
+        <Field label="Catégorie (facultatif)" error={form.errors.tags} htmlFor="tags" hint="Plusieurs catégories possibles, séparées par des virgules. Elles servent à filtrer la Librairie.">
+          <input className="input" autoComplete="off" placeholder="Rothbard, Hoppe" {...form.field('tags')} />
+          {categories.some((c) => !inCategory({ tags }, c)) && (
+            <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Catégories existantes">
+              {categories.filter((c) => !inCategory({ tags }, c)).map((c) => (
+                <button key={c} type="button" className="pill pill-neutral hover:text-ink" onClick={() => addTag(c)} aria-label={`Ajouter la catégorie ${c}`}><Icon name="plus" size={12} />{c}</button>
+              ))}
+            </div>
+          )}
+        </Field>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Langue" error={form.errors.lang} htmlFor="lang">
             <select className="input" {...form.field('lang')}><option value="fr">Français</option><option value="en">Anglais</option></select>

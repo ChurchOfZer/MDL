@@ -279,6 +279,7 @@ CREATE TABLE books (
   title VARCHAR(300) NOT NULL,
   subtitle VARCHAR(300) NOT NULL DEFAULT '',
   author VARCHAR(300) NOT NULL DEFAULT '',
+  tags VARCHAR(500) NOT NULL DEFAULT '', -- « Catégorie »: "Hoppe, Rothbard" (category is the section of the page)
   lang CHAR(2) NOT NULL,
   category VARCHAR(20) NOT NULL,
   url VARCHAR(500) NULL,

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Fills an empty « Librairie » from a JSON file:
 //   { "texts": { "library_intro": "…", "library_sources": "…" },
-//     "books": [ { "title", "subtitle", "author", "lang", "category", "url", "cover": "covers/001.jpg" } ] }
+//     "books": [ { "title", "subtitle", "author", "tags": "Hoppe, Rothbard", "lang", "category", "url", "cover": "covers/001.jpg" } ] }
 // Paths are relative to the JSON file. In the texts, ![](file:picture.png) is replaced with the stored picture.
 // Usage:  php api/cli/import-books.php <file.json>
 if (PHP_SAPI !== 'cli') {
