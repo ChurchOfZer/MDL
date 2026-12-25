@@ -5,6 +5,7 @@ final class Config
 {
     private static array $values = [];
     private static string $apiDir = '';
+    private static string $file = '';
 
     /**
      * Looks for the config file in this order:
@@ -28,6 +29,7 @@ final class Config
                 ob_start();
                 self::$values = require $file;
                 ob_end_clean();
+                self::$file = $file;
                 return;
             }
         }
@@ -53,6 +55,12 @@ final class Config
             mkdir($dir, 0775, true);
         }
         return rtrim($dir, '/\\');
+    }
+
+    /** The settings file in use. */
+    public static function file(): string
+    {
+        return self::$file;
     }
 
     public static function apiDir(): string

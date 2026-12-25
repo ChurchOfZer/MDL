@@ -40,6 +40,7 @@ const WikiEditor = lazy(() => import('./pages/admin/WikiEditor.jsx'));
 const Memes = lazy(() => import('./pages/Memes.jsx'));
 const Library = lazy(() => import('./pages/Library.jsx'));
 const LibraryAdmin = lazy(() => import('./pages/admin/LibraryAdmin.jsx'));
+const BackupsAdmin = lazy(() => import('./pages/admin/BackupsAdmin.jsx'));
 const MemesAdmin = lazy(() => import('./pages/admin/MemesAdmin.jsx'));
 const FlowsAdmin = lazy(() => import('./pages/admin/FlowsAdmin.jsx'));
 const FlowEditor = lazy(() => import('./pages/admin/FlowEditor.jsx'));
@@ -92,6 +93,7 @@ createRoot(document.getElementById('root')).render(
                   <Route path="wiki/nouveau" element={<WikiEditor />} />
                   <Route path="wiki/:id" element={<WikiEditor />} />
                   <Route path="memes" element={<MemesAdmin />} />
+                  <Route path="sauvegardes" element={<BackupsAdmin />} />
                   <Route path="conversations" element={<FlowsAdmin />} />
                   <Route path="conversations/:slug" element={<FlowEditor />} />
                 </Route>

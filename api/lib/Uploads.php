@@ -79,7 +79,25 @@ final class Uploads
         return rtrim((string) Config::get('uploads_url', 'uploads'), '/');
     }
 
-    private static function dir(): string
+    /** Whether a stored path already holds this exact content (size and CRC-32, as listed in a .zip). */
+    public static function has(string $path, int $size, int $crc): bool
+    {
+        $file = self::dir() . "/$path";
+        return is_file($file) && filesize($file) === $size && hash_file('crc32b', $file) === sprintf('%08x', $crc);
+    }
+
+    /** Writes a stored path in one go, creating its folder: visitors never get half an image. */
+    public static function replace(string $path, string $bytes): void
+    {
+        $dir = dirname(self::dir() . "/$path");
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new RuntimeException("Could not create $dir");
+        }
+        self::write("$path.tmp", $bytes);
+        rename(self::dir() . "/$path.tmp", self::dir() . "/$path");
+    }
+
+    public static function dir(): string
     {
         $dir = rtrim((string) Config::get('uploads_dir'), '/\\');
         if ($dir === '') {

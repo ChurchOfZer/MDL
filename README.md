@@ -85,6 +85,7 @@ On the server, the site folder looks like this:
 ├─ mdl-config.php     domain, database name/user, email settings (no passwords)
 ├─ mdl-secrets.php    passwords only, created by you
 ├─ mdl-storage/       error log
+│                     (and the backups made in Gestion > Sauvegardes)
 └─ public_html/       the site (index.html, assets/), the API (api/), blog, wiki and meme images (uploads/)
 ```
 
@@ -168,4 +169,8 @@ Once you're logged in, everything is managed from **Gestion**:
   - An unanswered question counts 0 points (before, it was ignored, so skipping hard questions raised the average).
   - A threshold is met when the average **reaches** it (≥).
   - Tries are counted per level ("Bases Acquises" and "Sait Analyser" each have their own cycle).
-- **Backups**: SiteGround's daily backups cover the database and `public_html/uploads/`.
+- **Backups** (Gestion › Sauvegardes, administrators only): makes a .zip of the site, downloads it and keeps a copy on the server (`mdl-storage/backups/`) until it is deleted there. SiteGround's daily backups remain a second safety net.
+  - **Site complet** holds everything needed to put the site back online on another hosting: `public_html/` (with the separate apps such as Naufrages), the images, the database (`base-de-donnees.sql`, every table, for phpMyAdmin) and `mdl-config.php`. The steps are in `LISEZMOI.txt`, in French. **Données seulement** leaves the program out: database and images.
+  - **Never saved**: the server's passwords (`mdl-secrets.php` is a blank template), open sessions, logs. An archive does contain members' addresses and password hashes: keep it private.
+  - **Restoring** takes the rows (`donnees/*.jsonl`) and the images from either kind of archive, after asking for the administrator's password. The archive is checked in full first, the current state is saved (« Avant restauration »), and the rows change in one transaction: all or nothing. The program is never taken from an archive, so an uploaded file can't bring code onto the server; to go back to an earlier program, use the redeployment steps. Images added since the backup stay on the disk, unused. Members have to sign in again.
+  - A new table must be added to `api/schema/mysql.sql` after the tables it refers to: backups and restorations follow that order. Uses are logged in `mdl-storage/backups.log`.

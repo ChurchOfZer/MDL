@@ -41,6 +41,12 @@ final class Auth
         return self::$user = Users::cast($row);
     }
 
+    /** Key of the current session in the database. */
+    public static function sessionId(): string
+    {
+        return Util::hash((string) ($_COOKIE[self::COOKIE] ?? ''));
+    }
+
     public static function login(int $userId): void
     {
         $token = Util::token();
