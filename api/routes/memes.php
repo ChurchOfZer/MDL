@@ -7,6 +7,16 @@ declare(strict_types=1);
 
 $router->get('/memes', static fn(): array => ['albums' => Memes::albums(Auth::isAdmin()), 'memes' => Memes::list()]);
 
+// « Tout télécharger »: a .zip of the gallery, or of ?album=3.
+$router->get('/memes/download', static function (): string {
+    $album = $_GET['album'] ?? null;
+    if ($album !== null && (!is_string($album) || !ctype_digit($album))) {
+        throw HttpError::notFound('Album introuvable.');
+    }
+    [$file, $name] = MemeArchive::get($album === null ? null : (int) $album);
+    return Http::sendFile($file, $name, basename($file, '.zip'));
+});
+
 /**
  * Prepares a batch: the albums it needs (created if missing) and where its images go in the gallery.
  * The images are then sent one by one, so a large folder never depends on a single huge request.

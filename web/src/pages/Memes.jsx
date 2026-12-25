@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { BASE, api, assetUrl } from '../lib/api.js';
 import { useLoad, useTitle } from '../lib/hooks.js';
 import { useSession } from '../lib/session.jsx';
+import { plural } from '../lib/format.js';
 import { masonry, searchMemes } from '../lib/memes.js';
 import { Button, Empty, LoadError, Notice, PageHeader, Skeleton, Tabs, useToast } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
@@ -42,7 +43,17 @@ export default function Memes() {
 
   return (
     <div className="page">
-      <PageHeader eyebrow="Galerie" title="Mèmes Libres" actions={user?.is_admin && <Button to="/gestion/memes" variant="secondary" icon="upload">Gérer les mèmes</Button>}>
+      <PageHeader eyebrow="Galerie" title="Mèmes Libres" actions={(user?.is_admin || memes?.length > 0) && (
+        <>
+          {memes?.length > 0 && (
+            <a className="btn btn-primary" href={`${BASE}api/memes/download${albumId ? `?album=${albumId}` : ''}`} download
+              title={`${plural(album ? album.count : memes.length, 'image', 'images')} dans une archive .zip`}>
+              <Icon name="download" size={18} />{albumId ? 'Télécharger l\'album' : 'Tout télécharger'}
+            </a>
+          )}
+          {user?.is_admin && <Button to="/gestion/memes" variant="secondary" icon="upload">Gérer les mèmes</Button>}
+        </>
+      )}>
         Des images à partager sans modération pour faire circuler les idées de liberté.
       </PageHeader>
       {error && <LoadError error={error} onRetry={reload} />}

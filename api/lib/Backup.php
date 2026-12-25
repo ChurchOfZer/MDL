@@ -94,46 +94,9 @@ final class Backup
         }
     }
 
-    /** Sends an archive. Ranges are supported, so the browser can resume a download that was cut. */
     public static function send(string $id): string
     {
-        $file = self::path($id);
-        $size = (int) filesize($file);
-        [$start, $end] = [0, $size - 1];
-        $ifRange = Http::header('If-Range');
-        if (preg_match('/^bytes=(\d+)-(\d*)$/', Http::header('Range'), $m) && ($ifRange === '' || $ifRange === "\"$id\"")) {
-            $start = (int) $m[1];
-            $end = $m[2] === '' ? $end : min($end, (int) $m[2]);
-            if ($start > $end) {
-                header("Content-Range: bytes */$size");
-                throw new HttpError(416, 'Portion de fichier invalide.');
-            }
-            http_response_code(206);
-            header("Content-Range: bytes $start-$end/$size");
-        }
-        set_time_limit(0);
-        while (ob_get_level()) {
-            ob_end_clean();
-        }
-        header('Content-Type: application/zip');
-        header("Content-Disposition: attachment; filename=\"$id.zip\"");
-        header('Content-Length: ' . ($end - $start + 1));
-        header('Accept-Ranges: bytes');
-        header("ETag: \"$id\"");
-        header('Cache-Control: private, no-store');
-        header('X-Content-Type-Options: nosniff');
-        $in = fopen($file, 'rb');
-        fseek($in, $start);
-        for ($left = $end - $start + 1; $left > 0 && !connection_aborted(); $left -= strlen($chunk)) {
-            $chunk = fread($in, min(1 << 20, $left));
-            if ($chunk === false || $chunk === '') {
-                break;
-            }
-            echo $chunk;
-            flush();
-        }
-        fclose($in);
-        return Http::SENT;
+        return Http::sendFile(self::path($id), "$id.zip", $id);
     }
 
     /**

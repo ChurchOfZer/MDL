@@ -64,14 +64,18 @@ final class Uploads
     /** Deletes a stored file from its address. A file already gone is not an error. */
     public static function delete(string $url): void
     {
-        $root = self::urlRoot() . '/';
-        if (!str_starts_with($url, $root) || str_contains($url, '..')) {
-            return;
-        }
-        $file = self::dir() . '/' . substr($url, strlen($root));
-        if (is_file($file)) {
+        $file = self::path($url);
+        if ($file !== null) {
             @unlink($file);
         }
+    }
+
+    /** Where a stored file is on the disk, from its address. Null if it isn't there. */
+    public static function path(string $url): ?string
+    {
+        $root = self::urlRoot() . '/';
+        $file = self::dir() . '/' . substr($url, strlen($root));
+        return str_starts_with($url, $root) && !str_contains($url, '..') && is_file($file) ? $file : null;
     }
 
     private static function urlRoot(): string
