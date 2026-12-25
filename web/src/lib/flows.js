@@ -189,7 +189,7 @@ export function newScript(title) {
           { id: 'non', label: 'Deuxième réponse', next: 'fin' },
         ],
       },
-      { id: 'fin', label: 'Fin', stage: 'conversation', end: true, title: 'Merci d\'avoir participé.', say: [{ text: 'Votre conclusion.' }] },
+      { id: 'fin', label: 'Fin', stage: 'conversation', end: true, title: 'Merci d\'avoir participé.', say: [{ text: 'Votre conclusion.' }, { text: 'Envie d\'aller plus loin ? Tous nos livres conseillés vous attendent dans la [Librairie](/librairie).' }] },
     ],
   };
 }
