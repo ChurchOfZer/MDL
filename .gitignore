@@ -6,3 +6,5 @@ mdl-config.php
 mdl-secrets.php
 # Database exports saved next to the project (they contain member data)
 /*.sql
+# Archives downloaded from Gestion > Sauvegardes (member data too)
+/backups/
