@@ -13,6 +13,8 @@ declare(strict_types=1);
  *   public_html/            uploads/, plus the whole site in a "complete" archive
  *
  * Restoring from Gestion (see Restore) only takes the rows and the images, never code.
+ *
+ * The server keeps one archive: a new one replaces it once it is complete (see keepOnly).
  */
 final class Backup
 {
@@ -77,6 +79,18 @@ final class Backup
         self::lock();
         if (!unlink(self::path($id))) {
             throw new RuntimeException("Could not delete backup $id");
+        }
+    }
+
+    /** Deletes every archive but these. Call it last, once the one to keep is known to be good. */
+    public static function keepOnly(string ...$ids): void
+    {
+        self::lock();
+        foreach (glob(self::dir() . '/mdl-*.zip') ?: [] as $file) {
+            $id = basename($file, '.zip');
+            if (preg_match(self::ID, $id) && !in_array($id, $ids, true) && !@unlink($file)) {
+                Log::error(new RuntimeException("Could not delete old backup $id"));
+            }
         }
     }
 
@@ -240,7 +254,7 @@ final class Backup
             rename("$tmp/archive.zip", self::dir() . "/$id.zip");
         } catch (Throwable $e) {
             Log::error($e);
-            throw new HttpError(500, 'La sauvegarde n\'a pas pu être créée. L\'espace disque du serveur est peut-être plein : supprimez d\'anciennes sauvegardes, puis réessayez.');
+            throw new HttpError(500, 'La sauvegarde n\'a pas pu être créée. L\'espace disque du serveur est peut-être plein : supprimez la sauvegarde du serveur après l\'avoir téléchargée, puis réessayez.');
         } finally {
             self::removeFolder($tmp);
         }

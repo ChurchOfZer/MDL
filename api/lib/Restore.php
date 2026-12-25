@@ -54,6 +54,7 @@ final class Restore
                     Db::insert('sessions', $session);
                 }
             });
+            Backup::keepOnly($id, $safety);
             return ['safety' => $safety, 'images' => $images, 'skipped' => $skipped, 'keeps_session' => (bool) $session];
         } finally {
             $zip->close();

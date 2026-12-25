@@ -56,8 +56,8 @@ function BackupsPage() {
       </SectionHeader>
       {done && <Restored result={done} onClose={() => setDone(null)} />}
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-        <Create canBeComplete={data.can_be_complete} onDone={reload} />
-        <Import onDone={reload} onRestore={setRestoring} />
+        <Create canBeComplete={data.can_be_complete} replaces={backups.length} onDone={reload} />
+        <Import replaces={backups.length} onDone={reload} onRestore={setRestoring} />
       </div>
       <Notice tone="warning" className="mt-6">
         Une sauvegarde contient les adresses e-mail des membres, leurs candidatures et leurs mots de passe chiffrés. Gardez-la en lieu sûr. Le mot de passe de la base de données n'y est jamais.
@@ -87,7 +87,7 @@ function BackupsPage() {
             ))}
           </ul>
           <p className="mt-3 text-sm text-muted">
-            {plural(backups.length, 'sauvegarde', 'sauvegardes')}, {fmtSize(size)} sur le serveur. Une fois une archive téléchargée, vous pouvez la supprimer ici : vous pourrez l'importer à nouveau.
+            {fmtSize(size)} sur le serveur, qui ne garde que la dernière sauvegarde{backups.length > 1 && ' (et, après une restauration, l\'état d\'avant)'}. Conservez les archives téléchargées : vous pourrez les importer à nouveau.
           </p>
         </>
       )}
@@ -103,7 +103,13 @@ function BackupsPage() {
   );
 }
 
-function Create({ canBeComplete, onDone }) {
+/** Said before the archive on the server is replaced, since it may not have been downloaded. */
+function Replaces({ count }) {
+  if (!count) return null;
+  return <p className="text-sm text-muted">{count > 1 ? 'Remplacera les sauvegardes présentes sur le serveur.' : 'Remplacera la sauvegarde présente sur le serveur.'}</p>;
+}
+
+function Create({ canBeComplete, replaces, onDone }) {
   const toast = useToast();
   const [kind, setKind] = useState(canBeComplete ? 'complete' : 'donnees');
   const [busy, setBusy] = useState(false);
@@ -142,13 +148,13 @@ function Create({ canBeComplete, onDone }) {
       {message && <Notice tone="error">{message}</Notice>}
       <div className="mt-auto flex flex-wrap items-center gap-3">
         <Button icon="download" busy={busy} onClick={create}>Créer et télécharger</Button>
-        {busy && <span className="text-sm text-muted">Préparation de l'archive, quelques dizaines de secondes au plus…</span>}
+        {busy ? <p className="text-sm text-muted">Préparation de l'archive, quelques dizaines de secondes au plus…</p> : <Replaces count={replaces} />}
       </div>
     </section>
   );
 }
 
-function Import({ onDone, onRestore }) {
+function Import({ replaces, onDone, onRestore }) {
   const input = useRef(null);
   const abort = useRef(null);
   const [progress, setProgress] = useState(null);
@@ -181,7 +187,10 @@ function Import({ onDone, onRestore }) {
       <div className="mt-auto">
         <input ref={input} type="file" accept=".zip,application/zip" className="hidden" onChange={(e) => { send(e.target.files[0]); e.target.value = ''; }} />
         {progress === null ? (
-          <Button variant="secondary" icon="upload" onClick={() => input.current.click()}>Choisir une archive</Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="secondary" icon="upload" onClick={() => input.current.click()}>Choisir une archive</Button>
+            <Replaces count={replaces} />
+          </div>
         ) : (
           <div className="flex items-center gap-3">
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Envoi de l'archive">
@@ -253,7 +262,7 @@ function RestoreModal({ backup, onClose, onDone }) {
             </tbody>
           </table>
           <ul className="list-disc space-y-1 pl-5 text-muted">
-            <li>L'état actuel est d'abord sauvegardé : vous pourrez y revenir.</li>
+            <li>L'état actuel est d'abord sauvegardé : vous pourrez y revenir, jusqu'à la prochaine sauvegarde.</li>
             <li>Les mots de passe redeviennent ceux de ce jour-là, et les membres devront se reconnecter.</li>
             <li>Seuls la base de données et les images changent. Le programme du site reste celui d'aujourd'hui.</li>
           </ul>

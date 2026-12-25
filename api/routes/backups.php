@@ -20,6 +20,7 @@ $router->post('/admin/backups', static function () use ($log): array {
     $v->check();
     $id = Backup::create($kind);
     $log($user, 'created', $id);
+    Backup::keepOnly($id);
     return Http::created(['backup' => Backup::describe($id)]);
 });
 
@@ -28,7 +29,14 @@ $router->post('/admin/backups/upload', static function () use ($log): array {
     $in = Http::input();
     $result = Backup::receive((string) ($in['upload'] ?? ''), (int) ($in['offset'] ?? -1), (int) ($in['total'] ?? 0), $_FILES['piece'] ?? []);
     if (isset($result['backup'])) {
-        $log($user, 'imported', $result['backup']['id']);
+        $id = $result['backup']['id'];
+        $log($user, 'imported', $id);
+        try {
+            Restore::preview($id, $user);
+            Backup::keepOnly($id);
+        } catch (HttpError) {
+            // It can't be restored (the page says why when it opens it): the backup already there stays.
+        }
     }
     return $result;
 });
