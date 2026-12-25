@@ -63,6 +63,12 @@ final class Flows
         }, Db::all('SELECT slug, title, url, published, config, updated_at FROM flows ORDER BY title'));
     }
 
+    /** For the « Conversations » menu of the top bar: what is online, and nothing about drafts. */
+    public static function menu(): array
+    {
+        return Db::all('SELECT slug, title, url FROM flows WHERE published = 1 ORDER BY title');
+    }
+
     /** What the quiz page needs. */
     public static function publicView(array $f): array
     {

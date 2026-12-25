@@ -23,6 +23,9 @@ $router->get('/conversations/{slug}', static function (string $slug): string {
     return Http::SENT;
 });
 
+// The « Conversations » menu of the top bar (Layout.jsx, and barre.js in Naufrages and TaxerVoler): published ones only.
+$router->get('/flows', static fn(): array => ['flows' => Flows::menu()]);
+
 // Read by the quiz page itself. A page of its own (e.g. /TaxerVoler/) falls back to its conversation.json without it.
 $router->get('/flows/{slug}', static function (string $slug): array {
     $flow = Flows::visible($slug) ?? throw HttpError::notFound('Conversation introuvable.');

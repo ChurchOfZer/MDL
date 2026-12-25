@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useSession, rolesOf } from '../lib/session.jsx';
+import { api } from '../lib/api.js';
 import { CERTS, CERT_TONE, initials } from '../lib/format.js';
 import { Icon } from './Icon.jsx';
 import { Mark } from './Mark.jsx';
@@ -10,7 +11,7 @@ const PUBLIC_LINKS = [
   { to: '/', label: 'Accueil', end: true },
   // Separate apps in their own folders on the server, not pages of this site: plain links, not router links.
   { href: '/QuizLiberal/', label: 'Quiz' },
-  { href: '/TaxerVoler/', label: 'Taxer\u00A0=\u00A0Voler\u00A0?' }, // non-breaking spaces: stays on one line
+  { menu: 'conversations', label: 'Conversations' },
   { href: '/Naufrages/', label: 'Naufrages' },
   { to: '/librairie', label: 'Librairie' },
   { to: '/blog', label: 'Blog' },
@@ -19,6 +20,20 @@ const PUBLIC_LINKS = [
   { to: '/liens', label: 'Liens' },
   { to: '/membres', label: 'Membres' },
 ];
+
+// Shown until the API answers, and if it doesn't: this page is always online.
+const CONVERSATIONS = [{ slug: 'taxer-voler', title: 'Taxer = Voler ?', url: '/TaxerVoler/' }];
+
+/** The published conversations (Gestion › Conversations), read again when the visitor changes page. */
+function useConversations(pathname) {
+  const [list, setList] = useState(CONVERSATIONS);
+  useEffect(() => {
+    let live = true;
+    api('/flows').then((r) => { if (live && r.flows?.length) setList(r.flows); }).catch(() => { /* keep the last known list */ });
+    return () => { live = false; };
+  }, [pathname]);
+  return list;
+}
 
 export function Layout() {
   const { pathname } = useLocation();
@@ -44,9 +59,39 @@ function navClass({ isActive }) {
   return `rounded-lg px-3 py-2 nav:px-1.5 text-[0.9375rem] font-medium transition-colors ${isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink'}`;
 }
 
-function NavItem({ link }) {
+function NavItem({ link, conversations }) {
+  if (link.menu) return <ConversationsMenu label={link.label} list={conversations} />;
   if (link.href) return <a href={link.href} className={navClass({ isActive: false })}>{link.label}</a>;
   return <NavLink to={link.to} end={link.end} className={navClass}>{link.label}</NavLink>;
+}
+
+/** A drop-down in the full bar; in the mobile menu, the same list opens in place. */
+function ConversationsMenu({ label, list }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const button = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') { setOpen(false); button.current?.focus(); } };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  return (
+    <div className="relative" ref={ref} onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+      <button ref={button} type="button" className={`${navClass({ isActive: open })} flex w-full items-center gap-1 nav:w-auto`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        {label}<Icon name="chevron-down" size={14} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <ul className="ml-3 flex flex-col gap-0.5 border-l border-line pl-2 nav:absolute nav:left-0 nav:top-12 nav:ml-0 nav:max-h-[70vh] nav:w-72 nav:overflow-auto nav:rounded-xl nav:border nav:bg-surface nav:p-1.5 nav:shadow-xl">
+          {list.map((c) => (
+            <li key={c.slug}><a href={c.url} className="block rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-sunken">{c.title.replace(/ ([?!:;=])/g, '\u00A0$1')}</a></li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 function Header() {
@@ -54,6 +99,7 @@ function Header() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   useEffect(() => { setOpen(false); }, [pathname]);
+  const conversations = useConversations(pathname);
   const links = user ? [...PUBLIC_LINKS, { to: '/questionnaire', label: 'Questionnaire' }] : PUBLIC_LINKS;
 
   return (
@@ -64,7 +110,7 @@ function Header() {
           <span className="hidden font-display text-[15px] font-bold leading-tight whitespace-nowrap min-[400px]:block">Mouvement<br className="sm:hidden nav:inline" /> des Libertariens</span>
         </Link>
         <nav className="ml-2 hidden items-center nav:flex" aria-label="Navigation principale">
-          {links.map((l) => <NavItem key={l.to || l.href} link={l} />)}
+          {links.map((l) => <NavItem key={l.to || l.href || l.menu} link={l} conversations={conversations} />)}
         </nav>
         <div className="ml-auto flex items-center gap-2">
           {user ? (
@@ -83,7 +129,7 @@ function Header() {
       {open && (
         <nav id="mobile-nav" className="rise border-t border-line bg-surface nav:hidden" aria-label="Navigation mobile">
           <div className="page flex flex-col gap-1 py-3">
-            {links.map((l) => <NavItem key={l.to || l.href} link={l} />)}
+            {links.map((l) => <NavItem key={l.to || l.href || l.menu} link={l} conversations={conversations} />)}
             {!user && <NavLink to="/connexion" className={navClass}>Connexion</NavLink>}
           </div>
         </nav>
