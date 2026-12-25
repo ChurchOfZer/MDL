@@ -116,7 +116,7 @@ powershell -ExecutionPolicy Bypass -File deploy.ps1 -SshHost ssh.libertarien.net
 The script does four things:
 - It builds the site.
 - It uploads the build.
-- It saves the previous version to `~/mdl-backups/<folder>-<date>.tar.gz`.
+- It saves the previous version to `~/mdl-backups/<folder>-<date>.tar.gz`. Only the latest is kept: older ones are deleted once the new version is published.
 - It swaps in the new files.
 - It adds any new database columns (`api/cli/migrate.php`, which never deletes anything).
 
