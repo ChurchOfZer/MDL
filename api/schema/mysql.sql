@@ -54,6 +54,7 @@ CREATE TABLE settings (
   mid_threshold INT NOT NULL DEFAULT 80,
   high_threshold INT NOT NULL DEFAULT 70,
   sa_open TINYINT(1) NOT NULL DEFAULT 0,
+  wiki_open TINYINT(1) NOT NULL DEFAULT 0, -- the wiki is public (Gestion > Wiki)
   image_blur_top INT NOT NULL DEFAULT 55,
   image_blur_bottom INT NOT NULL DEFAULT 100,
   intro TEXT NULL,

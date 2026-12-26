@@ -33,6 +33,7 @@ final class Settings
             $row[$k] = (int) $row[$k];
         }
         $row['sa_open'] = (bool) $row['sa_open'];
+        $row['wiki_open'] = (bool) ($row['wiki_open'] ?? false);
         foreach (array_keys(self::TEXTS) as $k) {
             $row[$k] = (string) ($row[$k] ?? '');
         }

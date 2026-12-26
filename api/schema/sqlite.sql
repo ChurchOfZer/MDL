@@ -46,6 +46,7 @@ CREATE TABLE settings (
   mid_threshold INTEGER NOT NULL DEFAULT 80,
   high_threshold INTEGER NOT NULL DEFAULT 70,
   sa_open INTEGER NOT NULL DEFAULT 0,
+  wiki_open INTEGER NOT NULL DEFAULT 0,
   image_blur_top INTEGER NOT NULL DEFAULT 55,
   image_blur_bottom INTEGER NOT NULL DEFAULT 100,
   intro TEXT NULL,

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../lib/api.js';
 import { useLoad, useTitle } from '../../lib/hooks.js';
+import { useSession } from '../../lib/session.jsx';
 import { fmtShort, searchKey } from '../../lib/format.js';
 import { Button, Confirm, Empty, LoadError, Skeleton, useToast } from '../../components/ui.jsx';
 import { Icon } from '../../components/Icon.jsx';
@@ -13,6 +14,52 @@ export default function WikiAdmin() {
 }
 
 const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+
+/** Whether the whole wiki is on the site, and the button that changes it. */
+function Publication({ pages }) {
+  const toast = useToast();
+  const { settings, refresh } = useSession();
+  const [ask, setAsk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const open = !!settings.wiki_open;
+  const ready = pages.filter((p) => p.published).length;
+  const drafts = pages.length - ready;
+
+  const change = async () => {
+    setBusy(true);
+    try {
+      await api('/admin/wiki', { method: 'PUT', body: { open: !open } });
+      await refresh();
+      toast(open ? 'Wiki retiré du site' : 'Wiki publié');
+      setAsk(false);
+    } catch (e) { toast(e.message, 'error'); } finally { setBusy(false); }
+  };
+
+  return (
+    <section className="card mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-5" aria-label="Publication du wiki">
+      <span className={`pill ${open ? 'pill-green' : 'pill-yellow'}`}>{open ? 'Wiki publié' : 'Wiki non publié'}</span>
+      <p className="min-w-0 flex-1 basis-64 text-sm text-muted">
+        {open
+          ? 'Tout le monde peut lire le wiki, et il est dans le menu du site.'
+          : 'Seuls les administrateurs peuvent lire le wiki, et il n\'est pas dans le menu du site. Publiez-le quand il sera complet.'}
+      </p>
+      {open
+        ? <Button variant="secondary" icon="eye-off" onClick={() => setAsk(true)}>Dépublier le wiki</Button>
+        : <Button icon="check" onClick={() => setAsk(true)} disabled={ready === 0} title={ready === 0 ? 'Aucune page publiée' : undefined}>Publier le wiki</Button>}
+      <Confirm open={ask} onClose={() => setAsk(false)} busy={busy} onConfirm={change}
+        title={open ? 'Dépublier le wiki' : 'Publier le wiki'} confirmLabel={open ? 'Dépublier' : 'Publier'}>
+        {open
+          ? <p>Le wiki disparaîtra du menu et ne sera plus lisible que par les administrateurs. Ses pages ne changent pas.</p>
+          : (
+            <p>
+              {ready > 1 ? `Les ${ready} pages marquées « Publiée » seront visibles` : 'La page marquée « Publiée » sera visible'} de tous, et le wiki apparaîtra dans le menu.
+              {drafts > 0 && ` ${drafts > 1 ? `Les ${drafts} brouillons resteront cachés` : 'Le brouillon restera caché'}.`}
+            </p>
+          )}
+      </Confirm>
+    </section>
+  );
+}
 
 function WikiPages() {
   const toast = useToast();
@@ -34,6 +81,7 @@ function WikiPages() {
       </>}>
         Chaque page a un mot-clé dans le sommaire, un texte, des images et des poignées vers d'autres pages. Les brouillons ne sont visibles que des administrateurs.
       </SectionHeader>
+      {data && <Publication pages={data} />}
       {data?.length > 0 && (
         <label className="relative mb-5 block max-w-sm">
           <span className="sr-only">Rechercher une page</span>

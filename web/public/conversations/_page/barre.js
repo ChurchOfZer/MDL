@@ -11,7 +11,11 @@
   const live = /(^|\.)libertarien\.net$/.test(location.hostname), home = live ? '' : 'https://www.libertarien.net';
   const NB = '\u00a0';
   const LINKS = [['/', 'Accueil'], ['/QuizLiberal/', 'Quiz'], ['/conversations', 'Conversations'], ['/Naufrages/', 'Naufrages'], ['/librairie', 'Librairie'], ['/blog', 'Blog'],
-    ['/wiki', 'Wiki'], ['/memes', `Mèmes${NB}Libres`], ['/liens', 'Liens'], ['/membres', 'Membres']];
+    ['/memes', `Mèmes${NB}Libres`], ['/liens', 'Liens'], ['/membres', 'Membres']];
+
+  // The wiki comes before the memes once it is published (Gestion > Wiki). The last answer is remembered, so that the bar does not move.
+  const WIKI = ['/wiki', 'Wiki'];
+  try { if (localStorage.getItem('mdl-wiki') === '1') LINKS.splice(LINKS.findIndex(([href]) => href === '/memes'), 0, WIKI); } catch { /* storage unavailable */ }
 
   // The light or dark choice made at the bottom of libertarien.net.
   try { const t = localStorage.getItem('mdl-theme'); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch { /* storage unavailable */ }
@@ -88,7 +92,15 @@ a{color:inherit;text-decoration:none}svg{flex:none;display:block}
 
   // A member who is logged in sees the questionnaires and their account, as on the site.
   if (live) fetch('/api/session', { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).then((s) => {
-    const user = s?.user;
+    if (!s) return;
+    const open = !!s.settings?.wiki_open;
+    for (const nav of shadow.querySelectorAll('.full,.list .page')) {
+      const link = nav.querySelector('[href$="/wiki"]');
+      if (!open) link?.remove();
+      else if (!link) nav.querySelector('[href$="/memes"]').insertAdjacentHTML('beforebegin', item(WIKI));
+    }
+    try { if (open) localStorage.setItem('mdl-wiki', '1'); else localStorage.removeItem('mdl-wiki'); } catch { /* storage unavailable */ }
+    const user = s.user;
     if (!user) return;
     for (const nav of shadow.querySelectorAll('.full,.list .page')) {
       nav.querySelector('[href$="/connexion"]')?.remove();

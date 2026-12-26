@@ -5,12 +5,23 @@ declare(strict_types=1);
  * Wiki pages. Each page has a Markdown body, images shown in a grid below it, and handles:
  * links to other pages, drawn as dots around the page (side = top, right, bottom or left).
  * Drafts (published = 0) are seen only by administrators, and so are handles leading to them.
+ * The wiki as a whole is public only once it is published (settings.wiki_open); until then, administrators only.
  */
 final class Wiki
 {
     public const SIDES = ['top', 'right', 'bottom', 'left'];
     public const MAX_IMAGES = 24;
     public const MAX_HANDLES = 40;
+
+    /** Whether the visitor is an administrator. Anyone else is refused while the wiki is not published. */
+    public static function reader(): bool
+    {
+        $admin = Auth::isAdmin();
+        if (!$admin && !Settings::get()['wiki_open']) {
+            throw HttpError::notFound('Le wiki n\'est pas encore publié.');
+        }
+        return $admin;
+    }
 
     /** Table of contents: every page, sorted by its keyword (or title when it has none). */
     public static function list(bool $admin): array

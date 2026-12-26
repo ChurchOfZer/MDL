@@ -9,15 +9,25 @@ import { busiestSide, initialOf, placeHandles } from '../lib/wiki.js';
 import { Button, Empty, LoadError, PageHeader, Skeleton, Spinner } from '../components/ui.jsx';
 import { Markdown } from '../components/Markdown.jsx';
 import { Icon } from '../components/Icon.jsx';
+import { PageSpinner } from '../components/Layout.jsx';
+import NotFound from './NotFound.jsx';
+
+/** Until the wiki is published (Gestion > Wiki), only administrators can read it. */
+export default function Wiki() {
+  const { user, settings, loading } = useSession();
+  if (loading) return <PageSpinner />;
+  if (!settings.wiki_open && !user?.is_admin) return <NotFound title="Wiki en préparation">Le wiki n'est pas encore publié. Revenez bientôt !</NotFound>;
+  return <WikiPages />;
+}
 
 /**
  * The wiki: a table of contents of keywords. A keyword opens its page in a box over the table;
  * the dots around the box lead to related pages (hover for a preview, click the preview to go there).
  */
-export default function Wiki() {
+function WikiPages() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { user } = useSession();
+  const { user, settings } = useSession();
   const toc = useLoad(() => api('/wiki').then((d) => d.pages), []);
   const [query, setQuery] = useState('');
   // With a page open, the page box sets the title (its effect runs before this one, so this one must stay out).
@@ -41,6 +51,11 @@ export default function Wiki() {
         actions={user?.is_admin && <Button to="/gestion/wiki" variant="secondary" icon="edit">Gérer le wiki</Button>}>
         Les notions clés, reliées entre elles. Choisissez un mot-clé pour ouvrir sa page, puis passez sur les points autour de la page pour découvrir les pages liées.
       </PageHeader>
+      {!settings.wiki_open && (
+        <p className="mb-8 flex items-center gap-2.5 rounded-xl border border-dashed border-line-strong bg-sunken px-4 py-3 text-sm font-medium">
+          <Icon name="lock" size={18} className="shrink-0 text-muted" />Le wiki n'est pas publié : vous le voyez parce que vous êtes administrateur.
+        </p>
+      )}
 
       {toc.data?.length > 0 && (
         <label className="relative mb-8 block max-w-sm">

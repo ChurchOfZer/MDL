@@ -6,6 +6,9 @@ import { Icon } from './Icon.jsx';
 import { Mark } from './Mark.jsx';
 import { Button, Spinner } from './ui.jsx';
 
+/** The links a visitor can use: the wiki is left out until it is published (administrators open it from Gestion). */
+const available = (links, settings) => links.filter((l) => l.to !== '/wiki' || settings.wiki_open);
+
 const PUBLIC_LINKS = [
   { to: '/', label: 'Accueil', end: true },
   // Separate apps in their own folders on the server, not pages of this site: plain links, not router links.
@@ -50,11 +53,11 @@ function NavItem({ link }) {
 }
 
 function Header() {
-  const { user } = useSession();
+  const { user, settings } = useSession();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   useEffect(() => { setOpen(false); }, [pathname]);
-  const links = user ? [...PUBLIC_LINKS, { to: '/questionnaire', label: 'Questionnaire' }] : PUBLIC_LINKS;
+  const links = available(user ? [...PUBLIC_LINKS, { to: '/questionnaire', label: 'Questionnaire' }] : PUBLIC_LINKS, settings);
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80" style={{ top: 'env(safe-area-inset-top, 0px)' }}>
@@ -169,6 +172,7 @@ function ThemeSwitch() {
 }
 
 function Footer() {
+  const { settings } = useSession();
   return (
     <footer className="mt-20 border-t border-line bg-surface">
       <div className="page flex flex-col gap-8 py-10 sm:flex-row sm:items-start sm:justify-between">
@@ -183,7 +187,7 @@ function Footer() {
           <Link to="/conversations" className="text-muted hover:text-ink">Conversations</Link>
           <Link to="/blog" className="text-muted hover:text-ink">Blog</Link>
           <Link to="/membres" className="text-muted hover:text-ink">Membres</Link>
-          <Link to="/wiki" className="text-muted hover:text-ink">Wiki</Link>
+          {settings.wiki_open && <Link to="/wiki" className="text-muted hover:text-ink">Wiki</Link>}
           <Link to="/librairie" className="text-muted hover:text-ink">Librairie</Link>
           <Link to="/memes" className="text-muted hover:text-ink">Mèmes Libres</Link>
           <Link to="/liens" className="text-muted hover:text-ink">Liens</Link>

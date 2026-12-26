@@ -13,6 +13,7 @@ $router->get('/session', static function (): array {
             'welcome_end' => $s['welcome_end'],
             'intro' => $s['intro'],
             'sa_open' => $s['sa_open'],
+            'wiki_open' => $s['wiki_open'],
         ],
     ];
 });

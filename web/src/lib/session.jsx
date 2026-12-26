@@ -3,13 +3,28 @@ import { api } from './api.js';
 
 const SessionContext = createContext(null);
 
+// The menu shows the wiki once it is published. The last answer is remembered, so that the link does not pop in
+// after each page load. The top bar of the other pages (public/conversations/_page/barre.js) uses the same key.
+const WIKI_KEY = 'mdl-wiki';
+function rememberedSettings() {
+  try { return { wiki_open: localStorage.getItem(WIKI_KEY) === '1' }; } catch { return {}; }
+}
+function remember(settings) {
+  try {
+    if (settings.wiki_open) localStorage.setItem(WIKI_KEY, '1');
+    else localStorage.removeItem(WIKI_KEY);
+  } catch { /* storage unavailable */ }
+}
+
 export function SessionProvider({ children }) {
-  const [state, setState] = useState({ loading: true, user: null, settings: {} });
+  const [state, setState] = useState(() => ({ loading: true, user: null, settings: rememberedSettings() }));
 
   const refresh = useCallback(async () => {
     try {
       const data = await api('/session');
-      setState({ loading: false, user: data.user, settings: data.settings || {} });
+      const settings = data.settings || {};
+      remember(settings);
+      setState({ loading: false, user: data.user, settings });
     } catch {
       setState((s) => ({ ...s, loading: false }));
     }

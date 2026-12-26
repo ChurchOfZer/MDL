@@ -5,15 +5,27 @@ declare(strict_types=1);
 
 // ---- Wiki -------------------------------------------------------------------
 
-$router->get('/wiki', static fn(): array => ['pages' => Wiki::list(Auth::isAdmin())]);
+$router->get('/wiki', static fn(): array => ['pages' => Wiki::list(Wiki::reader())]);
 
 $router->get('/wiki/{slug}', static function (string $slug): array {
-    $admin = Auth::isAdmin();
+    $admin = Wiki::reader();
     $page = Wiki::find($slug);
     if (!$page || (!$page['published'] && !$admin)) {
         throw HttpError::notFound('Page introuvable.');
     }
     return ['page' => Wiki::full($page, $admin)];
+});
+
+// Publishes the whole wiki, or takes it off the site. Its pages are not changed.
+$router->put('/admin/wiki', static function (): array {
+    Auth::requireAdmin();
+    $open = Http::input()['open'] ?? null;
+    if (!is_bool($open)) {
+        throw new HttpError(422, 'Indiquez si le wiki est publié.');
+    }
+    Db::update('settings', ['wiki_open' => $open ? 1 : 0, 'updated_at' => Util::now()], 'id = 1');
+    Settings::forget();
+    return ['open' => $open];
 });
 
 $router->post('/admin/wiki', static function (): array {
