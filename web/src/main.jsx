@@ -16,6 +16,7 @@ import { ToastProvider } from './components/ui.jsx';
 import { Layout, PageSpinner } from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 import { BlogList, PostPage } from './pages/Blog.jsx';
+import Conversations from './pages/Conversations.jsx';
 import Links from './pages/Links.jsx';
 import Members from './pages/Members.jsx';
 import { Apply, VerifyEmail } from './pages/Apply.jsx';
@@ -61,6 +62,7 @@ createRoot(document.getElementById('root')).render(
           <Routes>
             <Route element={<Layout />}>
               <Route index element={<Home />} />
+              <Route path="conversations" element={<Conversations />} />
               <Route path="librairie" element={<Library />} />
               <Route path="blog" element={<BlogList />} />
               <Route path="blog/:slug" element={<PostPage />} />

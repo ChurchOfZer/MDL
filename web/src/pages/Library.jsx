@@ -6,6 +6,7 @@ import { useLoad, useTitle } from '../lib/hooks.js';
 import { useSession } from '../lib/session.jsx';
 import { Button, Empty, LoadError, PageHeader, Skeleton, Tabs, Toggles } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
+import { Share } from '../components/Share.jsx';
 import { Markdown } from '../components/Markdown.jsx';
 
 const LANGS = { fr: 'Français', en: 'Anglais' };
@@ -44,6 +45,7 @@ export default function Library() {
     <div className="page">
       <PageHeader eyebrow="À lire" title="Librairie" actions={user?.is_admin && <Button to="/gestion/librairie" variant="secondary" icon="edit">Gérer les livres</Button>}>
         Des classiques et de quoi réfléchir, en français et en anglais.
+        <Share path="librairie" title="La Librairie du Mouvement des Libertariens" className="mt-3" />
       </PageHeader>
       {error && <LoadError error={error} onRetry={reload} />}
       {loading && !data && <div className={GRID}>{Array.from({ length: 10 }, (_, i) => <Skeleton key={i} className="aspect-[2/3]" />)}</div>}

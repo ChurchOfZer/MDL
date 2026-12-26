@@ -11,6 +11,7 @@ export const NAME = 'Mouvement des Libertariens';
 // The names must match the rule in public/.htaccess.
 export const PAGES = {
   accueil: { eyebrow: NAME, title: 'Le phare des libertariens francophones', text: 'Un cadre clair et de référence pour la doctrine de la Liberté : manifeste, wiki, blog et questionnaires.' },
+  conversations: { eyebrow: 'Conversations simulées', title: 'Conversations', text: 'Une affirmation qui dérange, un aimable bot, et vos objections.' },
   librairie: { eyebrow: 'À lire', title: 'Librairie', text: 'Des classiques et de quoi réfléchir, en français et en anglais.' },
   blog: { eyebrow: 'Articles', title: 'Blog', text: 'Analyses, lectures et nouvelles du mouvement.' },
   wiki: { eyebrow: 'Ressources', title: 'Wiki', text: 'Les notions clés de la pensée libertarienne, reliées entre elles.' },

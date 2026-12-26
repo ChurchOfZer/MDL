@@ -6,6 +6,7 @@ import { fmtDate } from '../lib/format.js';
 import { Button, Empty, LoadError, PageHeader, Skeleton } from '../components/ui.jsx';
 import { Markdown } from '../components/Markdown.jsx';
 import { Icon } from '../components/Icon.jsx';
+import { Share } from '../components/Share.jsx';
 import NotFound from './NotFound.jsx';
 
 export function BlogList() {
@@ -88,6 +89,7 @@ export function PostPage() {
           </header>
           {post.cover_url && <img src={assetUrl(post.cover_url)} alt="" className="mt-8 w-full rounded-2xl" />}
           <Markdown source={post.body} className="mt-10" />
+          {post.published && <Share path={`blog/${post.slug}`} title={post.title} className="mt-12 border-t border-line pt-6 text-muted" />}
         </>
       )}
     </article>

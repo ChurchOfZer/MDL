@@ -6,6 +6,7 @@ import { fmtDate } from '../lib/format.js';
 import { Mark } from '../components/Mark.jsx';
 import { Button } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
+import { Share } from '../components/Share.jsx';
 
 const STEPS = [
   { title: 'Candidature', text: 'Présentez-vous et dites ce qui vous amène. Un membre certifié peut aussi vous coopter.', levels: { DN: 'beginner', EA: 'beginner' } },
@@ -37,6 +38,7 @@ export default function Home() {
                 : <Button variant="accent" size="lg" to="/adherer" iconRight="arrow-right">Adhérer au mouvement</Button>}
               <a href="#manifeste" className="btn btn-on-dark btn-lg">Lire le manifeste</a>
             </div>
+            <Share path="" title="Mouvement des Libertariens : le phare des libertariens francophones" className="mt-8 text-white/75" />
           </div>
           <div className="flex justify-center lg:justify-end">
             <Mark size={null} plate={false} ignite className="w-56 sm:w-72 lg:w-[23rem]" label="Insigne du Mouvement des Libertariens" />

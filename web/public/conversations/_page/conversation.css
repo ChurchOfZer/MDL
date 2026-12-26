@@ -141,6 +141,7 @@ kbd {
 .pills { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
 .pill { display: inline-flex; align-items: center; height: 2rem; padding: 0 .8rem; border-radius: 999px; background: var(--c-sunken); color: var(--c-muted); font-size: .875rem; font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+.share { margin-top: 1.5rem; }
 .resume-note { width: 100%; color: var(--c-muted); font-size: .875rem; }
 
 .side { display: grid; gap: 1rem; }

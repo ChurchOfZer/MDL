@@ -13,7 +13,7 @@ $description = $e(Flows::description(json_decode($flow['config'], true)));
 $address = $e(Util::url(Flows::pageOf($flow['slug'])));
 $assets = $e($base . 'conversations/_page/');
 // SiteGround caches static files for a long time: change this number after editing them.
-$v = 1;
+$v = 2;
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -30,7 +30,10 @@ $v = 1;
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="<?= $title ?>">
   <meta property="og:url" content="<?= $address ?>">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="<?= $e(Util::url('/partage/conversations.jpg')) ?>">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e1317" media="(prefers-color-scheme: dark)">
@@ -43,6 +46,7 @@ $v = 1;
   <link rel="stylesheet" href="<?= $assets ?>conversation.css?v=<?= $v ?>">
   <script src="<?= $assets ?>flow-engine.js?v=<?= $v ?>" defer></script>
   <script src="<?= $assets ?>conversation.js?v=<?= $v ?>" defer></script>
+  <script src="<?= $e($base) ?>partager.js?v=1" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
@@ -92,6 +96,9 @@ $v = 1;
         <div class="actions" id="intro-actions">
           <button type="button" class="btn btn-accent btn-lg" disabled>Chargement…</button>
         </div>
+<?php if ($flow['published']): ?>
+        <mdl-partage class="share"></mdl-partage>
+<?php endif ?>
         <noscript><p class="notice">Cette conversation a besoin de JavaScript pour fonctionner. Activez-le puis rechargez la page.</p></noscript>
       </div>
 
@@ -144,14 +151,11 @@ $v = 1;
         <div class="result-body">
           <p class="you" id="end-you" hidden></p>
           <div class="say" id="end-say"></div>
+          <?php if ($flow['published']): ?><mdl-partage centre class="share"></mdl-partage><?php endif ?>
           <div class="result-actions">
             <button type="button" class="btn btn-secondary" data-action="prev">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
               Revenir en arrière
-            </button>
-            <button type="button" class="btn btn-secondary" data-action="share">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg>
-              <span>Partager</span>
             </button>
             <button type="button" class="btn btn-primary" data-action="restart">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>

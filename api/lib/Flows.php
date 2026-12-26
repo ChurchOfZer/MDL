@@ -63,10 +63,35 @@ final class Flows
         }, Db::all('SELECT slug, title, url, published, config, updated_at FROM flows ORDER BY title'));
     }
 
-    /** For the « Conversations » menu of the top bar: what is online, and nothing about drafts. */
+    /** For the page « Conversations »: what is online, with a short presentation, and nothing about drafts. */
     public static function menu(): array
     {
-        return Db::all('SELECT slug, title, url FROM flows WHERE published = 1 ORDER BY title');
+        return array_map(static function (array $f): array {
+            $config = json_decode($f['config'], true);
+            return ['slug' => $f['slug'], 'title' => $f['title'], 'url' => $f['url']] + self::presentation(is_array($config) ? $config : []);
+        }, Db::all('SELECT slug, title, url, config FROM flows WHERE published = 1 ORDER BY title'));
+    }
+
+    /**
+     * The texts of a tile, taken from the home page of the script, so that a new conversation needs nothing more:
+     * - summary: its introduction, without the sentence about the « aimable bot », which would be on every tile
+     *   (kept when it is the only one);
+     * - author: what follows the « · » in the line above the title, e.g. « D'après Hans-Hermann Hoppe »;
+     * - duration: the label that gives a number of minutes, e.g. « Moins de 10 minutes ».
+     * @return array{summary: string, author: string, duration: string}
+     */
+    public static function presentation(array $config): array
+    {
+        $meta = is_array($config['meta'] ?? null) ? $config['meta'] : [];
+        $text = static fn(mixed $v): string => is_string($v) ? trim($v) : '';
+        $sentences = preg_split('/(?<=[.?!…])\s+/u', $text($meta['lead'] ?? null), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $own = array_filter($sentences, static fn(string $s): bool => !preg_match('/^Un aimable bot/iu', $s));
+        $pills = array_filter(is_array($meta['pills'] ?? null) ? $meta['pills'] : [], static fn(mixed $p): bool => is_string($p) && preg_match('/minute/iu', $p) === 1);
+        return [
+            'summary' => Posts::excerpt(implode(' ', $own ?: $sentences), 300),
+            'author' => trim(explode('·', $text($meta['eyebrow'] ?? null), 2)[1] ?? ''),
+            'duration' => $text(array_values($pills)[0] ?? null),
+        ];
     }
 
     /** What the quiz page needs. */

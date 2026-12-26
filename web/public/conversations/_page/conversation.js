@@ -177,6 +177,12 @@
     const list = (v) => (Array.isArray(v) ? v.filter((t) => String(t || '').trim()) : []);
     document.querySelectorAll('[data-title]').forEach((n) => { n.textContent = titleText(); });
     fill(el.introEyebrow, md(meta.eyebrow));
+    // The row « Partager » (partager.js): the address and the message chosen in Gestion, if any.
+    const share = meta.share || {};
+    document.querySelectorAll('mdl-partage').forEach((n) => {
+      if (share.url) n.setAttribute('adresse', share.url);
+      n.setAttribute('titre', plain(typography(share.text || '')) || titleText());
+    });
     el.introTitle.innerHTML = md(meta.title || 'Conversation');
     fill(el.introLead, md(meta.lead));
     fill(el.introPills, list(meta.pills).map((p) => `<li class="pill">${md(p)}</li>`).join(''));
@@ -355,21 +361,6 @@
     goStep(0);
   }
 
-  async function share() {
-    const s = (config.meta && config.meta.share) || {};
-    const url = s.url || location.origin + location.pathname;
-    const text = typography(s.text || titleText());
-    if (navigator.share) {
-      try { await navigator.share({ title: titleText(), text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-    }
-    try {
-      await navigator.clipboard.writeText(`${text} ${url}`);
-      toast('Lien copié dans le presse-papiers');
-    } catch (e) {
-      toast(`Partagez ce lien : ${url.replace(/^https?:\/\//, '')}`);
-    }
-  }
-
   let toastTimer = 0;
   function toast(message) {
     clearTimeout(toastTimer);
@@ -393,7 +384,6 @@
       case 'prev': if (state.pos > 0) goStep(state.pos - 1); break;
       case 'next': if (state.pos < state.path.length) goStep(state.pos + 1); break;
       case 'home': e.preventDefault(); goIntro(); break;
-      case 'share': share(); break;
       default: break;
     }
   });

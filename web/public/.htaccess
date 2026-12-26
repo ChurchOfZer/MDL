@@ -8,6 +8,11 @@ DirectoryIndex index.html
   Require all denied
 </FilesMatch>
 
+# A folder conversations/ exists (files of the conversations): without this, /conversations redirects to /conversations/.
+<If "%{REQUEST_URI} =~ m#/conversations$#">
+  DirectorySlash Off
+</If>
+
 RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
@@ -18,7 +23,7 @@ RewriteRule ^ - [L]
 # Conversations made in Gestion > Conversations: their page is written by the API (title, link preview, drafts).
 RewriteRule ^conversations/[a-z0-9][a-z0-9-]*/?$ api/index.php [L]
 # Pages of the menu: same app, with their own title and picture for social networks (written by the build, see web/share.mjs).
-RewriteRule ^(librairie|blog|wiki|memes|liens|membres|questionnaire|adherer)/?$ partage/$1.html [L]
+RewriteRule ^(conversations|librairie|blog|wiki|memes|liens|membres|questionnaire|adherer)/?$ partage/$1.html [L]
 # Any other path is a page of the app (e.g. blog/mon-article): let React route it.
 RewriteRule ^ index.html [L]
 
@@ -31,7 +36,7 @@ RewriteRule ^ index.html [L]
   <If "%{REQUEST_URI} =~ m#/assets/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </If>
-  <FilesMatch "^(index|librairie|blog|wiki|memes|liens|membres|questionnaire|adherer)\.html$">
+  <FilesMatch "^(index|conversations|librairie|blog|wiki|memes|liens|membres|questionnaire|adherer)\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
