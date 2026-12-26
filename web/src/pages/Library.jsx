@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { api, assetUrl } from '../lib/api.js';
 import { bookText, categoriesOf, inAnyCategory } from '../lib/books.js';
 import { matcher } from '../lib/format.js';
@@ -9,6 +9,11 @@ import { Icon } from '../components/Icon.jsx';
 import { Markdown } from '../components/Markdown.jsx';
 
 const LANGS = { fr: 'Français', en: 'Anglais' };
+// Free up to the limits shown in the tooltips (checked in December 2026).
+const TRANSLATORS = [
+  { label: 'Google Traduction', url: 'https://translate.google.com/?sl=en&tl=fr&op=docs', limits: 'PDF de 300 pages et 10 Mo au maximum' },
+  { label: 'DeepL', url: 'https://www.deepl.com/fr/translator/files', limits: 'Compte gratuit : 5 Mo et 100 000 caractères au maximum, environ 50 pages' },
+];
 const GRID = 'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 md:grid-cols-4 lg:grid-cols-5';
 
 export default function Library() {
@@ -48,8 +53,17 @@ export default function Library() {
         <>
           <div className="mb-8 space-y-4">
             <div className="flex flex-col gap-3 lg:flex-row lg:gap-5">
-              <Tabs label="Langue" className="lg:shrink-0" value={lang} onChange={setLang}
-                tabs={[['', 'Tous'], ...Object.entries(LANGS)].map(([value, label]) => ({ value, label, count: pick(value, chosen).length }))} />
+              <div className="lg:shrink-0">
+                <Tabs label="Langue" value={lang} onChange={setLang}
+                  tabs={[['', 'Tous'], ...Object.entries(LANGS)].map(([value, label]) => ({ value, label, count: pick(value, chosen).length }))} />
+                {/* w-0 + min-w-full: the text wraps under the languages instead of widening their column. */}
+                <p className="mt-3 text-sm leading-relaxed text-muted lg:w-0 lg:min-w-full">
+                  Si vous ne lisez pas l'anglais, une IA vous traduira le document{'\u00A0'}:{' '}
+                  {TRANSLATORS.map((t, i) => (
+                    <Fragment key={t.url}>{i > 0 && ' ou '}<a href={t.url} target="_blank" rel="noopener noreferrer" title={t.limits} className="link">{t.label}</a></Fragment>
+                  ))}.
+                </p>
+              </div>
               {categories.length > 0 && (
                 <Toggles label="Catégories" className="min-w-0 lg:flex-1 lg:flex-wrap lg:border-l lg:border-line lg:pl-5" values={chosen.length ? chosen : ['']} onToggle={toggle}
                   tabs={[{ value: '', label: 'Tous', count: pick(lang, []).length }, ...categories.map((c) => ({ value: c.key, label: c.label, green: !c.author, count: pick(lang, [c.key]).length }))]} />
