@@ -4,7 +4,7 @@ import { useSession } from '../lib/session.jsx';
 import { Button, Empty, LoadError, PageHeader, Skeleton } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { Share } from '../components/Share.jsx';
-import { AskAI } from '../components/AskAI.jsx';
+import { AskAI, ASK_ID } from '../components/AskAI.jsx';
 
 const nbsp = (s) => s.replace(/ ([?!:;=»])/g, '\u00A0$1').replace(/« /g, '«\u00A0');
 // The page of a conversation is written by the API, not by this app: plain links, not router links.
@@ -20,17 +20,20 @@ export default function Conversations() {
     <div className="page">
       <PageHeader eyebrow="Conversations simulées" title="Conversations" actions={user?.is_admin && <Button to="/gestion/conversations" variant="secondary" icon="edit">Gérer les conversations</Button>}>
         Une affirmation qui dérange, un aimable bot, et vos objections. À chaque réponse, la discussion prend un autre chemin. Rien de ce que vous répondez n’est envoyé.
+        {!error && data?.length !== 0 && (
+          <p className="mt-3"><a href={`#${ASK_ID}`} className="link inline-flex items-center gap-1.5 font-semibold">Continuez la conversation avec votre IA <Icon name="arrow-down" size={16} /></a></p>
+        )}
         <Share path="conversations" title="Les conversations du Mouvement des Libertariens" className="mt-3" />
       </PageHeader>
       {error && <LoadError error={error} onRetry={reload} />}
       {loading && <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"><Skeleton className="h-64" /><Skeleton className="h-64" /><Skeleton className="h-64" /></div>}
       {data?.length === 0 && <Empty icon="nodes" title="Aucune conversation pour l’instant" />}
-      {data?.length > 0 && <AskAI className="mb-8" />}
       {data?.length > 0 && (
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {data.map((c) => <li key={c.slug} className="flex"><Tile conversation={c} /></li>)}
         </ul>
       )}
+      {data?.length > 0 && <AskAI className="mt-10" />}
     </div>
   );
 }

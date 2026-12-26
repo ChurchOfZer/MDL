@@ -1,10 +1,12 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { api } from '../lib/api.js';
 import { APPS, EXAMPLES, promptFor } from '../lib/ask.js';
 import { Button } from './ui.jsx';
 import { Icon } from './Icon.jsx';
 
 const MAX = 500;
+/** For links to the form: /conversations#votre-ia. */
+export const ASK_ID = 'votre-ia';
 
 /**
  * « Demandez à votre IA »: a question, and one button per AI app. The app opens in a new tab with the question and the
@@ -12,6 +14,7 @@ const MAX = 500;
  */
 export function AskAI({ className = '' }) {
   const id = useId();
+  const section = useRef(null);
   const input = useRef(null);
   const [question, setQuestion] = useState('');
   const [status, setStatus] = useState(null); // { error, text }
@@ -19,6 +22,9 @@ export function AskAI({ className = '' }) {
   const asked = question.trim();
   const site = new URL(import.meta.env.BASE_URL, window.location.origin).href;
   const prompt = asked ? promptFor(asked, texts || [], site) : '';
+
+  // The form appears after the conversations are loaded, too late for the browser to go to it by itself.
+  useEffect(() => { if (window.location.hash === `#${ASK_ID}`) section.current?.scrollIntoView(); }, []);
 
   // To choose which arguments to point to. Without them, the question still goes with the list of all.
   const load = () => { if (!texts) { setTexts([]); api('/arguments/mots').then((d) => setTexts(d.texts), () => {}); } };
@@ -49,7 +55,7 @@ export function AskAI({ className = '' }) {
   const edit = (text) => { load(); setQuestion(text); setStatus(null); };
 
   return (
-    <section className={`card p-5 sm:p-6 ${className}`} aria-labelledby={`${id}-title`}>
+    <section id={ASK_ID} ref={section} className={`card p-5 sm:p-6 ${className}`} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className="text-2xl font-bold">Une question ? Demandez à votre IA</h2>
       <p className="mt-2 text-muted">Elle vous répondra en libertarien, à partir de nos arguments.</p>
 
