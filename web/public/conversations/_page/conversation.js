@@ -18,6 +18,9 @@
   const STORE_KEY = `mdl.conversation.${info('flow-slug')}${PREVIEW ? '.apercu' : ''}`;
   const API = info('flow-api');
   const KEYS = 'ABCDEFGHI';
+  // The language of the page is that of the conversation: an English version has its own page (see Flows::twin).
+  const EN = document.documentElement.lang === 'en';
+  const t = (fr, en) => (EN ? en : fr);
   const ARROW = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
   let config = null;
@@ -45,6 +48,7 @@
 
   // Straight quotes to French ones, non-breaking spaces before ? ! ; : and inside « ».
   function typography(s) {
+    if (EN) return s.replace(/"([^"\n]*)"/g, '“$1”').replace(/(^|[\s(\u201c])'(?=\S)/g, '$1‘').replace(/'/g, '’').replace(/\.\.\./g, '…');
     return s
       .replace(/"([^"\n]*)"/g, '« $1 »')
       .replace(/'/g, '’')
@@ -63,7 +67,7 @@
     h = h.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
       .replace(/(^|[^\p{L}\p{N}*])\*([^*\n]+)\*(?![\p{L}\p{N}*])/gu, '$1<em>$2</em>')
       .replace(/(^|[^\p{L}\p{N}_])_([^_\n]+)_(?![\p{L}\p{N}_])/gu, '$1<em>$2</em>');
-    return keepTogether(h).replace(/\n/g, '<br>');
+    return (EN ? h : keepTogether(h)).replace(/\n/g, '<br>');
   }
 
   function safeUrl(url, forLink) {
@@ -186,17 +190,17 @@
     el.introTitle.innerHTML = md(meta.title || 'Conversation');
     fill(el.introLead, md(meta.lead));
     fill(el.introPills, list(meta.pills).map((p) => `<li class="pill">${md(p)}</li>`).join(''));
-    el.howTitle.textContent = typography(meta.howTitle || 'Comment ça marche');
+    el.howTitle.textContent = typography(meta.howTitle || t('Comment ça marche', 'How it works'));
     fill(el.introHow, list(meta.how).map((t, i) => `<li><span class="step-num">${i + 1}</span><span>${md(t)}</span></li>`).join(''));
     el.introAbout.innerHTML = (Array.isArray(meta.about) ? meta.about : []).map((a) => `
       <details><summary><span>${md(a.title || '')}</span></summary><div class="say">${blocksHtml(a.say)}</div></details>`).join('');
     el.introAbout.hidden = !el.introAbout.innerHTML;
-    el.endEyebrow.textContent = typography(meta.endEyebrow || 'Fin de la conversation');
+    el.endEyebrow.textContent = typography(meta.endEyebrow || t('Fin de la conversation', 'End of the conversation'));
     const next = meta.next;
     el.endNext.hidden = !(next && next.url && next.title);
     if (!el.endNext.hidden) {
       el.endNext.href = safeUrl(next.url, true) || '#';
-      el.endNextEyebrow.textContent = typography(next.eyebrow || 'Et maintenant');
+      el.endNextEyebrow.textContent = typography(next.eyebrow || t('Et maintenant', 'What next'));
       el.endNextTitle.innerHTML = md(next.title);
     }
   }
@@ -204,19 +208,23 @@
   function showIntro() {
     show('intro');
     document.title = `${titleText()} · Mouvement des Libertariens`;
-    const startLabel = md((config.meta && config.meta.startLabel) || 'Commencer la conversation');
+    const startLabel = md((config.meta && config.meta.startLabel) || t('Commencer la conversation', 'Start the conversation'));
     if (!state.path.length) {
       el.introActions.innerHTML = `<button type="button" class="btn btn-accent btn-lg" data-action="start">${startLabel} ${ARROW}</button>`;
     } else if (finished()) {
-      el.introActions.innerHTML = `<button type="button" class="btn btn-accent btn-lg" data-action="resume">Revoir la fin ${ARROW}</button>
-        <button type="button" class="btn btn-secondary btn-lg" data-action="restart">Recommencer</button>`;
+      el.introActions.innerHTML = `<button type="button" class="btn btn-accent btn-lg" data-action="resume">${t('Revoir la fin', 'See the end again')} ${ARROW}</button>
+        <button type="button" class="btn btn-secondary btn-lg" data-action="restart">${t('Recommencer', 'Start again')}</button>`;
     } else {
       const st = steps[state.pos];
       const stage = engine.stageOf(st);
       const count = answeredCount();
-      el.introActions.innerHTML = `<button type="button" class="btn btn-accent btn-lg" data-action="resume">Reprendre la conversation ${ARROW}</button>
-        <button type="button" class="btn btn-secondary btn-lg" data-action="restart">Recommencer</button>
-        <p class="resume-note">Vous avez déjà donné ${count} réponse${count > 1 ? 's' : ''}${stage.label ? `, vous en êtes à la partie « ${escapeHtml(plain(typography(stage.label)))} »` : ''}.</p>`;
+      const part = stage.label ? escapeHtml(plain(typography(stage.label))) : '';
+      const note = EN
+        ? `You have already given ${count} answer${count === 1 ? '' : 's'}${part ? `, and you are in the part “${part}”` : ''}.`
+        : `Vous avez déjà donné ${count} réponse${count > 1 ? 's' : ''}${part ? `, vous en êtes à la partie « ${part} »` : ''}.`;
+      el.introActions.innerHTML = `<button type="button" class="btn btn-accent btn-lg" data-action="resume">${t('Reprendre la conversation', 'Resume the conversation')} ${ARROW}</button>
+        <button type="button" class="btn btn-secondary btn-lg" data-action="restart">${t('Recommencer', 'Start again')}</button>
+        <p class="resume-note">${note}</p>`;
     }
   }
 
@@ -233,12 +241,12 @@
       return `<li class="${cls}"${i === stage.index ? ' aria-current="step"' : ''} title="${escapeHtml(plain(typography(s.label || '')))}"><span class="bar"></span><span class="sr-only">${escapeHtml(plain(typography(s.label || '')))}</span></li>`;
     }).join('');
     el.stageCount.textContent = stage.index >= 0 ? `${stage.index + 1}/${stage.count}` : '';
-    el.stageCount.setAttribute('aria-label', stage.index >= 0 ? `Partie ${stage.index + 1} sur ${stage.count}` : '');
+    el.stageCount.setAttribute('aria-label', stage.index >= 0 ? `${t('Partie', 'Part')} ${stage.index + 1} ${t('sur', 'of')} ${stage.count}` : '');
   }
 
   function youHtml(st) {
     if (!st.via || st.via.continued) return '';
-    return `<span class="you-label">Vous</span>${md(engine.fill(st.via.choice.label, st))}`;
+    return `<span class="you-label">${t('Vous', 'You')}</span>${md(engine.fill(st.via.choice.label, st))}`;
   }
 
   function showStep(direction) {
@@ -247,7 +255,7 @@
     const entering = show('quiz');
     drawStages(st);
     const stage = engine.stageOf(st);
-    el.eyebrow.textContent = stage.index >= 0 ? `Partie ${stage.index + 1} sur ${stage.count} · ${plain(typography(stage.label))}` : '';
+    el.eyebrow.textContent = stage.index >= 0 ? `${t('Partie', 'Part')} ${stage.index + 1} ${t('sur', 'of')} ${stage.count} · ${plain(typography(stage.label))}` : '';
 
     const you = youHtml(st);
     el.you.hidden = !you;
@@ -261,7 +269,7 @@
     const options = st.error ? [] : engine.choices(st);
     const chosen = state.path[state.pos] && state.path[state.pos][0] === st.nodeId ? state.path[state.pos][1] : null;
     if (st.error || !options.length) {
-      el.answers.innerHTML = `<p class="problem">${escapeHtml(st.error || 'Cette étape n’a pas de suite.')} <button type="button" class="btn btn-secondary" data-action="restart">Recommencer</button></p>`;
+      el.answers.innerHTML = `<p class="problem">${escapeHtml(st.error || t('Cette étape n’a pas de suite.', 'This step leads nowhere.'))} <button type="button" class="btn btn-secondary" data-action="restart">${t('Recommencer', 'Start again')}</button></p>`;
     } else if (engine.isContinue(st)) {
       const c = options[0];
       el.answers.innerHTML = `<div class="continue-row"><button type="button" class="btn btn-primary btn-lg" data-choice="${escapeHtml(c.id)}">${md(engine.fill(c.label, st))} ${ARROW}</button></div>`;
@@ -278,7 +286,7 @@
     const canRedo = state.pos < state.path.length;
     el.next.disabled = !canRedo;
     el.next.className = `btn ${canRedo ? 'btn-primary' : 'btn-secondary'}`;
-    el.next.title = canRedo ? 'Reprendre la réponse déjà choisie' : 'Choisissez une réponse pour continuer';
+    el.next.title = canRedo ? t('Reprendre la réponse déjà choisie', 'Go on with the answer already chosen') : t('Choisissez une réponse pour continuer', 'Choose an answer to continue');
 
     drawTrail(el.trailList);
     el.trail.hidden = !el.trailList.children.length;
@@ -305,7 +313,7 @@
       const where = k < state.pos ? 'past' : k === state.pos ? 'current' : 'ahead';
       const spoken = plain(typography(q)).trim();
       items.push(`<li class="is-${where}"><button type="button" data-step="${k}"${where === 'current' ? ' aria-current="step"' : ''}
-          aria-label="Question ${items.length + 1}${where === 'ahead' ? ' (plus loin dans votre parcours)' : ''} : ${escapeHtml(spoken)}${/[.?!…]$/.test(spoken) ? '' : '.'} Votre réponse : ${escapeHtml(plain(typography(engine.fill(after.via.choice.label, after))))}">
+          aria-label="Question ${items.length + 1}${where === 'ahead' ? t(' (plus loin dans votre parcours)', ' (further along your path)') : ''}${t(' :', ':')} ${escapeHtml(spoken)}${/[.?!…]$/.test(spoken) ? '' : '.'} ${t('Votre réponse :', 'Your answer:')} ${escapeHtml(plain(typography(engine.fill(after.via.choice.label, after))))}">
         <span class="trail-num" aria-hidden="true">${items.length + 1}</span>
         <span class="trail-q" aria-hidden="true">${md(q)}</span>
         <span class="trail-a" aria-hidden="true">${md(engine.fill(after.via.choice.label, after))}</span>
@@ -320,8 +328,8 @@
     const entering = show('end');
     const st = steps[state.pos];
     drawStages(st);
-    document.title = `${plain(typography(st.node.title || 'Fin'))} · ${titleText()}`;
-    el.endTitle.innerHTML = md(st.node.title || 'Merci d’avoir participé.');
+    document.title = `${plain(typography(st.node.title || t('Fin', 'The end')))} · ${titleText()}`;
+    el.endTitle.innerHTML = md(st.node.title || t('Merci d’avoir participé.', 'Thank you for taking part.'));
     const you = youHtml(st);
     el.endYou.hidden = !you;
     el.endYou.innerHTML = you;
@@ -354,7 +362,7 @@
   }
 
   function restart() {
-    if (state.path.length && !finished() && !window.confirm('Effacer votre parcours et recommencer depuis la première question ?')) return;
+    if (state.path.length && !finished() && !window.confirm(t('Effacer votre parcours et recommencer depuis la première question ?', 'Erase your path and start again from the first question?'))) return;
     clearTimeout(advanceTimer);
     state = { path: [], pos: 0 };
     rebuild();
@@ -370,8 +378,17 @@
     toastTimer = setTimeout(() => { el.toast.hidden = true; }, 3200);
   }
 
+  // Fr / En: the other version has the same steps and answers, so the visitor goes on from the same place.
+  function switchLanguage(link) {
+    const kept = state.path.length > 0;
+    if (kept) try { storage.setItem(`mdl.conversation.${link.dataset.langSwitch}`, JSON.stringify(state)); } catch (e) { /* private mode */ }
+    link.hash = kept && current !== 'intro' ? location.hash : '';
+  }
+
   document.addEventListener('click', (e) => {
     if (!engine) return;
+    const lang = e.target.closest('[data-lang-switch]');
+    if (lang) return switchLanguage(lang);
     const choice = e.target.closest('[data-choice]');
     if (choice) return choose(choice.dataset.choice);
     const step = e.target.closest('[data-step]');
@@ -416,7 +433,7 @@
     const fresh = !steps.length;
     if (fresh) state = loadState();
     const dropped = rebuild();
-    if (dropped > 0 && !PREVIEW) toast('La conversation a été mise à jour depuis votre dernière visite : vous reprenez un peu plus tôt.');
+    if (dropped > 0 && !PREVIEW) toast(t('La conversation a été mise à jour depuis votre dernière visite : vous reprenez un peu plus tôt.', 'The conversation has been updated since your last visit: you resume a little earlier.'));
     save();
     if (!fresh && current === 'quiz') showStep(0); else route();
   }
@@ -438,7 +455,7 @@
     const r = await fetchJson(API, 10000);
     const cfg = r && r.flow && r.flow.config;
     if (!usable(cfg)) {
-      el.introActions.innerHTML = '<p class="notice">La conversation n’a pas pu être chargée. Vérifiez votre connexion puis rechargez la page.</p>';
+      el.introActions.innerHTML = `<p class="notice">${t('La conversation n’a pas pu être chargée. Vérifiez votre connexion puis rechargez la page.', 'The conversation could not be loaded. Check your connection, then reload the page.')}</p>`;
       return;
     }
     begin(cfg);

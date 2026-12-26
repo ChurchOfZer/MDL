@@ -316,3 +316,10 @@ main { padding-bottom: 4rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Fr / En, when the conversation exists in both languages */
+.lang { display: inline-flex; flex: none; gap: 2px; font-size: 14px; font-weight: 600; line-height: 1; }
+.lang > * { padding: 9px 8px; border-radius: 8px; color: var(--c-muted); text-decoration: none; }
+.lang > a:hover { color: var(--c-ink); text-decoration: underline; }
+.lang > [aria-current] { background: var(--c-sunken); color: var(--c-ink); }
+.lang-intro { margin: 0 0 16px -2px; }

@@ -13,6 +13,9 @@ declare(strict_types=1);
  * then only administrators see it, and its script. A page of its own is always online: it plays the copy of the
  * script shipped with it when the API refuses, so taking the flow offline here would hide nothing.
  *
+ * A conversation can have an English version: another flow, whose slug is the same with « -en » added. Each page then
+ * links to the other (see twin()). With the same steps and answers, visitors keep their place when they change language.
+ *
  * check() applies the same rules as flow-engine.js (the quiz page) and web/src/lib/flows.js (the editor):
  * change them together.
  */
@@ -21,6 +24,7 @@ final class Flows
     public const MAX_BYTES = 1_000_000;
     public const KEEP_REVISIONS = 200;
     public const SLUG = '/^[a-z0-9][a-z0-9-]{0,63}$/';
+    private const ENGLISH = '-en';
     private const ID = '/^[a-z0-9][a-z0-9_-]{0,63}$/';
 
     /** The address of the automatic page of a flow. */
@@ -32,6 +36,18 @@ final class Flows
     public static function hasOwnPage(array $f): bool
     {
         return $f['url'] !== self::pageOf($f['slug']);
+    }
+
+    /** 'en' for the English version of a conversation (its slug ends with « -en »), otherwise 'fr'. */
+    public static function lang(string $slug): string
+    {
+        return str_ends_with($slug, self::ENGLISH) ? 'en' : 'fr';
+    }
+
+    /** The same conversation in the other language, if this visitor may see it. */
+    public static function twin(string $slug): ?array
+    {
+        return self::visible(self::lang($slug) === 'en' ? substr($slug, 0, -strlen(self::ENGLISH)) : $slug . self::ENGLISH);
     }
 
     /** What this visitor may see: published flows, and drafts for administrators. */
@@ -63,13 +79,16 @@ final class Flows
         }, Db::all('SELECT slug, title, url, published, config, updated_at FROM flows ORDER BY title'));
     }
 
-    /** For the page « Conversations »: what is online, with a short presentation, and nothing about drafts. */
+    /** For the page « Conversations »: what is online in French, with a short presentation, and nothing about drafts. */
     public static function menu(): array
     {
         return array_map(static function (array $f): array {
             $config = json_decode($f['config'], true);
             return ['slug' => $f['slug'], 'title' => $f['title'], 'url' => $f['url']] + self::presentation(is_array($config) ? $config : []);
-        }, Db::all('SELECT slug, title, url, config FROM flows WHERE published = 1 ORDER BY title'));
+        }, array_values(array_filter(
+            Db::all('SELECT slug, title, url, config FROM flows WHERE published = 1 ORDER BY title'),
+            static fn(array $f): bool => self::lang($f['slug']) === 'fr'
+        )));
     }
 
     /**

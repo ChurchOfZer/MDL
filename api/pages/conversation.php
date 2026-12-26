@@ -13,10 +13,15 @@ $description = $e(Flows::description(json_decode($flow['config'], true)));
 $address = $e(Util::url(Flows::pageOf($flow['slug'])));
 $assets = $e($base . 'conversations/_page/');
 // SiteGround caches static files for a long time: change this number after editing them.
-$v = 4;
+$v = 5;
+// The page speaks the language of the conversation, and links to its other version if there is one.
+$en = Flows::lang($flow['slug']) === 'en';
+$t = static fn(string $fr, string $english): string => $en ? $english : $fr;
+$twin = Flows::twin($flow['slug']);
+$twinUrl = $twin ? (Flows::hasOwnPage($twin) ? $twin['url'] : $base . 'conversations/' . $twin['slug']) : '';
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= $en ? 'en' : 'fr' ?>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -26,8 +31,12 @@ $v = 4;
   <meta property="og:description" content="<?= $description ?>">
 <?php endif ?>
   <link rel="canonical" href="<?= $address ?>">
+<?php if ($twin && $twin['published'] && $flow['published']): ?>
+  <link rel="alternate" hreflang="<?= $en ? 'en' : 'fr' ?>" href="<?= $address ?>">
+  <link rel="alternate" hreflang="<?= $en ? 'fr' : 'en' ?>" href="<?= $e(Util::url($twin['url'])) ?>">
+<?php endif ?>
   <meta property="og:type" content="website">
-  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale" content="<?= $en ? 'en_US' : 'fr_FR' ?>">
   <meta property="og:title" content="<?= $title ?>">
   <meta property="og:url" content="<?= $address ?>">
   <meta property="og:image" content="<?= $e(Util::url('/partage/conversations.jpg')) ?>">
@@ -49,7 +58,7 @@ $v = 4;
   <script src="<?= $e($base) ?>partager.js?v=1" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">Aller au contenu</a>
+  <a class="skip" href="#main"><?= $t('Aller au contenu', 'Skip to content') ?></a>
 
   <div class="preview-banner" id="preview-banner" hidden>
     <strong>Aperçu</strong> de la version en cours d'édition. Rien n'est enregistré, et votre vrai parcours n'est pas touché.
@@ -57,7 +66,7 @@ $v = 4;
 
 <?php if (!$flow['published']): ?>
   <div class="preview-banner" id="draft-banner">
-    <strong>Brouillon</strong> : seuls les administrateurs voient cette page.
+    <?= $t('<strong>Brouillon</strong> : seuls les administrateurs voient cette page.', '<strong>Draft</strong>: only administrators can see this page.') ?>
   </div>
 <?php endif ?>
 
@@ -77,11 +86,19 @@ $v = 4;
   <div class="quiz-bar" id="quiz-bar" hidden>
     <div class="page quiz-bar-row">
       <a class="quiz-bar-title" href="#" data-action="home" data-title><?= $title ?></a>
-      <ol class="stages" id="stages" aria-label="Parties de la conversation"></ol>
+      <ol class="stages" id="stages" aria-label="<?= $t('Parties de la conversation', 'Parts of the conversation') ?>"></ol>
       <span class="quiz-bar-count" id="stage-count"></span>
-      <button type="button" class="btn btn-ghost btn-icon" data-action="restart" title="Recommencer depuis le début">
+<?php if ($twin): ?>
+      <nav class="lang" aria-label="<?= $t('Langue', 'Language') ?>">
+        <?= $en ? '<a href="' . $e($twinUrl) . '" lang="fr" hreflang="fr" title="Français" data-lang-switch="' . $e($twin['slug']) . '">Fr</a>' : '<span aria-current="true">Fr</span>' ?>
+
+        <?= $en ? '<span aria-current="true">En</span>' : '<a href="' . $e($twinUrl) . '" lang="en" hreflang="en" title="English" data-lang-switch="' . $e($twin['slug']) . '">En</a>' ?>
+
+      </nav>
+<?php endif ?>
+      <button type="button" class="btn btn-ghost btn-icon" data-action="restart" title="<?= $t('Recommencer depuis le début', 'Start again from the beginning') ?>">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>
-        <span class="hide-sm">Recommencer</span>
+        <span class="hide-sm"><?= $t('Recommencer', 'Start again') ?></span>
       </button>
     </div>
   </div>
@@ -91,24 +108,32 @@ $v = 4;
     <!-- ============ Intro ============ -->
     <section class="view page intro" id="view-intro" aria-labelledby="intro-title">
       <div class="intro-text">
+<?php if ($twin): ?>
+        <nav class="lang lang-intro" aria-label="<?= $t('Langue', 'Language') ?>">
+          <?= $en ? '<a href="' . $e($twinUrl) . '" lang="fr" hreflang="fr" title="Français" data-lang-switch="' . $e($twin['slug']) . '">Fr</a>' : '<span aria-current="true">Fr</span>' ?>
+
+          <?= $en ? '<span aria-current="true">En</span>' : '<a href="' . $e($twinUrl) . '" lang="en" hreflang="en" title="English" data-lang-switch="' . $e($twin['slug']) . '">En</a>' ?>
+
+        </nav>
+<?php endif ?>
         <p class="eyebrow" id="intro-eyebrow" hidden></p>
         <h1 id="intro-title" class="display"><?= $title ?></h1>
         <p class="lead" id="intro-lead"><?= $description ?></p>
-        <ul class="pills" id="intro-pills" aria-label="En bref" hidden></ul>
+        <ul class="pills" id="intro-pills" aria-label="<?= $t('En bref', 'In short') ?>" hidden></ul>
         <div class="actions" id="intro-actions">
-          <button type="button" class="btn btn-accent btn-lg" disabled>Chargement…</button>
+          <button type="button" class="btn btn-accent btn-lg" disabled><?= $t('Chargement…', 'Loading…') ?></button>
         </div>
 <?php if ($flow['published']): ?>
         <mdl-partage class="share"></mdl-partage>
 <?php endif ?>
-        <noscript><p class="notice">Cette conversation a besoin de JavaScript pour fonctionner. Activez-le puis rechargez la page.</p></noscript>
+        <noscript><p class="notice"><?= $t('Cette conversation a besoin de JavaScript pour fonctionner. Activez-le puis rechargez la page.', 'This conversation needs JavaScript. Turn it on, then reload the page.') ?></p></noscript>
       </div>
 
       <aside class="side">
         <div class="card steps-card" role="group" aria-labelledby="how-title">
-          <h2 id="how-title" class="steps-title">Comment ça marche</h2>
+          <h2 id="how-title" class="steps-title"><?= $t('Comment ça marche', 'How it works') ?></h2>
           <ol class="steps" id="intro-how"></ol>
-          <p class="steps-foot">Raccourcis clavier&nbsp;: <kbd>A</kbd>, <kbd>B</kbd>, <kbd>C</kbd>… ou <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd>… pour répondre, <kbd>←</kbd> <kbd>→</kbd> pour naviguer.</p>
+          <p class="steps-foot"><?= $t('Raccourcis clavier&nbsp;:', 'Keyboard shortcuts:') ?> <kbd>A</kbd>, <kbd>B</kbd>, <kbd>C</kbd>… <?= $t('ou', 'or') ?> <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd>… <?= $t('pour répondre,', 'to answer,') ?> <kbd>←</kbd> <kbd>→</kbd> <?= $t('pour naviguer.', 'to move around.') ?></p>
         </div>
         <div class="card about" id="intro-about"></div>
       </aside>
@@ -127,17 +152,19 @@ $v = 4;
       <div class="quiz-nav">
         <button type="button" class="btn btn-ghost" data-action="prev" id="btn-prev">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-          Précédente
+          <?= $t('Précédente', 'Previous') ?>
+
         </button>
         <button type="button" class="btn btn-secondary" data-action="next" id="btn-next">
-          Suivante
+          <?= $t('Suivante', 'Next') ?>
+
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
       </div>
 
       <nav class="trail" id="trail" aria-labelledby="trail-title" hidden>
-        <h2 class="trail-title" id="trail-title">Votre parcours</h2>
-        <p class="trail-help">Cliquez sur une réponse pour revenir à cette question et en choisir une autre.</p>
+        <h2 class="trail-title" id="trail-title"><?= $t('Votre parcours', 'Your path') ?></h2>
+        <p class="trail-help"><?= $t('Cliquez sur une réponse pour revenir à cette question et en choisir une autre.', 'Click an answer to go back to that question and choose another one.') ?></p>
         <ol class="trail-list" id="trail-list"></ol>
       </nav>
     </section>
@@ -146,7 +173,7 @@ $v = 4;
     <section class="view page page-narrow result" id="view-end" hidden aria-labelledby="end-title">
       <div class="card result-card">
         <div class="result-head">
-          <p class="eyebrow eyebrow-on-dark" id="end-eyebrow">Fin de la conversation</p>
+          <p class="eyebrow eyebrow-on-dark" id="end-eyebrow"><?= $t('Fin de la conversation', 'End of the conversation') ?></p>
           <h1 id="end-title" class="result-title" tabindex="-1"></h1>
         </div>
         <div class="flame-rule"></div>
@@ -157,11 +184,13 @@ $v = 4;
           <div class="result-actions">
             <button type="button" class="btn btn-secondary" data-action="prev">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-              Revenir en arrière
+              <?= $t('Revenir en arrière', 'Go back') ?>
+
             </button>
             <button type="button" class="btn btn-primary" data-action="restart">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>
-              Recommencer
+              <?= $t('Recommencer', 'Start again') ?>
+
             </button>
           </div>
         </div>
@@ -169,15 +198,15 @@ $v = 4;
 
       <a class="card link-card" id="end-next" href="#" hidden>
         <span class="link-card-text">
-          <span class="eyebrow" id="end-next-eyebrow">Et maintenant</span>
+          <span class="eyebrow" id="end-next-eyebrow"><?= $t('Et maintenant', 'What next') ?></span>
           <span class="link-card-title" id="end-next-title"></span>
         </span>
         <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
 
       <nav class="trail card" aria-labelledby="end-trail-title">
-        <h2 class="trail-title" id="end-trail-title">Votre parcours</h2>
-        <p class="trail-help">Cliquez sur une réponse pour y revenir et explorer une autre piste.</p>
+        <h2 class="trail-title" id="end-trail-title"><?= $t('Votre parcours', 'Your path') ?></h2>
+        <p class="trail-help"><?= $t('Cliquez sur une réponse pour y revenir et explorer une autre piste.', 'Click an answer to go back to it and explore another line of thought.') ?></p>
         <ol class="trail-list" id="end-trail-list"></ol>
       </nav>
     </section>
