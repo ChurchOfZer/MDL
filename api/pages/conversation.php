@@ -56,6 +56,10 @@ $twinUrl = $twin ? (Flows::hasOwnPage($twin) ? $twin['url'] : $base . 'conversat
   <script src="<?= $assets ?>flow-engine.js?v=<?= $v ?>" defer></script>
   <script src="<?= $assets ?>conversation.js?v=<?= $v ?>" defer></script>
   <script src="<?= $e($base) ?>partager.js?v=1" defer></script>
+<?php if ($flow['published']): // the AI app reads its text: not for a draft ?>
+  <link rel="stylesheet" href="<?= $assets ?>votre-ia.css?v=<?= $v ?>">
+  <script src="<?= $assets ?>votre-ia.js?v=<?= $v ?>" defer></script>
+<?php endif ?>
 </head>
 <body>
   <a class="skip" href="#main"><?= $t('Aller au contenu', 'Skip to content') ?></a>
@@ -196,6 +200,10 @@ $twinUrl = $twin ? (Flows::hasOwnPage($twin) ? $twin['url'] : $base . 'conversat
         </div>
       </div>
 
+<?php if ($flow['published']): ?>
+      <mdl-votre-ia slug="<?= $e($flow['slug']) ?>" titre="<?= $title ?>"></mdl-votre-ia>
+
+<?php endif ?>
       <a class="card link-card" id="end-next" href="#" hidden>
         <span class="link-card-text">
           <span class="eyebrow" id="end-next-eyebrow"><?= $t('Et maintenant', 'What next') ?></span>
