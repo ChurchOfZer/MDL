@@ -192,6 +192,7 @@ function Footer() {
           <Link to="/memes" className="text-muted hover:text-ink">Mèmes Libres</Link>
           <Link to="/liens" className="text-muted hover:text-ink">Liens</Link>
           <Link to="/adherer" className="text-muted hover:text-ink">Adhérer</Link>
+          <Link to="/contact" className="text-muted hover:text-ink">Contact</Link>
         </nav>
         <ThemeSwitch />
       </div>

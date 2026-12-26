@@ -91,6 +91,11 @@ final class Users
         return array_column(Db::all("SELECT email FROM users WHERE certification = 'PP'"), 'email');
     }
 
+    public static function adminEmails(): array
+    {
+        return array_column(Db::all('SELECT email FROM users WHERE is_admin = 1'), 'email');
+    }
+
     public static function usernameTaken(string $username, int $exceptId = 0): bool
     {
         return (bool) Db::val('SELECT id FROM users WHERE LOWER(username) = ? AND id <> ?', [mb_strtolower($username), $exceptId]);

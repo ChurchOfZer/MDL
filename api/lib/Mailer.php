@@ -11,16 +11,16 @@ declare(strict_types=1);
  */
 final class Mailer
 {
-    /** @return bool whether the email was handed over successfully */
-    public static function send(string $to, string $subject, string $html, string $text): bool
+    /** @return bool whether the email was handed over successfully. $replyTo: who receives the answer, if not the site. */
+    public static function send(string $to, string $subject, string $html, string $text, ?string $replyTo = null): bool
     {
         try {
             $transport = (string) Config::get('mail.transport', 'log');
-            [$headers, $body] = self::build($to, $subject, $html, $text);
+            [$headers, $body] = self::build($to, $subject, $html, $text, $replyTo);
             match ($transport) {
                 'smtp' => self::smtp($to, $headers, $body),
                 'mail' => self::phpMail($to, $headers, $body),
-                default => Log::write('mail.log', sprintf("==== %s\nTo: %s\nSubject: %s\n\n%s\n\n", gmdate('c'), $to, $subject, $text)),
+                default => Log::write('mail.log', sprintf("==== %s\nTo: %s\n%sSubject: %s\n\n%s\n\n", gmdate('c'), $to, $replyTo ? "Reply-To: $replyTo\n" : '', $subject, $text)),
             };
             return true;
         } catch (Throwable $e) {
@@ -29,7 +29,7 @@ final class Mailer
         }
     }
 
-    private static function build(string $to, string $subject, string $html, string $text): array
+    private static function build(string $to, string $subject, string $html, string $text, ?string $replyTo): array
     {
         $from = (string) Config::get('mail.from', 'noreply@localhost');
         $name = (string) Config::get('mail.from_name', 'Mouvement des Libertariens');
@@ -39,6 +39,7 @@ final class Mailer
             'Date' => date('r'),
             'From' => self::encode($name) . " <$from>",
             'To' => $to,
+            ...($replyTo ? ['Reply-To' => preg_replace('/[\r\n]+/', '', $replyTo)] : []),
             'Subject' => self::encode($subject),
             'Message-ID' => '<' . bin2hex(random_bytes(16)) . "@$domain>",
             'MIME-Version' => '1.0',

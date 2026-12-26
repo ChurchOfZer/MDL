@@ -87,13 +87,26 @@ final class Emails
         }
     }
 
+    /** The contact form. True if at least one administrator was reached. "Reply" writes to the visitor. */
+    public static function contact(string $name, string $email, string $message, ?array $member): bool
+    {
+        $sent = false;
+        foreach (Users::adminEmails() as $to) {
+            $sent = self::send($to, "Contact : $name", [
+                "De : $name\nEmail : $email" . ($member ? "\nMembre connecté : @{$member['username']}" : ''),
+                $message,
+            ], null, ['Message envoyé avec le formulaire de contact du site. Répondez à cet email pour écrire à cette personne.'], $email) || $sent;
+        }
+        return $sent;
+    }
+
     /** @param string[] $paragraphs @param array{0:string,1:string}|null $button @param string[] $footnotes */
-    private static function send(string $to, string $subject, array $paragraphs, ?array $button = null, array $footnotes = []): bool
+    private static function send(string $to, string $subject, array $paragraphs, ?array $button = null, array $footnotes = [], ?string $replyTo = null): bool
     {
         $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
         $html = '';
         foreach ($paragraphs as $p) {
-            $html .= '<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#14191d">' . $e($p) . '</p>';
+            $html .= '<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#14191d">' . nl2br($e($p)) . '</p>';
         }
         if ($button) {
             $html .= '<p style="margin:24px 0"><a href="' . $e($button[1]) . '" style="display:inline-block;background:#0162af;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:8px">' . $e($button[0]) . '</a></p>'
@@ -119,6 +132,6 @@ final class Emails
             $text .= "\n\n" . implode("\n", $footnotes);
         }
         $text .= "\n\n— Mouvement des Libertariens";
-        return Mailer::send($to, $subject, $page, $text);
+        return Mailer::send($to, $subject, $page, $text, $replyTo);
     }
 }

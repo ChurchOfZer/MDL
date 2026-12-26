@@ -39,6 +39,7 @@ const Wiki = lazy(() => import('./pages/Wiki.jsx'));
 const WikiAdmin = lazy(() => import('./pages/admin/WikiAdmin.jsx'));
 const WikiEditor = lazy(() => import('./pages/admin/WikiEditor.jsx'));
 const Memes = lazy(() => import('./pages/Memes.jsx'));
+const Contact = lazy(() => import('./pages/Contact.jsx'));
 const Library = lazy(() => import('./pages/Library.jsx'));
 const LibraryAdmin = lazy(() => import('./pages/admin/LibraryAdmin.jsx'));
 const BackupsAdmin = lazy(() => import('./pages/admin/BackupsAdmin.jsx'));
@@ -72,6 +73,7 @@ createRoot(document.getElementById('root')).render(
               <Route path="memes" element={<Memes />} />
               <Route path="membres" element={<Members />} />
               <Route path="adherer" element={<Apply />} />
+              <Route path="contact" element={<Contact />} />
               <Route path="candidature/verifier/:token" element={<VerifyEmail />} />
               <Route path="inscription/:token" element={<Signup />} />
               <Route path="connexion" element={<Login />} />
