@@ -13,7 +13,7 @@ $description = $e(Flows::description(json_decode($flow['config'], true)));
 $address = $e(Util::url(Flows::pageOf($flow['slug'])));
 $assets = $e($base . 'conversations/_page/');
 // SiteGround caches static files for a long time: change this number after editing them.
-$v = 3;
+$v = 4;
 ?>
 <!DOCTYPE html>
 <html lang="fr">

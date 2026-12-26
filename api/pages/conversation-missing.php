@@ -25,7 +25,7 @@ $home = htmlspecialchars($base, ENT_QUOTES);
       </a>
     </div>
   </header>
-  <script src="<?= $home ?>conversations/_page/barre.js?v=3"></script>
+  <script src="<?= $home ?>conversations/_page/barre.js?v=4"></script>
   <main class="page page-narrow missing">
     <h1 class="display">Conversation introuvable</h1>
     <p class="lead">Cette adresse ne correspond à aucune conversation en ligne. Elle a peut-être été retirée.</p>
