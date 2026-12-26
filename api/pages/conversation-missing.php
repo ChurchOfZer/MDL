@@ -14,10 +14,10 @@ $home = htmlspecialchars($base, ENT_QUOTES);
   <meta name="robots" content="noindex">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="<?= $home ?>favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="<?= $home ?>conversations/_page/conversation.css?v=1">
+  <link rel="stylesheet" href="<?= $home ?>conversations/_page/conversation.css?v=3">
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header" data-barre-remplace>
     <div class="page site-header-row">
       <a class="brand" href="<?= $home ?>" aria-label="Mouvement des Libertariens, accueil">
         <img src="<?= $home ?>favicon.svg" width="36" height="36" alt="">
@@ -25,10 +25,11 @@ $home = htmlspecialchars($base, ENT_QUOTES);
       </a>
     </div>
   </header>
+  <script src="<?= $home ?>conversations/_page/barre.js?v=3"></script>
   <main class="page page-narrow missing">
     <h1 class="display">Conversation introuvable</h1>
     <p class="lead">Cette adresse ne correspond à aucune conversation en ligne. Elle a peut-être été retirée.</p>
-    <p class="actions"><a class="btn btn-primary btn-lg" href="<?= $home ?>">Retour à l'accueil</a></p>
+    <p class="actions"><a class="btn btn-primary btn-lg" href="<?= $home ?>conversations">Voir les conversations</a></p>
   </main>
 </body>
 </html>

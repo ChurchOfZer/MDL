@@ -162,7 +162,7 @@
     const changed = current !== name;
     current = name;
     for (const [k, v] of Object.entries(views)) v.hidden = k !== name;
-    el.bar.hidden = name !== 'quiz';
+    el.bar.hidden = name === 'intro';
     return changed;
   }
 
@@ -319,6 +319,7 @@
   function showEnd() {
     const entering = show('end');
     const st = steps[state.pos];
+    drawStages(st);
     document.title = `${plain(typography(st.node.title || 'Fin'))} · ${titleText()}`;
     el.endTitle.innerHTML = md(st.node.title || 'Merci d’avoir participé.');
     const you = youHtml(st);

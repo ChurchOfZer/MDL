@@ -13,7 +13,7 @@ $description = $e(Flows::description(json_decode($flow['config'], true)));
 $address = $e(Util::url(Flows::pageOf($flow['slug'])));
 $assets = $e($base . 'conversations/_page/');
 // SiteGround caches static files for a long time: change this number after editing them.
-$v = 2;
+$v = 3;
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -61,7 +61,8 @@ $v = 2;
   </div>
 <?php endif ?>
 
-  <header class="site-header">
+  <!-- Replaced by the bar of the site (barre.js), except without JavaScript or in the preview of Gestion -->
+  <header class="site-header" data-barre-remplace>
     <div class="page site-header-row">
       <a class="brand" href="<?= $e($base) ?>" aria-label="Mouvement des Libertariens, accueil">
         <img src="<?= $e($base) ?>favicon.svg" width="36" height="36" alt="">
@@ -70,8 +71,9 @@ $v = 2;
       <span class="header-tag" data-title><?= $title ?></span>
     </div>
   </header>
+  <script src="<?= $assets ?>barre.js?v=<?= $v ?>"></script>
 
-  <!-- Where the visitor is: shown during the conversation -->
+  <!-- The conversation and where the visitor is in it: shown from the first question to the end -->
   <div class="quiz-bar" id="quiz-bar" hidden>
     <div class="page quiz-bar-row">
       <a class="quiz-bar-title" href="#" data-action="home" data-title><?= $title ?></a>
@@ -181,14 +183,6 @@ $v = 2;
     </section>
 
   </main>
-
-  <footer class="site-footer">
-    <div class="flame-rule"></div>
-    <div class="page site-footer-row">
-      <span data-title><?= $title ?></span>
-      <a href="<?= $e($base) ?>">Mouvement des Libertariens</a>
-    </div>
-  </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
