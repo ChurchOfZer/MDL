@@ -67,7 +67,8 @@ createRoot(document.getElementById('root')).render(
               <Route path="librairie" element={<Library />} />
               <Route path="blog" element={<BlogList />} />
               <Route path="blog/:slug" element={<PostPage />} />
-              <Route path="liens" element={<Links />} />
+              <Route path="liens" element={<Links key="liens" section="liens" />} />
+              <Route path="boutique" element={<Links key="boutique" section="boutique" />} />
               <Route path="wiki" element={<Wiki />} />
               <Route path="wiki/:slug" element={<Wiki />} />
               <Route path="memes" element={<Memes />} />
@@ -92,7 +93,8 @@ createRoot(document.getElementById('root')).render(
                   <Route path="articles/nouveau" element={<PostEditor />} />
                   <Route path="articles/:id" element={<PostEditor />} />
                   <Route path="librairie" element={<LibraryAdmin />} />
-                  <Route path="liens" element={<LinksAdmin />} />
+                  <Route path="liens" element={<LinksAdmin key="liens" section="liens" />} />
+                  <Route path="boutique" element={<LinksAdmin key="boutique" section="boutique" />} />
                   <Route path="wiki" element={<WikiAdmin />} />
                   <Route path="wiki/nouveau" element={<WikiEditor />} />
                   <Route path="wiki/:id" element={<WikiEditor />} />

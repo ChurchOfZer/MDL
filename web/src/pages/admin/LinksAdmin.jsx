@@ -2,42 +2,45 @@ import { useRef, useState } from 'react';
 import { api, assetUrl } from '../../lib/api.js';
 import { useForm, useLoad, useTitle } from '../../lib/hooks.js';
 import { hostOf } from '../../lib/format.js';
+import { SECTIONS } from '../../lib/resources.js';
 import { Button, Confirm, Empty, Field, LoadError, Modal, Notice, Skeleton, Spinner, useToast } from '../../components/ui.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { SaveStatus, SortableList, useSavedOrder } from '../../components/SortableList.jsx';
 import { AdminOnly, SectionHeader } from './AdminLayout.jsx';
 
-export default function LinksAdmin() {
-  useTitle('Liens');
-  return <AdminOnly><LinksPage /></AdminOnly>;
+/** Gestion > Liens and Gestion > Boutique. */
+export default function LinksAdmin({ section = 'liens' }) {
+  useTitle(SECTIONS[section].title);
+  return <AdminOnly><LinksPage section={section} /></AdminOnly>;
 }
 
-function LinksPage() {
+function LinksPage({ section }) {
+  const { title, icon } = SECTIONS[section];
   const toast = useToast();
-  const { data, error, loading, reload, setData } = useLoad(() => api('/resources').then((d) => d.resources), []);
+  const { data, error, loading, reload, setData } = useLoad(() => api(`/resources?section=${section}`).then((d) => d.resources), [section]);
   const [editing, setEditing] = useState(null);
   const [del, setDel] = useState(null);
   const [busy, setBusy] = useState(false);
-  const { status, saveOrder } = useSavedOrder('/admin/resources/order', reload);
+  const { status, saveOrder } = useSavedOrder('/admin/resources/order', reload, { section });
   const reorder = (next) => { setData(next); saveOrder(next.map((r) => r.id)); };
 
   return (
     <div>
-      <SectionHeader title="Liens" actions={<>
+      <SectionHeader title={title} actions={<>
         <SaveStatus status={status} />
         <Button icon="plus" onClick={() => setEditing({ title: '', url: 'https://', description: '', image: null })}>Ajouter un lien</Button>
       </>}>
-        Les liens apparaissent sur la page « Liens » dans cet ordre. Pour le changer, faites glisser un lien par sa poignée ou utilisez les flèches. Un nouveau lien s'ajoute en tête de liste.
+        Les liens apparaissent sur la page « {title} » dans cet ordre. Pour le changer, faites glisser un lien par sa poignée ou utilisez les flèches. Un nouveau lien s'ajoute en tête de liste.
       </SectionHeader>
       {error && <LoadError error={error} onRetry={reload} />}
       {loading && !data && <Skeleton className="h-64" />}
-      {data?.length === 0 && <Empty icon="link" title="Aucun lien" />}
+      {data?.length === 0 && <Empty icon={icon} title="Aucun lien" />}
       {data?.length > 0 && (
         <SortableList items={data} onReorder={reorder} onEdit={setEditing} onDelete={setDel}>
           {(r) => (
             <>
               <span className="hidden aspect-[40/21] w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary-soft text-link sm:flex">
-                {r.image ? <img src={assetUrl(r.image)} alt="" draggable={false} className="h-full w-full object-cover" /> : <Icon name="link" />}
+                {r.image ? <img src={assetUrl(r.image)} alt="" draggable={false} className="h-full w-full object-cover" /> : <Icon name={icon} />}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{r.title} <span className="font-normal text-muted">· {hostOf(r.url)}</span></p>
@@ -47,13 +50,13 @@ function LinksPage() {
           )}
         </SortableList>
       )}
-      {editing && <LinkForm link={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); }} />}
+      {editing && <LinkForm section={section} link={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); }} />}
       <Confirm open={!!del} onClose={() => setDel(null)} busy={busy} tone="danger" confirmLabel="Supprimer" title="Supprimer le lien"
         onConfirm={async () => {
           setBusy(true);
           try { await api(`/admin/resources/${del.id}`, { method: 'DELETE' }); toast('Lien supprimé'); setDel(null); reload(); } catch (e) { toast(e.message, 'error'); } finally { setBusy(false); }
         }}>
-        <p>« {del?.title} » sera retiré de la page Liens.</p>
+        <p>« {del?.title} » sera retiré de la page {title}.</p>
       </Confirm>
     </div>
   );
@@ -61,7 +64,7 @@ function LinksPage() {
 
 const isAddress = (url) => /^https?:\/\/[^\s/]+\.[^\s/]+/i.test(url.trim());
 
-function LinkForm({ link, onClose, onSaved }) {
+function LinkForm({ section, link, onClose, onSaved }) {
   const toast = useToast();
   const form = useForm({ title: link.title, url: link.url, description: link.description || '' });
   const preview = usePreview(link);
@@ -69,7 +72,7 @@ function LinkForm({ link, onClose, onSaved }) {
     // A new link, or one that now leads to another site, gets its image before it is saved.
     const { changed, image, error } = await preview.settle(v.url);
     const body = changed ? { ...v, image } : v;
-    await api(link.id ? `/admin/resources/${link.id}` : '/admin/resources', { method: link.id ? 'PUT' : 'POST', body });
+    await api(link.id ? `/admin/resources/${link.id}` : '/admin/resources', { method: link.id ? 'PUT' : 'POST', body: link.id ? body : { ...body, section } });
     const done = link.id ? 'Lien enregistré' : 'Lien ajouté';
     toast(!image && error ? `${done}, sans aperçu. ${error}` : done);
     onSaved();

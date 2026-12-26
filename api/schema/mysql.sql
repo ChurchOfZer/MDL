@@ -162,8 +162,10 @@ CREATE TABLE posts (
   CONSTRAINT posts_author_fk FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- The links of two pages, by `section`: « Liens » (liens) and « Boutique » (boutique), each with its own order.
 CREATE TABLE resources (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  section VARCHAR(20) NOT NULL DEFAULT 'liens',
   created_by INT UNSIGNED NULL,
   title VARCHAR(200) NOT NULL,
   url VARCHAR(500) NOT NULL,

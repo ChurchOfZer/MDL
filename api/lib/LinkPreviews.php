@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * The preview image of each link on the « Liens » page. It comes from the linked site (the image the site
+ * The preview image of each link on the « Liens » and « Boutique » pages. It comes from the linked site (the image the site
  * gives for shared links, or else the largest one on the page) or from a file chosen by an administrator.
  *
  * Every image is turned into the same WIDTH x HEIGHT tile and stored under uploads/links/, so visitors

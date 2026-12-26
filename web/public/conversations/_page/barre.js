@@ -11,7 +11,7 @@
   const live = /(^|\.)libertarien\.net$/.test(location.hostname), home = live ? '' : 'https://www.libertarien.net';
   const NB = '\u00a0';
   const LINKS = [['/', 'Accueil'], ['/QuizLiberal/', 'Quiz'], ['/conversations', 'Conversations'], ['/Naufrages/', 'Naufrages'], ['/librairie', 'Librairie'], ['/blog', 'Blog'],
-    ['/memes', `Mèmes${NB}Libres`], ['/liens', 'Liens'], ['/membres', 'Membres']];
+    ['/memes', `Mèmes${NB}Libres`], ['/liens', 'Liens'], ['/boutique', 'Boutique'], ['/membres', 'Membres']];
 
   // The wiki comes before the memes once it is published (Gestion > Wiki). The last answer is remembered, so that the bar does not move.
   const WIKI = ['/wiki', 'Wiki'];
@@ -32,7 +32,7 @@
   css.textContent = `:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}html{scroll-padding-top:8rem}
 mdl-barre{display:block;position:sticky;top:0;z-index:40}
 a.lt,nav.lt a[href*="//libertarien.net"]{display:none}
-@media(min-width:72rem){.bar{top:65px}}@media(max-width:71.99rem){mdl-barre[data-bar]{position:relative}}
+@media(min-width:75rem){.bar{top:65px}}@media(max-width:74.99rem){mdl-barre[data-bar]{position:relative}}
 @media print{mdl-barre{display:none}}`;
   if (!me.dataset.polices) css.textContent = css.textContent.replace('html{scroll-padding-top:8rem}', '');
   document.head.append(css);
@@ -49,7 +49,7 @@ a.lt,nav.lt a[href*="//libertarien.net"]{display:none}
 font:500 16px/1.55 "IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);text-align:left}
 *{box-sizing:border-box}[hidden]{display:none!important}
 .top{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.page{width:100%;max-width:1152px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.page{width:100%;max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 .row{display:flex;height:64px;align-items:center;gap:12px}
 a{color:inherit;text-decoration:none}svg{flex:none;display:block}
 .logo{display:flex;align-items:center;gap:10px;font:700 15px/1.25 "Bricolage Grotesque Variable","IBM Plex Sans","Segoe UI",system-ui,sans-serif;white-space:nowrap}.logo span{display:none}
@@ -63,7 +63,7 @@ a{color:inherit;text-decoration:none}svg{flex:none;display:block}
 :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 @media(min-width:400px){.logo span{display:block}}
 @media(min-width:640px){.page{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}.in{display:inline-flex}.logo br{display:none}}
-@media(min-width:72rem){.logo br{display:inline}.full{display:flex}.full .item{padding:8px 6px}.menu,.list{display:none}}
+@media(min-width:75rem){.logo br{display:inline}.full{display:flex}.full .item{padding:8px 5px}.menu,.list{display:none}}
 @media(prefers-reduced-motion:reduce){.item{transition:none}}`;
 
   // TaxerVoler is one of the conversations.

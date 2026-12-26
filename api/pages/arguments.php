@@ -9,7 +9,7 @@ declare(strict_types=1);
 /** @var string $base the folder the site is served from, with its final slash */
 $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES);
 // SiteGround caches static files for a long time: change this number after editing arguments.css or barre.js.
-$v = 5;
+$v = 6;
 $en = $flow && Flows::lang($flow['slug']) === 'en';
 $t = static fn(string $fr, string $english): string => $en ? $english : $fr;
 $page = $base . 'arguments';

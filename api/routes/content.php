@@ -62,7 +62,16 @@ $router->post('/admin/uploads', static function (): array {
     return Http::created(['url' => Uploads::storeImage($_FILES['file'] ?? [])]);
 });
 
-// ---- Links ("Liens") --------------------------------------------------------
+// ---- Links ("Liens" and "Boutique") -----------------------------------------
+// Two pages made of the same links, told apart by "section" (absent = liens).
+
+$resourceSection = static function (mixed $section): string {
+    $section ??= 'liens';
+    if (!in_array($section, ['liens', 'boutique'], true)) {
+        throw new HttpError(422, 'Rubrique inconnue.');
+    }
+    return $section;
+};
 
 $resourceShape = static fn(array $r): array => [
     'id' => (int) $r['id'],
@@ -75,7 +84,7 @@ $resourceShape = static fn(array $r): array => [
 
 // The order set by the admins; links with the same position (never reordered) show newest first.
 $router->get('/resources', static fn(): array => [
-    'resources' => array_map($resourceShape, Db::all('SELECT * FROM resources ORDER BY position, created_at DESC, id DESC')),
+    'resources' => array_map($resourceShape, Db::all('SELECT * FROM resources WHERE section = ? ORDER BY position, created_at DESC, id DESC', [$resourceSection($_GET['section'] ?? null)])),
 ]);
 
 /** The fields of a link. "image" is optional: absent = unchanged, null = none, otherwise a tile made by /admin/resources/preview. */
@@ -106,19 +115,21 @@ $router->post('/admin/resources/preview', static function (): array {
     return ['image' => Images::toDataUrl(LinkPreviews::fromSite($url))];
 });
 
-$router->post('/admin/resources', static function () use ($resourceInput, $resourceShape): array {
+$router->post('/admin/resources', static function () use ($resourceInput, $resourceShape, $resourceSection): array {
     $admin = Auth::requireAdmin();
+    $section = $resourceSection(Http::input()['section'] ?? null);
     $row = $resourceInput();
     // A new link goes to the top of the list.
-    $top = (int) (Db::val('SELECT MIN(position) FROM resources') ?? 1) - 1;
-    $id = Db::insert('resources', $row + ['position' => $top, 'created_by' => $admin['id'], 'created_at' => Util::now(), 'updated_at' => Util::now()]);
+    $top = (int) (Db::val('SELECT MIN(position) FROM resources WHERE section = ?', [$section]) ?? 1) - 1;
+    $id = Db::insert('resources', $row + ['section' => $section, 'position' => $top, 'created_by' => $admin['id'], 'created_at' => Util::now(), 'updated_at' => Util::now()]);
     return Http::created(['resource' => $resourceShape(Db::one('SELECT * FROM resources WHERE id = ?', [$id]))]);
 });
 
 // Declared before /admin/resources/{id}, which would otherwise take "order" for an id.
-$router->put('/admin/resources/order', static function (): array {
+$router->put('/admin/resources/order', static function () use ($resourceSection): array {
     Auth::requireAdmin();
-    Order::save('resources', Http::input()['ids'] ?? null, 'La liste des liens a changé entre-temps. Rechargez la page, puis recommencez.');
+    $in = Http::input();
+    Order::save('resources', $in['ids'] ?? null, 'La liste des liens a changé entre-temps. Rechargez la page, puis recommencez.', $resourceSection($in['section'] ?? null));
     return ['ok' => true];
 });
 

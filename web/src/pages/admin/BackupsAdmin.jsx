@@ -208,7 +208,7 @@ function Import({ replaces, onDone, onRestore }) {
 // What the confirmation compares, in the words of the site. Tables not listed here are restored too.
 const CONTENT = [
   ['users', 'Membres'], ['account_requests', 'Candidatures'], ['attempts', 'Questionnaires passés'], ['questions', 'Questions'],
-  ['posts', 'Articles'], ['wiki_pages', 'Pages du wiki'], ['books', 'Livres'], ['resources', 'Liens'],
+  ['posts', 'Articles'], ['wiki_pages', 'Pages du wiki'], ['books', 'Livres'], ['resources', 'Liens et boutique'],
   ['memes', 'Mèmes'], ['flows', 'Conversations'],
 ];
 

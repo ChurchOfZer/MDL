@@ -20,6 +20,7 @@ const PUBLIC_LINKS = [
   { to: '/wiki', label: 'Wiki' },
   { to: '/memes', label: 'Mèmes\u00A0Libres' },
   { to: '/liens', label: 'Liens' },
+  { to: '/boutique', label: 'Boutique' },
   { to: '/membres', label: 'Membres' },
 ];
 
@@ -44,7 +45,7 @@ export function PageSpinner() {
 
 function navClass({ isActive }) {
   // Slightly tighter in the full bar, so that every link fits on one line.
-  return `rounded-lg px-3 py-2 nav:px-1.5 text-[0.9375rem] font-medium transition-colors ${isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink'}`;
+  return `rounded-lg px-3 py-2 nav:px-[5px] text-[0.9375rem] font-medium transition-colors ${isActive ? 'bg-sunken text-ink' : 'text-muted hover:text-ink'}`;
 }
 
 function NavItem({ link }) {
@@ -61,7 +62,7 @@ function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80" style={{ top: 'env(safe-area-inset-top, 0px)' }}>
-      <div className="page flex h-16 items-center gap-3">
+      <div className="page flex h-16 max-w-[75rem] items-center gap-3">
         <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label="Mouvement des Libertariens, accueil">
           <Mark size={36} levels={{ DN: 'SA', EA: 'SA' }} label="Mouvement des Libertariens" />
           <span className="hidden font-display text-[15px] font-bold leading-tight whitespace-nowrap min-[400px]:block">Mouvement<br className="sm:hidden nav:inline" /> des Libertariens</span>
@@ -191,6 +192,7 @@ function Footer() {
           <Link to="/librairie" className="text-muted hover:text-ink">Librairie</Link>
           <Link to="/memes" className="text-muted hover:text-ink">Mèmes Libres</Link>
           <Link to="/liens" className="text-muted hover:text-ink">Liens</Link>
+          <Link to="/boutique" className="text-muted hover:text-ink">Boutique</Link>
           <Link to="/adherer" className="text-muted hover:text-ink">Adhérer</Link>
           <Link to="/contact" className="text-muted hover:text-ink">Contact</Link>
         </nav>

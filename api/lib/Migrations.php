@@ -18,6 +18,7 @@ final class Migrations
         ['resources', 'image_url', 'VARCHAR(255) NULL AFTER description', 'TEXT NULL'],
         ['memes', 'description', "VARCHAR(2000) NOT NULL DEFAULT '' AFTER title", "TEXT NOT NULL DEFAULT ''"],
         ['settings', 'wiki_open', 'TINYINT(1) NOT NULL DEFAULT 0 AFTER sa_open', 'INTEGER NOT NULL DEFAULT 0'],
+        ['resources', 'section', "VARCHAR(20) NOT NULL DEFAULT 'liens' AFTER id", "TEXT NOT NULL DEFAULT 'liens'"],
         ['books', 'tags', "VARCHAR(500) NOT NULL DEFAULT '' AFTER author", "TEXT NOT NULL DEFAULT ''"],
     ];
 

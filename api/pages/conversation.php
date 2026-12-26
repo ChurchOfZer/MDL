@@ -13,7 +13,7 @@ $description = $e(Flows::description(json_decode($flow['config'], true)));
 $address = $e(Util::url(Flows::pageOf($flow['slug'])));
 $assets = $e($base . 'conversations/_page/');
 // SiteGround caches static files for a long time: change this number after editing them.
-$v = 5;
+$v = 6;
 // The page speaks the language of the conversation, and links to its other version if there is one.
 $en = Flows::lang($flow['slug']) === 'en';
 $t = static fn(string $fr, string $english): string => $en ? $english : $fr;

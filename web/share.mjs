@@ -17,6 +17,7 @@ export const PAGES = {
   wiki: { eyebrow: 'Ressources', title: 'Wiki', text: 'Les notions clés de la pensée libertarienne, reliées entre elles.' },
   memes: { eyebrow: 'Galerie', title: 'Mèmes Libres', text: 'Des images à partager sans modération pour faire circuler les idées de liberté.' },
   liens: { eyebrow: 'Ressources', title: 'Liens', text: 'Une sélection de sites pour approfondir le droit naturel et l’économie autrichienne.' },
+  boutique: { eyebrow: 'À offrir, à porter, à lire', title: 'Boutique', text: 'Livres, magazine et objets pour faire circuler les idées de liberté.' },
   membres: { eyebrow: 'Annuaire', title: 'Membres', text: 'Les membres qui ont choisi de rendre leur profil public, avec leur niveau dans chaque domaine.' },
   questionnaire: { eyebrow: 'Certification', title: 'Questionnaires', text: 'Deux domaines, deux niveaux : Droit Naturel et École Autrichienne.' },
   adherer: { eyebrow: 'Candidature', title: 'Adhérer au mouvement', text: 'Présentez-vous et dites ce qui vous amène.' },

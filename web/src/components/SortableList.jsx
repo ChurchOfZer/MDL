@@ -7,7 +7,7 @@ import { Icon } from './Icon.jsx';
  * Saves the order of a list as it changes: one request at a time, and only the latest order is sent.
  * Returns { status, saveOrder(ids) }; `onError` should reload the list.
  */
-export function useSavedOrder(path, onError) {
+export function useSavedOrder(path, onError, extra = {}) {
   const toast = useToast();
   const [status, setStatus] = useState('');
   const saver = useRef({ running: false, next: null });
@@ -26,7 +26,7 @@ export function useSavedOrder(path, onError) {
     s.running = true;
     try {
       while (s.next) {
-        const body = { ids: s.next };
+        const body = { ...extra, ids: s.next };
         s.next = null;
         await api(path, { method: 'PUT', body });
       }

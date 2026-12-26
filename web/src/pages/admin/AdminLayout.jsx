@@ -25,6 +25,7 @@ export default function AdminLayout() {
     roles.isAdmin && { to: 'articles', label: 'Articles', icon: 'edit' },
     roles.isAdmin && { to: 'librairie', label: 'Librairie', icon: 'book' },
     roles.isAdmin && { to: 'liens', label: 'Liens', icon: 'link' },
+    roles.isAdmin && { to: 'boutique', label: 'Boutique', icon: 'bag' },
     roles.isAdmin && { to: 'wiki', label: 'Wiki', icon: 'nodes' },
     roles.isAdmin && { to: 'memes', label: 'Mèmes', icon: 'image' },
     roles.isAdmin && { to: 'conversations', label: 'Conversations', icon: 'quote' },

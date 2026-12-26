@@ -10,8 +10,8 @@
   --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --font-serif: "Lora", Georgia, "Times New Roman", serif;
-  /* The full top bar shows from here (.page stops growing at this width); below it, the burger menu. */
-  --breakpoint-nav: 72rem;
+  /* The full top bar shows from here, its widest size (see Header in Layout.jsx and barre.js); below it, the burger menu. */
+  --breakpoint-nav: 75rem;
   --color-brand: #14191d;
   --color-brand-2: #1e262d;
   --color-flame-1: #ee4127;
