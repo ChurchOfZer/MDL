@@ -4,6 +4,7 @@ import { useSession } from '../lib/session.jsx';
 import { Button, Empty, LoadError, PageHeader, Skeleton } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { Share } from '../components/Share.jsx';
+import { AskAI } from '../components/AskAI.jsx';
 
 const nbsp = (s) => s.replace(/ ([?!:;=»])/g, '\u00A0$1').replace(/« /g, '«\u00A0');
 // The page of a conversation is written by the API, not by this app: plain links, not router links.
@@ -24,6 +25,7 @@ export default function Conversations() {
       {error && <LoadError error={error} onRetry={reload} />}
       {loading && <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"><Skeleton className="h-64" /><Skeleton className="h-64" /><Skeleton className="h-64" /></div>}
       {data?.length === 0 && <Empty icon="nodes" title="Aucune conversation pour l’instant" />}
+      {data?.length > 0 && <AskAI className="mb-8" />}
       {data?.length > 0 && (
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {data.map((c) => <li key={c.slug} className="flex"><Tile conversation={c} /></li>)}

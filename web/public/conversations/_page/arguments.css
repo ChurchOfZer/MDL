@@ -1,0 +1,28 @@
+/* The conversations as text (api/pages/arguments.php). Colors, fonts and .card, .quote, .lead come from conversation.css. */
+.text { padding-top: 3rem; padding-bottom: 5rem; font-size: 1.0625rem; line-height: 1.65; }
+.text h1 { margin-top: .75rem; font-size: clamp(2rem, 6vw, 3rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.08; overflow-wrap: break-word; }
+.text h2 { margin-top: 2.5rem; font-size: 1.375rem; font-weight: 700; line-height: 1.25; }
+.text h2.part { margin-top: 3.5rem; padding-bottom: .5rem; border-bottom: 2px solid var(--c-accent); font-size: 1.75rem; }
+.text h3 { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.text p { margin-top: .9rem; text-wrap: pretty; }
+.text a { font-weight: 500; }
+.text .eyebrow { margin-top: 0; }
+.text .eyebrow a { color: inherit; font-weight: inherit; }
+.text .lead { max-width: none; }
+.text .note { color: var(--c-muted); font-size: .9375rem; }
+.text .quote { margin-top: 1rem; }
+.text section { margin-top: 2.5rem; scroll-margin-top: 6rem; }
+.text section:target h3 { color: var(--c-link); }
+.text .ask { font-weight: 600; }
+.text dl { margin: 1.25rem 0 0; display: grid; gap: .4rem; }
+.text dt { margin-top: .8rem; padding-left: 1rem; border-left: 3px solid var(--c-line-strong); font-style: italic; color: var(--c-muted); }
+.text dd { margin: 0; padding-left: 1rem; border-left: 3px solid var(--c-accent); }
+.text dd p { margin-top: .5rem; }
+.text dd p:first-child { margin-top: 0; }
+.text .next { font-size: .9375rem; }
+.text .who { color: var(--c-muted); font-size: .8125rem; font-style: normal; font-weight: 600; }
+.text .who + p { margin-top: 0; }
+.entry { margin-top: 1.25rem; padding: 1.5rem; }
+.text .entry h2 { margin-top: 0; }
+.text .entry .by { margin-top: .3rem; color: var(--c-muted); font-size: .9375rem; }
+.topics { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: .9375rem; }

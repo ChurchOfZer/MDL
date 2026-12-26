@@ -126,7 +126,7 @@ $twinUrl = $twin ? (Flows::hasOwnPage($twin) ? $twin['url'] : $base . 'conversat
 <?php if ($flow['published']): ?>
         <mdl-partage class="share"></mdl-partage>
 <?php endif ?>
-        <noscript><p class="notice"><?= $t('Cette conversation a besoin de JavaScript pour fonctionner. Activez-le puis rechargez la page.', 'This conversation needs JavaScript. Turn it on, then reload the page.') ?></p></noscript>
+        <noscript><p class="notice"><?= $t('Cette conversation a besoin de JavaScript pour fonctionner. Activez-le puis rechargez la page.', 'This conversation needs JavaScript. Turn it on, then reload the page.') ?> <a href="<?= $e($base . 'arguments/' . $flow['slug']) ?>"><?= $t('Ou lisez-en le texte.', 'Or read its text.') ?></a></p></noscript>
       </div>
 
       <aside class="side">

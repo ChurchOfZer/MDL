@@ -23,6 +23,26 @@ $router->get('/conversations/{slug}', static function (string $slug): string {
     return Http::SENT;
 });
 
+// The conversations as text, for search engines and AI apps: all of them, or one (see lib/Arguments.php).
+$arguments = static function (string $slug = ''): string {
+    $flow = $slug === '' ? null : Flows::visible($slug);
+    $base = preg_replace('#(api/)?arguments(/[^/]*)?/?$#', '', parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
+    $missing = $slug !== '' && !$flow;
+    http_response_code($missing ? 404 : 200);
+    header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: no-store');
+    header('X-Content-Type-Options: nosniff');
+    require dirname(__DIR__) . '/pages/' . ($missing ? 'conversation-missing.php' : 'arguments.php');
+    return Http::SENT;
+};
+// Before the pages: /api/arguments/mots is for « Demandez à votre IA » (web/src/lib/ask.js).
+$router->get('/arguments/mots', static fn(): array => ['texts' => array_map(
+    static fn(array $f): array => ['slug' => $f['slug'], 'title' => $f['title'], 'words' => (object) $f['words']],
+    Flows::menu('fr', static fn(array $config): array => ['words' => Arguments::words($config)])
+)]);
+$router->get('/arguments', $arguments);
+$router->get('/arguments/{slug}', $arguments);
+
 // The page « Conversations » (web/src/pages/Conversations.jsx): published ones only, with their presentation.
 $router->get('/flows', static fn(): array => ['flows' => Flows::menu()]);
 

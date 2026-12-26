@@ -79,15 +79,19 @@ final class Flows
         }, Db::all('SELECT slug, title, url, published, config, updated_at FROM flows ORDER BY title'));
     }
 
-    /** For the page « Conversations »: what is online in French, with a short presentation, and nothing about drafts. */
-    public static function menu(): array
+    /**
+     * For the page « Conversations »: what is online in this language, with a short presentation, and nothing about drafts.
+     * $more: other fields to add, computed from the script.
+     */
+    public static function menu(string $lang = 'fr', ?callable $more = null): array
     {
-        return array_map(static function (array $f): array {
+        return array_map(static function (array $f) use ($more): array {
             $config = json_decode($f['config'], true);
-            return ['slug' => $f['slug'], 'title' => $f['title'], 'url' => $f['url']] + self::presentation(is_array($config) ? $config : []);
+            $config = is_array($config) ? $config : [];
+            return ['slug' => $f['slug'], 'title' => $f['title'], 'url' => $f['url']] + self::presentation($config) + ($more ? $more($config) : []);
         }, array_values(array_filter(
             Db::all('SELECT slug, title, url, config FROM flows WHERE published = 1 ORDER BY title'),
-            static fn(array $f): bool => self::lang($f['slug']) === 'fr'
+            static fn(array $f): bool => self::lang($f['slug']) === $lang
         )));
     }
 
