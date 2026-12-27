@@ -19,7 +19,7 @@ function MemesPage() {
   return (
     <div>
       <SectionHeader title="Mèmes Libres" actions={<Button to="/memes" variant="secondary" icon="eye">Voir la galerie</Button>}>
-        Les images envoyées ici paraissent aussitôt dans la galerie publique. Un dossier devient un album.
+        Les images envoyées ici paraissent aussitôt dans la galerie publique. Un dossier devient un album ; un album sans image disparaît.
       </SectionHeader>
       <Uploader albums={data?.albums || []} onDone={reload} />
       <datalist id="meme-album-names">{data?.albums.map((a) => <option key={a.id} value={a.name} />)}</datalist>
@@ -97,10 +97,18 @@ function Uploader({ albums, onDone }) {
     }
   };
 
+  /** Sends { file, album, position } jobs. The albums are looked up again on a retry: one left empty has been deleted. */
   const send = async (jobs, before) => {
     stop.current = false;
+    const names = [...new Set(jobs.map((j) => j.album).filter(Boolean))];
+    const batch = await api('/admin/memes/batch', { method: 'POST', body: { count: jobs.length, albums: names } });
+    const albumIds = Object.fromEntries(names.map((n, i) => [n, batch.albums[i]]));
+    jobs = jobs.map((job, i) => ({ ...job, position: job.position ?? batch.position + i }));
     const queue = [...jobs];
-    setRun({ total: before.done + jobs.length, ...before, left: [], active: true });
+    setGroups([]);
+    setLeft(null);
+    setReading(false);
+    setRun({ ...before, total: before.done + jobs.length, left: [], active: true });
     const worker = async () => {
       while (queue.length && !stop.current) {
         const job = queue.shift();
@@ -108,7 +116,7 @@ function Uploader({ albums, onDone }) {
         form.append('file', job.file);
         form.append('title', titleOf(job.file.name));
         form.append('position', job.position);
-        if (job.albumId) form.append('album_id', job.albumId);
+        if (job.album) form.append('album_id', albumIds[job.album]);
         try {
           const { duplicate } = await api('/admin/memes', { method: 'POST', form });
           setRun((r) => ({ ...r, done: r.done + 1, added: r.added + (duplicate ? 0 : 1), duplicates: r.duplicates + (duplicate ? 1 : 0) }));
@@ -120,28 +128,25 @@ function Uploader({ albums, onDone }) {
       }
     };
     await Promise.all(Array.from({ length: PARALLEL }, worker));
+    if (names.length) await api('/admin/meme-albums/tidy', { method: 'POST', body: { ids: [...new Set(batch.albums)] } }).catch(() => {});
     setRun((r) => ({ ...r, active: false, left: [...r.left, ...queue.map((job) => ({ job, error: null }))] }));
     onDone();
   };
 
-  const start = async () => {
-    if (total > MAX_FILES) { setMessage(`${MAX_FILES} images au maximum par envoi.`); return; }
+  const start = async (jobs, before) => {
     setMessage('');
     setReading(true);
     try {
-      const names = [...new Set(groups.map((g) => g.album.trim()).filter(Boolean))];
-      const batch = await api('/admin/memes/batch', { method: 'POST', body: { count: total, albums: names } });
-      const albumIds = Object.fromEntries(names.map((n, i) => [n, batch.albums[i]]));
-      let position = batch.position;
-      const jobs = groups.flatMap((g) => g.files.map((file) => ({ file, albumId: albumIds[g.album.trim()], position: position++ })));
-      setGroups([]);
-      setLeft(null);
-      send(jobs, { done: 0, added: 0, duplicates: 0 });
+      await send(jobs, before);
     } catch (e) {
       setMessage(e.fields?.albums || e.message);
     } finally {
       setReading(false);
     }
+  };
+  const sendGroups = () => {
+    if (total > MAX_FILES) { setMessage(`${MAX_FILES} images au maximum par envoi.`); return; }
+    start(groups.flatMap((g) => g.files.map((file) => ({ file, album: g.album.trim() }))), { done: 0, added: 0, duplicates: 0 });
   };
 
   const update = (folder, album) => setGroups((gs) => gs.map((g) => (g.folder === folder ? { ...g, album } : g)));
@@ -200,12 +205,12 @@ function Uploader({ albums, onDone }) {
           </ul>
           <div className="flex flex-wrap justify-end gap-2 border-t border-line px-4 py-3.5 sm:px-5">
             <Button variant="ghost" onClick={() => { setGroups([]); setLeft(null); }}>Annuler</Button>
-            <Button icon="upload" busy={reading} onClick={start}>Envoyer {images(total)}</Button>
+            <Button icon="upload" busy={reading} onClick={sendGroups}>Envoyer {images(total)}</Button>
           </div>
         </div>
       )}
 
-      {run && !run.active && <Summary run={run} onRetry={() => send(run.left.map((l) => l.job), run)} />}
+      {run && !run.active && <Summary run={run} busy={reading} onRetry={() => start(run.left.map((l) => l.job), run)} />}
     </section>
   );
 }
@@ -226,12 +231,12 @@ function Progress({ run, onStop }) {
   );
 }
 
-function Summary({ run, onRetry }) {
+function Summary({ run, busy, onRetry }) {
   const failed = run.left.filter((l) => l.error);
   const unsent = run.left.length - failed.length;
   return (
     <Notice tone={run.left.length ? 'warning' : 'success'} className="mt-4" title={run.added ? `${images(run.added)} ${run.added > 1 ? 'ajoutées' : 'ajoutée'}` : 'Aucune nouvelle image'}
-      action={run.left.length > 0 && <Button variant="secondary" size="sm" icon="refresh" onClick={onRetry}>{failed.length ? 'Réessayer' : 'Reprendre'} ({run.left.length})</Button>}>
+      action={run.left.length > 0 && <Button variant="secondary" size="sm" icon="refresh" busy={busy} onClick={onRetry}>{failed.length ? 'Réessayer' : 'Reprendre'} ({run.left.length})</Button>}>
       {run.duplicates > 0 && <p>{plural(run.duplicates, 'image était déjà dans la galerie et a été passée', 'images étaient déjà dans la galerie et ont été passées')}.</p>}
       {unsent > 0 && <p>{plural(unsent, 'image n\'a pas été envoyée', 'images n\'ont pas été envoyées')}.</p>}
       {failed.length > 0 && (
@@ -283,8 +288,9 @@ function Collection({ data, reload }) {
   const act = async (fn, done, then = null) => {
     setBusy(true);
     try {
-      await fn();
-      if (!then) toast(done); // the next image showing up says it was saved
+      const { emptied = [] } = await fn();
+      const gone = emptied.length ? `. ${emptied.length > 1 ? 'Albums vides supprimés' : 'Album vide supprimé'} : ${emptied.join(', ')}` : '';
+      if (!then) toast(done + gone); // the next image showing up says it was saved
       setDialog(then);
       clear();
       await reload();
@@ -303,7 +309,7 @@ function Collection({ data, reload }) {
       albumId = albums.find((a) => searchKey(a.name) === searchKey(name))?.id
         ?? (await api('/admin/meme-albums', { method: 'POST', body: { name } })).id;
     }
-    await api('/admin/memes/move', { method: 'PUT', body: { ids, album_id: albumId } });
+    return api('/admin/memes/move', { method: 'PUT', body: { ids, album_id: albumId } });
   }, name ? `${images(ids.length)} dans « ${name} »` : `${images(ids.length)} sans album`);
 
   if (!memes.length && !albums.length) return <Empty icon="image" title="La galerie est vide">Les images envoyées apparaîtront ici.</Empty>;

@@ -64,6 +64,30 @@ final class Memes
         return $id;
     }
 
+    /** The albums these images are in. */
+    public static function albumsOf(array $ids): array
+    {
+        $albums = [];
+        foreach (array_chunk($ids, 500) as $chunk) {
+            $rows = Db::all('SELECT DISTINCT album_id FROM memes WHERE album_id IS NOT NULL AND id IN (' . Db::placeholders($chunk) . ')', $chunk);
+            array_push($albums, ...array_map('intval', array_column($rows, 'album_id')));
+        }
+        return array_values(array_unique($albums));
+    }
+
+    /** Deletes those of these albums that have no image left. Returns their names. */
+    public static function dropEmpty(array $albumIds): array
+    {
+        $names = [];
+        foreach ($albumIds as $id) {
+            $name = Db::val('SELECT name FROM meme_albums WHERE id = ?', [$id]);
+            if ($name && Db::exec('DELETE FROM meme_albums WHERE id = ? AND NOT EXISTS (SELECT 1 FROM memes WHERE album_id = ?)', [$id, $id])) {
+                $names[] = $name;
+            }
+        }
+        return $names;
+    }
+
     /** First of $count free positions, ahead of everything already in the gallery. */
     public static function reserve(int $count): int
     {

@@ -57,15 +57,18 @@ $router->put('/admin/memes/move', static function (): array {
     Auth::requireAdmin();
     $ids = Memes::ids();
     $album = Memes::albumId(Http::input()['album_id'] ?? null);
+    $from = Memes::albumsOf($ids);
     foreach (array_chunk($ids, 500) as $chunk) {
         Db::exec('UPDATE memes SET album_id = ? WHERE id IN (' . Db::placeholders($chunk) . ')', [$album, ...$chunk]);
     }
-    return ['ok' => true];
+    return ['ok' => true, 'emptied' => Memes::dropEmpty($from)];
 });
 
 $router->post('/admin/memes/delete', static function (): array {
     Auth::requireAdmin();
-    return ['deleted' => Memes::delete(Memes::ids())];
+    $ids = Memes::ids();
+    $from = Memes::albumsOf($ids);
+    return ['deleted' => Memes::delete($ids), 'emptied' => Memes::dropEmpty($from)];
 });
 
 $router->put('/admin/memes/{id}', static function (string $id): array {
@@ -108,6 +111,12 @@ $router->put('/admin/meme-albums/{id}', static function (string $id) use ($album
     }
     Db::update('meme_albums', ['name' => $albumName($id)], 'id = ?', [$id]);
     return ['ok' => true];
+});
+
+// After a batch: an album prepared for it may have received nothing (images already in the gallery, or refused).
+$router->post('/admin/meme-albums/tidy', static function (): array {
+    Auth::requireAdmin();
+    return ['emptied' => Memes::dropEmpty(Memes::ids())];
 });
 
 // Its images stay in the gallery without an album, unless "images": true asks to delete them too.
