@@ -25,7 +25,7 @@ export const PAGES = {
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-/** The tags of a page. The home page's file also serves articles and wiki pages: it must not claim an address. */
+/** The tags of a page. The home page's file also serves every other page of the app: it must not claim an address. Articles get their own tags from api/lib/PostPage.php. */
 function tags(page, site) {
   const { title, text } = PAGES[page], image = `${site}partage/${page}.jpg`, full = page === 'accueil' ? NAME : title;
   const rows = [['og:type', 'website'], ['og:locale', 'fr_FR'], ['og:site_name', NAME], ['og:title', full], ['og:description', page === 'accueil' ? `${title}. ${text}` : text],

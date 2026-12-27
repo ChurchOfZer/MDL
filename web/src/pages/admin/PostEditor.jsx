@@ -85,7 +85,7 @@ function Editor() {
             : <span className="flex h-20 w-32 items-center justify-center rounded-lg bg-sunken text-muted"><Icon name="image" size={24} /></span>}
           <div className="flex-1">
             <p className="text-sm font-semibold">Image de couverture</p>
-            <p className="text-sm text-muted">Facultative. Affichée en tête de l'article et dans la liste du blog.</p>
+            <p className="text-sm text-muted">Facultative. Affichée en tête de l'article, dans la liste du blog et sur les réseaux sociaux quand on partage l'article.</p>
           </div>
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" icon="upload" busy={uploading} onClick={() => coverInput.current.click()}>{post.cover_url ? 'Changer' : 'Choisir'}</Button>

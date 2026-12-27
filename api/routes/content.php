@@ -15,6 +15,17 @@ $router->get('/posts/{slug}', static function (string $slug): array {
     return ['post' => Posts::full($post)];
 });
 
+// The page of an article. Outside /api: the site's .htaccess sends /blog/{slug} here (not in development, where Vite serves the app).
+$router->get('/blog/{slug}', static function (string $slug): string {
+    [$html, $found] = PostPage::html($slug);
+    http_response_code($found ? 200 : 404);
+    header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: no-store');
+    header('X-Content-Type-Options: nosniff');
+    echo $html;
+    return Http::SENT;
+});
+
 $postInput = static function (): array {
     $v = new V(Http::input());
     $row = [
@@ -44,16 +55,20 @@ $router->post('/admin/posts', static function () use ($postInput): array {
 
 $router->put('/admin/posts/{id}', static function (string $id) use ($postInput): array {
     Auth::requireAdmin();
-    if (!Db::val('SELECT id FROM posts WHERE id = ?', [(int) $id])) {
-        throw HttpError::notFound('Article introuvable.');
+    $old = Db::one('SELECT cover_url FROM posts WHERE id = ?', [(int) $id]) ?? throw HttpError::notFound('Article introuvable.');
+    $row = $postInput();
+    Db::update('posts', $row + ['updated_at' => Util::now()], 'id = ?', [(int) $id]);
+    if ($row['cover_url'] !== $old['cover_url']) {
+        PostPage::forget($old['cover_url']);
     }
-    Db::update('posts', $postInput() + ['updated_at' => Util::now()], 'id = ?', [(int) $id]);
     return ['post' => Posts::full(Posts::find($id))];
 });
 
 $router->delete('/admin/posts/{id}', static function (string $id): array {
     Auth::requireAdmin();
+    $cover = Db::val('SELECT cover_url FROM posts WHERE id = ?', [(int) $id]);
     Db::exec('DELETE FROM posts WHERE id = ?', [(int) $id]);
+    PostPage::forget($cover ?: null);
     return ['ok' => true];
 });
 

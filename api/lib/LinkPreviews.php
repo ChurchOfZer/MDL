@@ -242,16 +242,17 @@ final class LinkPreviews
     /**
      * Fits any picture in the tile: a banner fills it, another shape is shown whole over a blurred copy of
      * itself, and a cut-out logo goes on white or on dark, whichever it stands out from.
+     * $banner is the smallest width / height of a banner. Also used for the articles of the blog (see PostPage).
      */
-    private static function tile(GdImage $src): string
+    public static function tile(GdImage $src, int $W = self::WIDTH, int $H = self::HEIGHT, float $banner = 1.7): string
     {
-        [$W, $H, $w, $h] = [self::WIDTH, self::HEIGHT, imagesx($src), imagesy($src)];
+        [$w, $h] = [imagesx($src), imagesy($src)];
         $out = imagecreatetruecolor($W, $H);
         $light = self::logoLightness($src);
         if ($light !== null) {
             imagefill($out, 0, 0, $light > 0.6 ? imagecolorallocate($out, 20, 25, 29) : imagecolorallocate($out, 255, 255, 255));
             $scale = min(0.84 * $W / $w, 0.8 * $H / $h, 2);
-        } elseif ($w / $h >= 1.7 && $w / $h <= 2.15) {
+        } elseif ($w / $h >= $banner && $w / $h <= 2.15) {
             self::cover($out, $src);
             return Images::jpeg($out);
         } else {
