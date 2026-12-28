@@ -15,9 +15,15 @@ const STEPS = [
   { title: 'Certification', text: 'Les deux domaines validés font de vous un membre certifié, qui peut devenir porte-parole.', levels: { DN: 'SA', EA: 'SA' } },
 ];
 
+/** A link in the text of the dark banner. `site`: a separate app in its own folder on the server, not a page of this one. */
+function Go({ to, site, children }) {
+  const Tag = site ? 'a' : Link;
+  return <Tag {...(site ? { href: to } : { to })} className="font-semibold text-white underline decoration-flame-2 decoration-2 underline-offset-4 hover:decoration-flame-3">{children}</Tag>;
+}
+
 export default function Home() {
   useTitle('');
-  const { user } = useSession();
+  const { user, settings } = useSession();
   const posts = useLoad(() => api('/posts').then((d) => d.posts.filter((p) => p.published).slice(0, 3)), []);
 
   return (
@@ -30,7 +36,13 @@ export default function Home() {
               Le phare des libertariens <span className="bg-gradient-to-r from-flame-1 via-flame-2 to-flame-3 bg-clip-text text-transparent">francophones.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
-              Un cadre clair et de référence pour la doctrine de la Liberté, héritée de Murray Rothbard, Hans-Hermann Hoppe et de ses grands auteurs.
+              Un cadre clair et de référence pour la doctrine de la Liberté, héritée de Murray Rothbard, de Hans-Hermann Hoppe et d'autres grands auteurs.
+            </p>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">
+              Situez-vous en 64 questions avec le <Go to="/QuizLiberal/" site>Quiz</Go>, mettez vos objections à l'épreuve dans les <Go to="/conversations">Conversations</Go>, et mesurez dans <Go to="/Naufrages/" site>Naufrages</Go> ce que la politique a coûté à 197 pays depuis 1974.
+            </p>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">
+              Pour aller plus loin : les articles du <Go to="/blog">Blog</Go>, {settings.wiki_open && <>le <Go to="/wiki">Wiki</Go>, </>}les classiques de la <Go to="/librairie">Librairie</Go>, les <Go to="/memes">Mèmes Libres</Go> à partager, nos <Go to="/liens">Liens</Go> et la <Go to="/boutique">Boutique</Go>.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               {user
