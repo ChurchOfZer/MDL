@@ -53,7 +53,7 @@ if ($flow) {
   <meta property="og:title" content="<?= $e($heading) ?>">
   <meta property="og:description" content="<?= $e($description) ?>">
   <meta property="og:url" content="<?= $e($address) ?>">
-  <meta property="og:image" content="<?= $e(Util::url('/partage/conversations.jpg')) ?>">
+  <meta property="og:image" content="<?= $e($flow ? FlowPicture::url($flow) : Util::url('/partage/conversations.jpg')) ?>">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">

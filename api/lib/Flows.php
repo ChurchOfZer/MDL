@@ -248,6 +248,7 @@ final class Flows
             throw HttpError::conflict('Repassez d\'abord la conversation en brouillon.');
         }
         Db::exec('DELETE FROM flows WHERE id = ?', [(int) $f['id']]);
+        FlowPicture::forget($f['slug']);
     }
 
     /** A short plain text for search engines and shared links, from the introduction of the page. */

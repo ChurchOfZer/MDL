@@ -39,9 +39,10 @@ $twinUrl = $twin ? (Flows::hasOwnPage($twin) ? $twin['url'] : $base . 'conversat
   <meta property="og:locale" content="<?= $en ? 'en_US' : 'fr_FR' ?>">
   <meta property="og:title" content="<?= $title ?>">
   <meta property="og:url" content="<?= $address ?>">
-  <meta property="og:image" content="<?= $e(Util::url('/partage/conversations.jpg')) ?>">
+  <meta property="og:image" content="<?= $e(FlowPicture::url($flow)) ?>">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="<?= $title ?>">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
