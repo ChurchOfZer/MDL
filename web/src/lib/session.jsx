@@ -4,7 +4,7 @@ import { api } from './api.js';
 const SessionContext = createContext(null);
 
 // The menu shows the wiki once it is published. The last answer is remembered, so that the link does not pop in
-// after each page load. The top bar of the other pages (public/conversations/_page/barre.js) uses the same key.
+// after each page load. The top bar of the other pages (web/barre.js) uses the same key.
 const WIKI_KEY = 'mdl-wiki';
 function rememberedSettings() {
   try { return { wiki_open: localStorage.getItem(WIKI_KEY) === '1' }; } catch { return {}; }

@@ -1,0 +1,14 @@
+[
+  { "href": "/", "label": "Accueil" },
+  { "href": "/blog", "label": "Blog" },
+  { "href": "/QuizLiberal/", "label": "Quiz", "site": true },
+  { "href": "/conversations", "label": "Conversations" },
+  { "href": "/Naufrages/", "label": "Naufrages", "site": true },
+  { "href": "/librairie", "label": "Librairie" },
+  { "href": "/wiki", "label": "Wiki", "only": "wiki" },
+  { "href": "/memes", "label": "Mèmes\u00a0Libres" },
+  { "href": "/liens", "label": "Liens" },
+  { "href": "/boutique", "label": "Boutique" },
+  { "href": "/membres", "label": "Membres" },
+  { "href": "/questionnaire", "label": "Questionnaire", "only": "members" }
+]

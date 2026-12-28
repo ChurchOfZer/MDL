@@ -74,7 +74,7 @@ $twinUrl = $twin ? (Flows::hasOwnPage($twin) ? $twin['url'] : $base . 'conversat
   </div>
 <?php endif ?>
 
-  <!-- Replaced by the bar of the site (barre.js), except without JavaScript or in the preview of Gestion -->
+  <!-- Replaced by the bar of the site (web/barre.js), except without JavaScript or in the preview of Gestion -->
   <header class="site-header" data-barre-remplace>
     <div class="page site-header-row">
       <a class="brand" href="<?= $e($base) ?>" aria-label="Mouvement des Libertariens, accueil">
@@ -84,7 +84,7 @@ $twinUrl = $twin ? (Flows::hasOwnPage($twin) ? $twin['url'] : $base . 'conversat
       <span class="header-tag" data-title><?= $title ?></span>
     </div>
   </header>
-  <script src="<?= $assets ?>barre.js?v=<?= $v ?>"></script>
+  <script src="<?= $e($base) ?>barre"></script>
 
   <!-- The conversation and where the visitor is in it: shown from the first question to the end -->
   <div class="quiz-bar" id="quiz-bar" hidden>

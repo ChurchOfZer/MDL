@@ -5,24 +5,10 @@ import { CERTS, CERT_TONE, initials } from '../lib/format.js';
 import { Icon } from './Icon.jsx';
 import { Mark } from './Mark.jsx';
 import { Button, Spinner } from './ui.jsx';
+import MENU from '../../menu.json';
 
-/** The links a visitor can use: the wiki is left out until it is published (administrators open it from Gestion). */
-const available = (links, settings) => links.filter((l) => l.to !== '/wiki' || settings.wiki_open);
-
-const PUBLIC_LINKS = [
-  { to: '/', label: 'Accueil', end: true },
-  // Separate apps in their own folders on the server, not pages of this site: plain links, not router links.
-  { href: '/QuizLiberal/', label: 'Quiz' },
-  { to: '/conversations', label: 'Conversations' },
-  { href: '/Naufrages/', label: 'Naufrages' },
-  { to: '/librairie', label: 'Librairie' },
-  { to: '/blog', label: 'Blog' },
-  { to: '/wiki', label: 'Wiki' },
-  { to: '/memes', label: 'Mèmes\u00A0Libres' },
-  { to: '/liens', label: 'Liens' },
-  { to: '/boutique', label: 'Boutique' },
-  { to: '/membres', label: 'Membres' },
-];
+/** The links of menu.json this visitor can use: the wiki once it is published (administrators open it from Gestion), and those of the members. */
+const linksFor = (user, settings) => MENU.filter((l) => !l.only || (l.only === 'wiki' ? settings.wiki_open : user));
 
 export function Layout() {
   const { pathname } = useLocation();
@@ -49,8 +35,9 @@ function navClass({ isActive }) {
 }
 
 function NavItem({ link }) {
-  if (link.href) return <a href={link.href} className={navClass({ isActive: false })}>{link.label}</a>;
-  return <NavLink to={link.to} end={link.end} className={navClass}>{link.label}</NavLink>;
+  // Separate apps in their own folders on the server, not pages of this site: plain links, not router links.
+  if (link.site) return <a href={link.href} className={navClass({ isActive: false })}>{link.label}</a>;
+  return <NavLink to={link.href} end={link.href === '/'} className={navClass}>{link.label}</NavLink>;
 }
 
 function Header() {
@@ -58,7 +45,7 @@ function Header() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   useEffect(() => { setOpen(false); }, [pathname]);
-  const links = available(user ? [...PUBLIC_LINKS, { to: '/questionnaire', label: 'Questionnaire' }] : PUBLIC_LINKS, settings);
+  const links = linksFor(user, settings);
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80" style={{ top: 'env(safe-area-inset-top, 0px)' }}>
@@ -68,7 +55,7 @@ function Header() {
           <span className="hidden font-display text-[15px] font-bold leading-tight whitespace-nowrap min-[400px]:block">Mouvement<br className="sm:hidden nav:inline" /> des Libertariens</span>
         </Link>
         <nav className="ml-2 hidden items-center nav:flex" aria-label="Navigation principale">
-          {links.map((l) => <NavItem key={l.to || l.href} link={l} />)}
+          {links.map((l) => <NavItem key={l.href} link={l} />)}
         </nav>
         <div className="ml-auto flex items-center gap-2">
           {user ? (
@@ -87,7 +74,7 @@ function Header() {
       {open && (
         <nav id="mobile-nav" className="rise border-t border-line bg-surface nav:hidden" aria-label="Navigation mobile">
           <div className="page flex flex-col gap-1 py-3">
-            {links.map((l) => <NavItem key={l.to || l.href} link={l} />)}
+            {links.map((l) => <NavItem key={l.href} link={l} />)}
             {!user && <NavLink to="/connexion" className={navClass}>Connexion</NavLink>}
           </div>
         </nav>

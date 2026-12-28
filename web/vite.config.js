@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import bar from './barre.mjs';
 import share from './share.mjs';
 
 // In development the PHP API runs on :8081 (php -S 127.0.0.1:8081 api/index.php).
@@ -8,7 +9,7 @@ import share from './share.mjs';
 export default defineConfig({
   // Where the site lives: "/" for a domain root, "/libertarien.net/" for a subfolder (set by build.ps1 -BasePath).
   base: process.env.MDL_BASE || '/',
-  plugins: [react(), tailwindcss(), share()],
+  plugins: [react(), tailwindcss(), bar(), share()],
   server: {
     port: 5173,
     proxy: {

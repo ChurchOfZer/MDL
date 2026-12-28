@@ -1,7 +1,8 @@
-// The top bar of libertarien.net, for the pages that are not part of its React app: Naufrages and TaxerVoler.
-// Same links, sizes and colours as Header in V2/web/src/components/Layout.jsx: a change there is made here too.
-// The same file is in both projects. Load it at the start of <body>, without defer, so that the page does not jump:
-//   <script src="barre.js" data-polices="polices/"></script>
+// The top bar of libertarien.net, for the pages that are not part of its React app: the conversations, Naufrages, TaxerVoler
+// and QuizLiberal. This is the only copy: they all load it from /barre, and browsers check for a new version every 5 minutes.
+// The links come from menu.json, also used by Header in src/components/Layout.jsx; sizes and colours are the same as there.
+// Load it at the start of <body>, without defer, so that the page does not jump:
+//   <script src="/barre" data-polices="polices/"></script>
 //   data-polices  folder of the three fonts, seen from the page, for a page that does not already load them
 // An element with data-barre-remplace is replaced by the bar; without JavaScript it stays.
 (() => {
@@ -9,13 +10,11 @@
   if (window !== window.parent || location.protocol === 'file:') return;
   const me = document.currentScript, root = document.documentElement;
   const live = /(^|\.)libertarien\.net$/.test(location.hostname), home = live ? '' : 'https://www.libertarien.net';
-  const NB = '\u00a0';
-  const LINKS = [['/', 'Accueil'], ['/QuizLiberal/', 'Quiz'], ['/conversations', 'Conversations'], ['/Naufrages/', 'Naufrages'], ['/librairie', 'Librairie'], ['/blog', 'Blog'],
-    ['/memes', `Mèmes${NB}Libres`], ['/liens', 'Liens'], ['/boutique', 'Boutique'], ['/membres', 'Membres']];
-
-  // The wiki comes before the memes once it is published (Gestion > Wiki). The last answer is remembered, so that the bar does not move.
-  const WIKI = ['/wiki', 'Wiki'];
-  try { if (localStorage.getItem('mdl-wiki') === '1') LINKS.splice(LINKS.findIndex(([href]) => href === '/memes'), 0, WIKI); } catch { /* storage unavailable */ }
+  const LINKS = /* menu.json */[];
+  // Links not for everyone: the wiki once it is published (Gestion > Wiki), and those of the members. Whether the wiki is
+  // published is remembered, so that the bar does not move.
+  let wiki = false;
+  try { wiki = localStorage.getItem('mdl-wiki') === '1'; } catch { /* storage unavailable */ }
 
   // The light or dark choice made at the bottom of libertarien.net.
   try { const t = localStorage.getItem('mdl-theme'); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch { /* storage unavailable */ }
@@ -68,14 +67,14 @@ a{color:inherit;text-decoration:none}svg{flex:none;display:block}
 
   // TaxerVoler is one of the conversations.
   const here = (href) => (href !== '/' && location.pathname.replace(/^\/TaxerVoler\//i, '/conversations/').startsWith(href) ? ' aria-current="page"' : '');
-  const item = ([href, label]) => `<a class="item" href="${home}${href}"${here(href)}>${label}</a>`;
+  const item = ({ href, label, only }) => `<a class="item" href="${home}${href}"${here(href)}${only ? ` data-only="${only}"${only === 'wiki' && wiki ? '' : ' hidden'}` : ''}>${label}</a>`;
   const bar = document.createElement('mdl-barre'), $ = (s) => shadow.querySelector(s), shadow = bar.attachShadow({ mode: 'open' });
   shadow.innerHTML = `<style>${STYLE}</style><header class="top"><div class="page row">
 <a class="logo" href="${home}/" aria-label="Mouvement des Libertariens, accueil">${LOGO}<span>Mouvement<br> des Libertariens</span></a>
 <nav class="full" aria-label="Navigation principale">${LINKS.map(item).join('')}</nav>
 <div class="end"><a class="btn in" href="${home}/connexion">Connexion</a><a class="btn go" href="${home}/adherer">Adhérer</a>
 <button class="btn menu" type="button" aria-expanded="false" aria-controls="list" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div></header>
-<nav class="list" id="list" aria-label="Navigation mobile" hidden><div class="page">${LINKS.map(item).join('')}${item(['/connexion', 'Connexion'])}</div></nav>`;
+<nav class="list" id="list" aria-label="Navigation mobile" hidden><div class="page">${LINKS.map(item).join('')}${item({ href: '/connexion', label: 'Connexion' })}</div></nav>`;
 
   const button = $('.menu'), list = $('.list');
   const toggle = (open) => {
@@ -94,18 +93,13 @@ a{color:inherit;text-decoration:none}svg{flex:none;display:block}
   if (live) fetch('/api/session', { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).then((s) => {
     if (!s) return;
     const open = !!s.settings?.wiki_open;
-    for (const nav of shadow.querySelectorAll('.full,.list .page')) {
-      const link = nav.querySelector('[href$="/wiki"]');
-      if (!open) link?.remove();
-      else if (!link) nav.querySelector('[href$="/memes"]').insertAdjacentHTML('beforebegin', item(WIKI));
-    }
+    const show = (only, yes) => shadow.querySelectorAll(`[data-only=${only}]`).forEach((a) => { a.hidden = !yes; });
+    show('wiki', open);
+    show('members', !!s.user);
     try { if (open) localStorage.setItem('mdl-wiki', '1'); else localStorage.removeItem('mdl-wiki'); } catch { /* storage unavailable */ }
     const user = s.user;
     if (!user) return;
-    for (const nav of shadow.querySelectorAll('.full,.list .page')) {
-      nav.querySelector('[href$="/connexion"]')?.remove();
-      nav.insertAdjacentHTML('beforeend', item(['/questionnaire', 'Questionnaire']));
-    }
+    shadow.querySelector('.list [href$="/connexion"]')?.remove();
     const a = document.createElement('a'), b = document.createElement('b');
     a.className = 'me';
     a.href = '/espace';

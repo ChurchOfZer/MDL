@@ -8,7 +8,7 @@ declare(strict_types=1);
 /** @var array|null $flow */
 /** @var string $base the folder the site is served from, with its final slash */
 $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES);
-// SiteGround caches static files for a long time: change this number after editing arguments.css or barre.js.
+// SiteGround caches static files for a long time: change this number after editing arguments.css.
 $v = 6;
 $en = $flow && Flows::lang($flow['slug']) === 'en';
 $t = static fn(string $fr, string $english): string => $en ? $english : $fr;
@@ -66,7 +66,7 @@ if ($flow) {
 </head>
 <body>
   <a class="skip" href="#main"><?= $t('Aller au contenu', 'Skip to content') ?></a>
-  <!-- Replaced by the bar of the site (barre.js), except without JavaScript -->
+  <!-- Replaced by the bar of the site (web/barre.js), except without JavaScript -->
   <header class="site-header" data-barre-remplace>
     <div class="page site-header-row">
       <a class="brand" href="<?= $e($base) ?>" aria-label="Mouvement des Libertariens, accueil">
@@ -75,7 +75,7 @@ if ($flow) {
       </a>
     </div>
   </header>
-  <script src="<?= $assets ?>barre.js?v=<?= $v ?>"></script>
+  <script src="<?= $e($base) ?>barre"></script>
 
   <main id="main" class="page page-narrow text">
 <?php if (!$flow): ?>

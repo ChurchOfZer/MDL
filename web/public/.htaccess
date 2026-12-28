@@ -20,6 +20,8 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteRule ^(api|uploads)(/|$) - [L]
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^ - [L]
+# The top bar of the pages outside the app (web/barre.js). Without .js in the address, or SiteGround has browsers keep it a year.
+RewriteRule ^barre$ barre.js [L]
 # Conversations made in Gestion > Conversations: their page is written by the API (title, link preview, drafts).
 RewriteRule ^conversations/[a-z0-9][a-z0-9-]*/?$ api/index.php [L]
 # The same conversations as text, for search engines and AI apps.
@@ -43,8 +45,12 @@ RewriteRule ^ index.html [L]
   <FilesMatch "^(index|conversations|librairie|blog|wiki|memes|liens|boutique|membres|questionnaire|adherer)\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+  # Every page of the four sites loads the bar: kept 5 minutes, then checked again.
+  <FilesMatch "^barre\.js$">
+    Header set Cache-Control "public, max-age=300"
+  </FilesMatch>
 </IfModule>
 
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
 </IfModule>
