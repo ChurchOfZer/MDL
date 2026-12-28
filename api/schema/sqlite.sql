@@ -204,6 +204,7 @@ CREATE TABLE flows (
   title TEXT NOT NULL,
   url TEXT NOT NULL,
   published INTEGER NOT NULL DEFAULT 1,
+  published_at TEXT NULL,
   config TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

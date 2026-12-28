@@ -19,6 +19,7 @@ final class Migrations
         ['memes', 'description', "VARCHAR(2000) NOT NULL DEFAULT '' AFTER title", "TEXT NOT NULL DEFAULT ''"],
         ['settings', 'wiki_open', 'TINYINT(1) NOT NULL DEFAULT 0 AFTER sa_open', 'INTEGER NOT NULL DEFAULT 0'],
         ['resources', 'section', "VARCHAR(20) NOT NULL DEFAULT 'liens' AFTER id", "TEXT NOT NULL DEFAULT 'liens'"],
+        ['flows', 'published_at', 'DATETIME NULL AFTER published', 'TEXT NULL'],
         ['books', 'tags', "VARCHAR(500) NOT NULL DEFAULT '' AFTER author", "TEXT NOT NULL DEFAULT ''"],
     ];
 
@@ -46,6 +47,8 @@ final class Migrations
             $done[] = "$table.$column";
             if ("$table.$column" === 'resources.position') {
                 self::numberLinks();
+            } elseif ("$table.$column" === 'flows.published_at') {
+                self::dateFlows();
             }
         }
         return $done;
@@ -60,6 +63,12 @@ final class Migrations
                 Db::exec('UPDATE resources SET position = ? WHERE id = ?', [$i, (int) $id]);
             }
         });
+    }
+
+    /** The day a conversation went online was not kept: take the day of its first saved version. */
+    private static function dateFlows(): void
+    {
+        Db::exec('UPDATE flows SET published_at = COALESCE((SELECT MIN(r.created_at) FROM flow_revisions r WHERE r.flow_id = flows.id), updated_at) WHERE published = 1');
     }
 
     private static function hasTable(string $table): bool

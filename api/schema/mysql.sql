@@ -231,6 +231,7 @@ CREATE TABLE flows (
   title VARCHAR(200) NOT NULL,
   url VARCHAR(300) NOT NULL,
   published TINYINT(1) NOT NULL DEFAULT 1,
+  published_at DATETIME NULL,
   config MEDIUMTEXT NOT NULL,
   updated_at DATETIME NOT NULL,
   UNIQUE KEY flows_slug (slug)

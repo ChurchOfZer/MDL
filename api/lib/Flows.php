@@ -88,9 +88,9 @@ final class Flows
         return array_map(static function (array $f) use ($more): array {
             $config = json_decode($f['config'], true);
             $config = is_array($config) ? $config : [];
-            return ['slug' => $f['slug'], 'title' => $f['title'], 'url' => $f['url']] + self::presentation($config) + ($more ? $more($config) : []);
+            return ['slug' => $f['slug'], 'title' => $f['title'], 'url' => $f['url'], 'published_at' => Util::iso($f['published_at'] ?? $f['updated_at'])] + self::presentation($config) + ($more ? $more($config) : []);
         }, array_values(array_filter(
-            Db::all('SELECT slug, title, url, config FROM flows WHERE published = 1 ORDER BY title'),
+            Db::all('SELECT slug, title, url, config, published_at, updated_at FROM flows WHERE published = 1 ORDER BY title'),
             static fn(array $f): bool => self::lang($f['slug']) === $lang
         )));
     }
@@ -211,10 +211,10 @@ final class Flows
         Db::tx(static function () use ($existing, $slug, $title, $url, $json, $authorId, $note, $published, $ownPage): void {
             $now = Util::now();
             if ($existing) {
-                Db::update('flows', ['title' => $title, 'config' => $json, 'updated_at' => $now] + ($url !== null ? ['url' => $url] : []) + ($ownPage ? ['published' => 1] : []), 'id = ?', [(int) $existing['id']]);
+                Db::update('flows', ['title' => $title, 'config' => $json, 'updated_at' => $now] + ($url !== null ? ['url' => $url] : []) + ($ownPage ? ['published' => 1, 'published_at' => $existing['published_at'] ?? $now] : []), 'id = ?', [(int) $existing['id']]);
                 $id = (int) $existing['id'];
             } else {
-                $id = Db::insert('flows', ['slug' => $slug, 'title' => $title, 'url' => $url, 'published' => $published ? 1 : 0, 'config' => $json, 'updated_at' => $now]);
+                $id = Db::insert('flows', ['slug' => $slug, 'title' => $title, 'url' => $url, 'published' => $published ? 1 : 0, 'published_at' => $published ? $now : null, 'config' => $json, 'updated_at' => $now]);
             }
             Db::insert('flow_revisions', [
                 'flow_id' => $id,
@@ -232,13 +232,13 @@ final class Flows
         return [self::find($slug), $warnings];
     }
 
-    /** Puts the automatic page of a flow online, or back to draft. The saved script does not change. */
+    /** Puts the automatic page of a flow online, or back to draft. The saved script does not change, and published_at stays the first time. */
     public static function publish(array $f, bool $published): void
     {
         if (!$published && self::hasOwnPage($f)) {
             throw HttpError::conflict('Cette conversation a sa propre page sur le serveur, qui reste en ligne.');
         }
-        Db::update('flows', ['published' => $published ? 1 : 0], 'id = ?', [(int) $f['id']]);
+        Db::update('flows', ['published' => $published ? 1 : 0] + ($published && !$f['published_at'] ? ['published_at' => Util::now()] : []), 'id = ?', [(int) $f['id']]);
     }
 
     /** Deletes a draft and its versions. */
