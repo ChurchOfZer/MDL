@@ -223,6 +223,8 @@ main { padding-bottom: 4rem; }
 .quote figcaption { margin-top: .5rem; color: var(--c-muted); font-size: .9375rem; }
 .art { margin: .25rem 0; overflow: hidden; border-radius: .875rem; background: #000; border: 1px solid var(--c-line); }
 .art img { width: 100%; height: clamp(9rem, 30vw, 14rem); object-fit: contain; }
+/* Pictures added to a conversation (captures, covers) carry details: shown larger, never stretched beyond their own size. */
+.art img[src*="/uploads/"] { display: block; width: auto; max-width: 100%; height: auto; min-height: 9rem; max-height: min(75vh, 36rem); margin-inline: auto; }
 
 /* Fill each line (no « balance », which splits long questions into two short halves); just avoid a lone last word. */
 .question-text { margin-top: 1.75rem; font-size: clamp(1.45rem, 4vw, 1.9rem); font-weight: 650; line-height: 1.25; outline: none; text-wrap: pretty; }
