@@ -7,13 +7,16 @@ declare(strict_types=1);
  * until the member has validated an answer to that question. The blur is applied here, on the
  * server, so the hidden text cannot be read from the page or from the network.
  *
- * Remote images are downloaded once and kept in <storage_dir>/question-images/.
+ * An image is either an https:// address, downloaded once and kept in <storage_dir>/question-images/, or a file
+ * sent with a spreadsheet import, stored in uploads/questions/ (so that backups include it). Its name comes from
+ * its content: sending the same file twice gives the same address.
  */
 final class QuestionImages
 {
     private const MAX_BYTES = 12 * 1024 * 1024;
     private const MAX_PIXELS = 40_000_000;
     private const MAX_WIDTH = 1600;
+    private const FOLDER = 'questions';
     private const MIME = [IMAGETYPE_JPEG => 'image/jpeg', IMAGETYPE_PNG => 'image/png', IMAGETYPE_GIF => 'image/gif', IMAGETYPE_WEBP => 'image/webp'];
 
     /** http(s) addresses only. */
@@ -22,6 +25,44 @@ final class QuestionImages
         return strlen($url) <= 2048
             && filter_var($url, FILTER_VALIDATE_URL) !== false
             && in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true);
+    }
+
+    /** An image a question can use: an https:// address, or a file already sent here. */
+    public static function isValid(string $image): bool
+    {
+        return self::isValidUrl($image) || self::storedPath($image) !== null;
+    }
+
+    /** Stores an image sent with an import and returns its address, relative to the site folder. */
+    public static function store(array $file): string
+    {
+        $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+        if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || ($file['size'] ?? 0) > self::MAX_BYTES) {
+            throw new HttpError(422, 'Image trop lourde (12 Mo maximum).');
+        }
+        if ($error !== UPLOAD_ERR_OK) {
+            throw new HttpError(422, 'Aucune image reçue.');
+        }
+        $bytes = (string) file_get_contents($file['tmp_name']);
+        $path = self::FOLDER . '/' . sha1($bytes) . '.jpg';
+        $url = Uploads::url($path);
+        if (Uploads::path($url) === null) {
+            $img = Images::decode($bytes);
+            $info = getimagesizefromstring($bytes);
+            // A JPEG of the right size is kept as it is; anything else is converted once.
+            if ($info[2] !== IMAGETYPE_JPEG || $info[0] > self::MAX_WIDTH) {
+                $bytes = Images::jpeg(self::flatten($img));
+            }
+            Uploads::replace($path, $bytes);
+        }
+        return $url;
+    }
+
+    /** Where an image sent here is on the disk. Null for any other address. */
+    private static function storedPath(string $image): ?string
+    {
+        $name = basename($image);
+        return preg_match('/^[a-f0-9]{40}\.jpg$/D', $name) && $image === Uploads::url(self::FOLDER . "/$name") ? Uploads::path($image) : null;
     }
 
     /** Short token that changes with the image or the blurred band, so browsers never show a stale copy. */
@@ -37,10 +78,10 @@ final class QuestionImages
         $original = self::original($url);
         if ($blurred) {
             $s = Settings::get();
-            $path = self::blurred($original, $top ?? $s['image_blur_top'], $bottom ?? $s['image_blur_bottom']);
+            $path = self::blurred($original, self::copyName($url), $top ?? $s['image_blur_top'], $bottom ?? $s['image_blur_bottom']);
             $mime = 'image/jpeg';
         } else {
-            [$path, $mime] = self::clear($original);
+            [$path, $mime] = self::clear($original, self::copyName($url));
         }
         header('Content-Type: ' . $mime);
         header('Content-Length: ' . filesize($path));
@@ -50,9 +91,18 @@ final class QuestionImages
         return Http::SENT;
     }
 
+    /** The copies made from an image all start with this, in the private folder. */
+    private static function copyName(string $url): string
+    {
+        return self::dir() . '/' . sha1($url);
+    }
+
     private static function original(string $url): string
     {
-        $file = self::dir() . '/' . sha1($url) . '.img';
+        if ($stored = self::storedPath($url)) {
+            return $stored;
+        }
+        $file = self::copyName($url) . '.img';
         if (!is_file($file)) {
             $bytes = self::download($url);
             $info = @getimagesizefromstring($bytes);
@@ -102,11 +152,11 @@ final class QuestionImages
         return $bytes;
     }
 
-    private static function blurred(string $original, int $top, int $bottom): string
+    private static function blurred(string $original, string $copyName, int $top, int $bottom): string
     {
         $top = max(0, min(99, $top));
         $bottom = max($top + 1, min(100, $bottom));
-        $file = substr($original, 0, -4) . "-blur-$top-$bottom.jpg";
+        $file = "$copyName-blur-$top-$bottom.jpg";
         if (is_file($file)) {
             return $file;
         }
@@ -131,26 +181,31 @@ final class QuestionImages
     }
 
     /** The original, or a lighter copy when it is wider than the page needs. */
-    private static function clear(string $original): array
+    private static function clear(string $original, string $copyName): array
     {
         $info = getimagesize($original);
         if ($info[0] <= self::MAX_WIDTH) {
             return [$original, self::MIME[$info[2]]];
         }
-        $file = substr($original, 0, -4) . '-clear.jpg';
+        $file = "$copyName-clear.jpg";
         if (!is_file($file)) {
             self::saveJpeg(self::load($original), $file);
         }
         return [$file, 'image/jpeg'];
     }
 
-    /** Decodes, scales down to MAX_WIDTH and flattens transparency onto white. */
     private static function load(string $file): GdImage
     {
         $src = @imagecreatefromstring((string) file_get_contents($file));
         if (!$src) {
             throw new HttpError(502, 'Image illisible.');
         }
+        return self::flatten($src);
+    }
+
+    /** Scales down to MAX_WIDTH and flattens transparency onto white. */
+    private static function flatten(GdImage $src): GdImage
+    {
         $w = imagesx($src);
         $h = imagesy($src);
         $scale = min(1, self::MAX_WIDTH / $w);

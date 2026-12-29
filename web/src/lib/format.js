@@ -3,6 +3,9 @@ export const LEVELS = { beginner: 'Débutant', BA: 'Bases Acquises', SA: 'Sait A
 export const LEVEL_RANK = { beginner: 0, BA: 1, SA: 2, SE: 3 };
 export const CERTS = { SM: 'Simple membre', MC: 'Membre certifié', PP: 'Porte-parole' };
 export const CERT_TONE = { SM: 'pill-neutral', MC: 'pill-blue', PP: 'pill-flame' };
+/** What the image of a question may be: an https:// address, or a file sent with an import. */
+export const isQuestionImage = (value) => /^(https?:\/\/|uploads\/questions\/)\S+$/i.test(value);
+
 export const DIFFICULTIES = { LOW: 'Facile', MID: 'Intermédiaire', HIGH: 'Difficile' };
 
 const dates = (options) => ({ fr: new Intl.DateTimeFormat('fr-FR', options), en: new Intl.DateTimeFormat('en-US', options) });

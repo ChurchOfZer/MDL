@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { api, download } from '../../lib/api.js';
 import { useLoad, useTitle } from '../../lib/hooks.js';
-import { DIFFICULTIES, DOMAINS, LEVELS, plural, searchKey } from '../../lib/format.js';
+import { DIFFICULTIES, DOMAINS, LEVELS, isQuestionImage, plural, searchKey } from '../../lib/format.js';
 import { Button, Confirm, Empty, Field, LoadError, Modal, Notice, Skeleton, Spinner, Switch, useToast } from '../../components/ui.jsx';
 import { Icon } from '../../components/Icon.jsx';
 import { AdminOnly, SectionHeader } from './AdminLayout.jsx';
@@ -202,11 +202,11 @@ function QuestionEditor({ question, onClose, onSaved }) {
           <textarea id="q-content" className="input" value={q.content} onChange={(e) => setQ({ ...q, content: e.target.value })} />
         </Field>
         <Field label="Image (facultative)" error={errors.image_url} htmlFor="q-image"
-          hint="Adresse https:// d'une image. Le membre la voit avec une zone floutée jusqu'à ce qu'il valide sa réponse ; cette zone se règle dans Paramètres.">
-          <input id="q-image" type="url" inputMode="url" className="input" placeholder="https://…" value={q.image_url || ''}
+          hint="Adresse https:// d'une image (ou uploads/questions/… si elle a été importée). Le membre la voit avec une zone floutée jusqu'à ce qu'il valide sa réponse ; cette zone se règle dans Paramètres.">
+          <input id="q-image" type="text" inputMode="url" className="input" placeholder="https://…" value={q.image_url || ''}
             onChange={(e) => setQ({ ...q, image_url: e.target.value })} onBlur={() => setPreviewUrl((q.image_url || '').trim())} />
         </Field>
-        {/^https?:\/\/\S+$/i.test(previewUrl) && <ImagePreview url={previewUrl} />}
+        {isQuestionImage(previewUrl) && <ImagePreview url={previewUrl} />}
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Domaine" htmlFor="q-edit-domain">
             <select id="q-edit-domain" className="input" value={q.domain} onChange={(e) => setQ({ ...q, domain: e.target.value })}>
@@ -251,6 +251,9 @@ function QuestionEditor({ question, onClose, onSaved }) {
 }
 
 const statusLabel = (s) => s || '(sans statut)';
+/** File names are compared without case, and with accents written one way (they differ between systems). */
+const fileKey = (name) => name.normalize('NFC').toLowerCase();
+const PARALLEL = 4;
 
 function ImportModal({ existing, onClose, onDone }) {
   const [file, setFile] = useState(null);
@@ -261,6 +264,15 @@ function ImportModal({ existing, onClose, onDone }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
+  // Images named in the spreadsheet: chosen on this computer, sent one by one, then linked to their questions.
+  const [images, setImages] = useState({}); // file key => File
+  const [sent, setSent] = useState(null); // how many are on the server, while sending
+  const addresses = useRef(new Map()); // File => address, so that a second try only sends the missing ones
+  const stopped = useRef(false);
+  const needed = preview?.image_files || [];
+  const missing = needed.filter((name) => !images[fileKey(name)]);
+  const chooseImages = (files) => setImages((all) => ({ ...all, ...Object.fromEntries(Array.from(files, (f) => [fileKey(f.name), f])) }));
+  const close = () => { stopped.current = true; onClose(); };
 
   // The file is analysed as soon as it is chosen; nothing is saved until "Importer".
   const choose = async (chosen) => {
@@ -284,27 +296,55 @@ function ImportModal({ existing, onClose, onDone }) {
   };
   const toggleStatus = (status, on) => setActiveStatuses((list) => (on ? [...list, status] : list.filter((s) => s !== status)));
 
+  /** Sends the images that are not there yet and returns { name in the spreadsheet: address }. */
+  const sendImages = async () => {
+    const files = [...new Set(needed.map((name) => images[fileKey(name)]))];
+    const queue = files.filter((f) => !addresses.current.has(f));
+    setSent(files.length - queue.length);
+    let failure = null;
+    const worker = async () => {
+      while (queue.length && !failure && !stopped.current) {
+        const image = queue.shift();
+        const form = new FormData();
+        form.append('image', image);
+        try {
+          addresses.current.set(image, (await api('/admin/questions/images', { method: 'POST', form })).image);
+          setSent((n) => n + 1);
+        } catch (e) {
+          failure ??= new Error(`${image.name} : ${e.message}`);
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: PARALLEL }, worker));
+    if (failure) throw failure;
+    return Object.fromEntries(needed.map((name) => [name, addresses.current.get(images[fileKey(name)])]));
+  };
+
   const send = async () => {
     setBusy(true);
     setError('');
+    stopped.current = false;
     const form = new FormData();
     form.append('file', file);
     form.append('mode', mode);
     form.append('active_statuses', JSON.stringify(activeStatuses));
     try {
+      if (needed.length) form.append('images', JSON.stringify(await sendImages()));
+      if (stopped.current) return; // closed while the images were being sent: nothing is imported
       setResult(await api('/admin/questions/import', { method: 'POST', form }));
       onDone();
     } catch (e) {
       setError(e.message);
     } finally {
       setBusy(false);
+      setSent(null);
     }
   };
 
   return (
-    <Modal open onClose={onClose} size="lg" title="Importer des questions" footer={result
+    <Modal open onClose={close} size="lg" title="Importer des questions" footer={result
       ? <Button onClick={onClose}>Fermer</Button>
-      : <><Button variant="secondary" onClick={onClose}>Annuler</Button><Button icon="upload" onClick={send} busy={busy} disabled={!preview || preview.total === 0}>Importer</Button></>}>
+      : <><Button variant="secondary" onClick={close}>Annuler</Button><Button icon="upload" onClick={send} busy={busy} disabled={!preview || preview.total === 0 || missing.length > 0}>Importer</Button></>}>
       {result ? (
         <div className="space-y-4">
           <Notice tone="success" title={`${plural(result.imported, 'question importée', 'questions importées')}`}>
@@ -360,6 +400,25 @@ function ImportModal({ existing, onClose, onDone }) {
                 </div>
               </div>
 
+              {needed.length > 0 && (
+                <div className="space-y-2">
+                  <Field label="Images des questions" htmlFor="import-images"
+                    hint="Ouvrez le dossier des images et sélectionnez-les toutes (Ctrl + A). Seules celles du classeur sont envoyées.">
+                    <input id="import-images" type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp" disabled={busy}
+                      className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-sunken file:px-3 file:py-2 file:font-semibold file:text-ink"
+                      onChange={(e) => chooseImages(e.target.files)} />
+                  </Field>
+                  {sent !== null
+                    ? <p role="status" className="flex items-center gap-2 text-muted"><Spinner size={16} />Envoi des images : <span className="tabular-nums">{sent} sur {needed.length}</span></p>
+                    : <p role="status" className="font-semibold">{missing.length === 0 ? (needed.length > 1 ? `Les ${needed.length} images sont prêtes.` : "L'image est prête.") : `${needed.length - missing.length} sur ${plural(needed.length, 'image trouvée', 'images trouvées')}`}</p>}
+                  {missing.length > 0 && missing.length < needed.length && (
+                    <Notice tone="warning" title={`Il manque ${plural(missing.length, 'image', 'images')}`}>
+                      <ul className="mt-1 max-h-40 space-y-1 overflow-y-auto">{missing.map((name) => <li key={name}><code>{name}</code></li>)}</ul>
+                    </Notice>
+                  )}
+                </div>
+              )}
+
               {preview.statuses.length > 0 && (
                 <fieldset className="space-y-2">
                   <legend className="label">Statuts à rendre actifs</legend>
@@ -397,7 +456,7 @@ function ImportModal({ existing, onClose, onDone }) {
 
           <div className="rounded-xl bg-sunken p-4 text-muted">
             <p className="font-semibold text-ink">Colonnes reconnues (première feuille, dans n'importe quel ordre)</p>
-            <p className="mt-1"><code>question_content</code>, <code>question_domain</code> (DN ou EA), <code>question_level</code> (BA ou SA), <code>LMH</code> (LOW, MID ou HIGH), <code>status</code>, <code>Image</code> (adresse https://, facultative), puis <code>answer1_content</code>, <code>answer1_value</code>, <code>answer2_content</code>… Les autres colonnes sont ignorées.</p>
+            <p className="mt-1"><code>question_content</code>, <code>question_domain</code> (DN ou EA), <code>question_level</code> (BA ou SA), <code>LMH</code> (LOW, MID ou HIGH), <code>status</code>, <code>Image</code> (facultative : une adresse https:// ou le chemin d'un fichier de votre ordinateur), puis <code>answer1_content</code>, <code>answer1_value</code>, <code>answer2_content</code>… Les autres colonnes sont ignorées.</p>
           </div>
         </div>
       )}

@@ -75,7 +75,7 @@ $questionInput = static function (): array {
         'active' => $v->bool('active', true) ? 1 : 0,
     ];
     $image = is_string($in['image_url'] ?? null) ? trim($in['image_url']) : '';
-    if ($image !== '' && !QuestionImages::isValidUrl($image)) {
+    if ($image !== '' && !QuestionImages::isValid($image)) {
         $v->error('image_url', 'Adresse invalide : elle doit commencer par https://.');
     }
     $q['image_url'] = $image === '' ? null : $image;
@@ -142,7 +142,7 @@ $router->put('/admin/questions/{id}', static function (string $id) use ($questio
 $router->get('/admin/questions/image-preview', static function (): string {
     Auth::requireAdmin();
     $url = trim((string) ($_GET['url'] ?? ''));
-    if (!QuestionImages::isValidUrl($url)) {
+    if (!QuestionImages::isValid($url)) {
         throw new HttpError(422, 'Adresse d\'image invalide.');
     }
     $percent = static fn(string $k): ?int => isset($_GET[$k]) && is_numeric($_GET[$k]) ? (int) $_GET[$k] : null;
@@ -165,10 +165,18 @@ $router->delete('/admin/questions', static function (): array {
     return ['deleted' => $count];
 });
 
+// One image of a spreadsheet import (they are sent one by one, before the spreadsheet itself).
+$router->post('/admin/questions/images', static function (): array {
+    Auth::requireAdmin();
+    return Http::created(['image' => QuestionImages::store($_FILES['image'] ?? [])]);
+});
+
 /*
  * Spreadsheet import. Columns are found by their header name, in any order; all others are ignored:
  *   question_content | question_domain (DN/EA) | question_level (BA/SA) | LMH (LOW/MID/HIGH)
- *   | answer1_content | answer1_value | ... answerN_* | status (optional) | Image (optional, an https:// address)
+ *   | answer1_content | answer1_value | ... answerN_* | status (optional) | Image (optional)
+ * Image is optional: an https:// address, or the path of a file on the admin's computer (images\photo.jpg). Only the
+ * file name counts: the browser sends those files to /admin/questions/images, then the import with their addresses.
  * The admin first gets a preview (mode=preview), then chooses which status values make a question active.
  * Rows with any other status are stored as inactive: visible in Gestion, never served to members.
  */
@@ -204,6 +212,10 @@ $parseQuestionFile = static function (string $path): array {
         $level = strtoupper($get($row, 'question_level'));
         $difficulty = $difficultyMap[strtoupper($get($row, 'lmh'))] ?? null;
         $image = $get($row, 'image') ?: $get($row, 'image_url');
+        $imageFile = '';
+        if ($image !== '' && !QuestionImages::isValid($image) && !preg_match('#^\w{2,}:#', $image)) {
+            $imageFile = trim((string) preg_replace('#^.*[\\\\/]#s', '', $image));
+        }
         $answers = [];
         for ($n = 1; isset($cols["answer{$n}_content"]); $n++) {
             $text = $get($row, "answer{$n}_content");
@@ -217,7 +229,8 @@ $parseQuestionFile = static function (string $path): array {
             !in_array($level, ['BA', 'SA', 'SE'], true) => "niveau « $level » inconnu (BA ou SA)",
             $difficulty === null => 'difficulté (colonne LMH) manquante : LOW, MID ou HIGH',
             count($answers) < 2 => 'moins de deux réponses avec des points',
-            $image !== '' && !QuestionImages::isValidUrl($image) => 'adresse de l\'image invalide (elle doit commencer par https://)',
+            $imageFile !== '' && !preg_match('/\.(jpe?g|png|gif|webp)$/i', $imageFile) => "image « $imageFile » : le fichier doit être en .jpg, .png, .gif ou .webp",
+            $image !== '' && $imageFile === '' && !QuestionImages::isValid($image) => 'adresse de l\'image invalide (elle doit commencer par https://)',
             default => null,
         };
         if ($problem) {
@@ -226,7 +239,7 @@ $parseQuestionFile = static function (string $path): array {
         }
         $valid[] = [
             'content' => $content, 'domain' => $domain, 'level' => $level, 'difficulty' => $difficulty,
-            'image_url' => $image === '' ? null : $image,
+            'image_url' => $image === '' || $imageFile !== '' ? null : $image, 'image_file' => $imageFile, 'line' => $line,
             'status' => isset($cols['status']) ? $get($row, 'status') : '', 'answers' => $answers,
         ];
     }
@@ -240,12 +253,30 @@ $router->post('/admin/questions/import', static function () use ($parseQuestionF
         throw new HttpError(422, 'Choisissez un fichier .xlsx.');
     }
     [$valid, $errors, $hasStatus] = $parseQuestionFile($file['tmp_name']);
-    $key = static fn(array $q): string => "{$q['domain']}|{$q['level']}|{$q['content']}";
+    // Questions about an image may all share one wording: the image tells them apart.
+    $key = static fn(array $q): string => "{$q['domain']}|{$q['level']}|{$q['content']}|{$q['image_url']}";
     $existing = [];
-    foreach (Db::all('SELECT domain, level, content FROM questions') as $q) {
+    foreach (Db::all('SELECT domain, level, content, image_url FROM questions') as $q) {
         $existing[$key($q)] = true;
     }
     $mode = $_POST['mode'] ?? 'append';
+    if ($mode !== 'preview') {
+        // Images from the admin's computer: file name => address given by /admin/questions/images.
+        $sent = json_decode((string) ($_POST['images'] ?? ''), true);
+        foreach ($valid as $i => $q) {
+            if ($q['image_file'] === '') {
+                continue;
+            }
+            $address = is_array($sent) ? ($sent[$q['image_file']] ?? null) : null;
+            if (is_string($address) && QuestionImages::isValid($address)) {
+                $valid[$i]['image_url'] = $address;
+            } else {
+                $errors[] = ['row' => $q['line'], 'message' => "Image « {$q['image_file']} » non reçue."];
+                unset($valid[$i]);
+            }
+        }
+        usort($errors, static fn(array $a, array $b): int => $a['row'] <=> $b['row']);
+    }
     $errorList = array_slice($errors, 0, 100);
 
     if ($mode === 'preview') {
@@ -257,7 +288,7 @@ $router->post('/admin/questions/import', static function () use ($parseQuestionF
             $group = "{$q['domain']}|{$q['level']}|{$q['status']}";
             $breakdown[$group] ??= ['domain' => $q['domain'], 'level' => $q['level'], 'status' => $q['status'], 'LOW' => 0, 'MID' => 0, 'HIGH' => 0];
             $breakdown[$group][$q['difficulty']]++;
-            $duplicates += isset($existing[$key($q)]) ? 1 : 0;
+            $duplicates += $q['image_file'] === '' && isset($existing[$key($q)]) ? 1 : 0;
         }
         ksort($breakdown);
         $list = [];
@@ -266,7 +297,8 @@ $router->post('/admin/questions/import', static function () use ($parseQuestionF
         }
         return [
             'total' => count($valid), 'has_status' => $hasStatus, 'statuses' => $hasStatus ? $list : [],
-            'with_image' => count(array_filter($valid, static fn(array $q): bool => $q['image_url'] !== null)),
+            'with_image' => count(array_filter($valid, static fn(array $q): bool => $q['image_url'] !== null || $q['image_file'] !== '')),
+            'image_files' => array_values(array_unique(array_filter(array_column($valid, 'image_file'), static fn(string $f): bool => $f !== ''))),
             'breakdown' => array_values($breakdown), 'duplicates' => $duplicates,
             'errors' => $errorList, 'error_count' => count($errors),
         ];

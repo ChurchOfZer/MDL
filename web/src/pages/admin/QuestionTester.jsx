@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { BASE } from '../../lib/api.js';
+import { isQuestionImage } from '../../lib/format.js';
 import { Button, Modal, Notice } from '../../components/ui.jsx';
 import { AnswerList, LockedNote, QuestionImage, ValidateBar } from '../../components/Question.jsx';
 
@@ -22,7 +23,7 @@ export function QuestionTester({ question, onClose }) {
     .filter((a) => String(a.content ?? '').trim() !== '')
     .map((a, i) => ({ id: a.id ?? `new-${i}`, content: a.content, points: Number(a.points) || 0 })), [question]);
   const url = (question.image_url || '').trim();
-  const image = /^https?:\/\/\S+$/i.test(url) ? url : null;
+  const image = isQuestionImage(url) ? url : null;
   const [run, setRun] = useState(0);
   const [order, setOrder] = useState(() => shuffle(answers));
   const [selected, setSelected] = useState(null);
