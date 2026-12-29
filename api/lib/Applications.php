@@ -150,7 +150,8 @@ final class Applications
     }
 
     /**
-     * Reads the mailbox and adds the new answers to their applications. Returns how many were added.
+     * Reads the mailbox, adds the new answers to their applications and tells the porte-parole and administrators.
+     * Returns how many were added. Run by cli/collect-answers.php, and each time the page is opened.
      * An answer is recognised by the id of our message, which mail programs repeat, or else by its sender.
      */
     public static function collectAnswers(): int
@@ -164,7 +165,6 @@ final class Applications
         if (!$questions || !self::inbox() || $host === '') {
             return 0;
         }
-        $byHash = array_column($questions, null, 'message_hash');
         $imap = new Imap(
             $host,
             (int) Config::get('mail.inbox.port', 993),
@@ -172,7 +172,23 @@ final class Applications
             (string) Config::get('mail.inbox.address'),
             (string) Config::get('mail.inbox.password')
         );
-        $added = 0;
+        $new = [];
+        try {
+            self::addNewAnswers($imap, $questions, $new);
+        } finally {
+            // Those already added are told even if the mailbox stopped answering: they won't be new next time.
+            foreach ($new as $requestId => $texts) {
+                Emails::newAnswer(self::find($requestId), implode("\n\n", $texts));
+            }
+        }
+        $imap->close();
+        return array_sum(array_map('count', $new));
+    }
+
+    /** @param array<int, string[]> $new filled with the answers added, by application */
+    private static function addNewAnswers(Imap $imap, array $questions, array &$new): void
+    {
+        $byHash = array_column($questions, null, 'message_hash');
         $uids = $imap->uidsSince(Util::ts($questions[0]['created_at']));
         $heads = $imap->heads($uids, ['FROM', 'DATE', 'MESSAGE-ID', 'IN-REPLY-TO', 'REFERENCES', 'AUTO-SUBMITTED', 'PRECEDENCE', 'LIST-ID', 'X-AUTOREPLY', 'X-AUTORESPOND']);
         foreach ($heads as $uid => $head) {
@@ -197,13 +213,20 @@ final class Applications
                 continue;
             }
             $text = MailMessage::text($imap->message($uid, MailMessage::MAX_BYTES));
-            $added += self::addAnswer((int) $question['request_id'], $from, $hash, $text, gmdate('Y-m-d H:i:s', $head['received']));
+            $requestId = (int) $question['request_id'];
+            if (self::addAnswer($requestId, $from, $hash, $text, gmdate('Y-m-d H:i:s', $head['received']))) {
+                $new[$requestId][] = self::answerText($text);
+            }
         }
-        $imap->close();
-        return $added;
     }
 
-    private static function addAnswer(int $requestId, string $from, string $hash, string $text, string $at): int
+    /** What the applicant wrote, without our message quoted under it. */
+    private static function answerText(string $body): string
+    {
+        return MailMessage::withoutQuote($body, 'Mouvement des Libertariens');
+    }
+
+    private static function addAnswer(int $requestId, string $from, string $hash, string $text, string $at): bool
     {
         try {
             Db::tx(static function () use ($requestId, $from, $hash, $text, $at): void {
@@ -218,11 +241,11 @@ final class Applications
                 ]);
                 self::log($requestId, null, 'answer', $at);
             });
-            return 1;
+            return true;
         } catch (PDOException $e) {
-            // Two porte-parole opened the page together: the other request has just added this answer.
+            // The mailbox was read twice at the same time: the other request has just added this answer.
             if (Db::val('SELECT id FROM request_messages WHERE message_hash = ?', [$hash])) {
-                return 0;
+                return false;
             }
             throw $e;
         }
@@ -236,7 +259,7 @@ final class Applications
                           JOIN account_requests r ON r.id = m.request_id LEFT JOIN users u ON u.id = m.user_id
                           ORDER BY m.created_at, m.id') as $m) {
             $in = $m['direction'] === 'in';
-            $text = $in ? MailMessage::withoutQuote($m['body'], 'Mouvement des Libertariens') : $m['body'];
+            $text = $in ? self::answerText($m['body']) : $m['body'];
             $messages[(int) $m['request_id']][] = [
                 'id' => (int) $m['id'],
                 'direction' => $m['direction'],

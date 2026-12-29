@@ -53,6 +53,19 @@ final class Emails
         return self::send($to, $subject, preg_split('/\n{2,}/', $text) ?: [$text], replyTo: $replyTo, id: $id);
     }
 
+    /** Tells everyone who can see the applications that an applicant has answered. */
+    public static function newAnswer(array $req, string $answer): void
+    {
+        $who = "{$req['first_name']} {$req['last_name']}";
+        foreach (Users::staffEmails() as $email) {
+            self::send($email, "Réponse de $who", [
+                'Bonjour,',
+                "$who a répondu à la question des porte-parole sur sa candidature :",
+                $answer !== '' ? $answer : '(message vide)',
+            ], ['Voir la candidature', Util::url('/gestion/candidatures')], ['Répondre à cet email n\'écrit pas au candidat : utilisez « Questionner » dans sa candidature.']);
+        }
+    }
+
     public static function accepted(array $req, string $url): void
     {
         self::send($req['email'], 'Votre candidature est acceptée', [

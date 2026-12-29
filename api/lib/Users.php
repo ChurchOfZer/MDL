@@ -91,6 +91,12 @@ final class Users
         return array_column(Db::all("SELECT email FROM users WHERE certification = 'PP'"), 'email');
     }
 
+    /** Porte-parole and administrators: those who can see the applications. */
+    public static function staffEmails(): array
+    {
+        return array_column(Db::all("SELECT email FROM users WHERE certification = 'PP' OR is_admin = 1"), 'email');
+    }
+
     public static function adminEmails(): array
     {
         return array_column(Db::all('SELECT email FROM users WHERE is_admin = 1'), 'email');
