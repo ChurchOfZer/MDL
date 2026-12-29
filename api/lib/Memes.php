@@ -26,8 +26,8 @@ final class Memes
     /** Albums by name. Empty ones are only useful to administrators. */
     public static function albums(bool $withEmpty): array
     {
-        $rows = Db::all('SELECT a.id, a.name, COUNT(m.id) AS n FROM meme_albums a LEFT JOIN memes m ON m.album_id = a.id GROUP BY a.id, a.name');
-        $albums = array_map(static fn(array $a): array => ['id' => (int) $a['id'], 'name' => $a['name'], 'count' => (int) $a['n']], $rows);
+        $rows = Db::all('SELECT a.id, a.name, a.name_en, COUNT(m.id) AS n FROM meme_albums a LEFT JOIN memes m ON m.album_id = a.id GROUP BY a.id, a.name, a.name_en');
+        $albums = array_map(static fn(array $a): array => ['id' => (int) $a['id'], 'name' => $a['name'], 'name_en' => $a['name_en'] ?? '', 'count' => (int) $a['n']], $rows);
         if (!$withEmpty) {
             $albums = array_values(array_filter($albums, static fn(array $a): bool => $a['count'] > 0));
         }

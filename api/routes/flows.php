@@ -36,15 +36,16 @@ $arguments = static function (string $slug = ''): string {
     return Http::SENT;
 };
 // Before the pages: /api/arguments/mots is for « Demandez à votre IA » (web/src/lib/ask.js).
+$menuLang = static fn(): string => ($_GET['lang'] ?? '') === 'en' ? 'en' : 'fr';
 $router->get('/arguments/mots', static fn(): array => ['texts' => array_map(
     static fn(array $f): array => ['slug' => $f['slug'], 'title' => $f['title'], 'words' => (object) $f['words']],
-    Flows::menu('fr', static fn(array $config): array => ['words' => Arguments::words($config)])
+    Flows::menu($menuLang(), static fn(array $config): array => ['words' => Arguments::words($config)])
 )]);
 $router->get('/arguments', $arguments);
 $router->get('/arguments/{slug}', $arguments);
 
-// The page « Conversations » (web/src/pages/Conversations.jsx): published ones only, with their presentation.
-$router->get('/flows', static fn(): array => ['flows' => Flows::menu()]);
+// The page « Conversations » (web/src/pages/Conversations.jsx): published ones only, with their presentation. In English with ?lang=en.
+$router->get('/flows', static fn(): array => ['flows' => Flows::menu($menuLang())]);
 
 // Read by the quiz page itself. A page of its own (e.g. /TaxerVoler/) falls back to its conversation.json without it.
 $router->get('/flows/{slug}', static function (string $slug): array {

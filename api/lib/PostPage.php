@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * The page of an article (/blog/{slug}), as social networks and search engines read it: they don't run JavaScript, so
+ * The page of an article (/blog/{slug}, or /en/blog/{slug} for its English version), as social networks and search engines read it: they don't run JavaScript, so
  * its title, summary and picture are written in the page. It is the app's own index.html, with other tags.
  */
 final class PostPage
@@ -12,7 +12,7 @@ final class PostPage
     private const SITE = 'Mouvement des Libertariens';
 
     /** @return array{0: string, 1: bool} the HTML, and whether the article exists and is published */
-    public static function html(string $slug): array
+    public static function html(string $slug, bool $english = false): array
     {
         $index = dirname(__DIR__, 2) . '/index.html';
         if (!is_file($index)) {
@@ -21,26 +21,31 @@ final class PostPage
         $html = (string) file_get_contents($index);
         try {
             $post = Posts::find($slug);
+            $twin = $post && Posts::english($post);
+            if ($post && $english) {
+                $post = Posts::english($post);
+            }
             // A draft must not show here, even by its title: the app itself shows it to administrators.
-            return $post && $post['published'] ? [self::withTags($html, $post), true] : [$html, false];
+            return $post && $post['published'] ? [self::withTags($html, $post, $english, $twin), true] : [$html, false];
         } catch (Throwable $e) {
             Log::error($e);
             return [$html, true]; // the general tags are better than no page
         }
     }
 
-    private static function withTags(string $html, array $post): string
+    private static function withTags(string $html, array $post, bool $english, bool $twin): string
     {
         $post = Posts::summary($post);
         $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES);
+        $french = Util::url('/blog/' . $post['slug']);
         $rows = [
             'og:type' => 'article',
-            'og:locale' => 'fr_FR',
+            'og:locale' => $english ? 'en_US' : 'fr_FR',
             'og:site_name' => self::SITE,
             'og:title' => $post['title'],
             'og:description' => $post['excerpt'],
-            'og:url' => Util::url('/blog/' . $post['slug']),
-        ] + self::pictureTags($post) + [
+            'og:url' => $english ? Util::url('/en/blog/' . $post['slug']) : $french,
+        ] + self::pictureTags($post, $english) + [
             'article:published_time' => $post['created_at'],
             'article:modified_time' => $post['updated_at'],
         ];
@@ -50,19 +55,26 @@ final class PostPage
         }
         $tags .= "\n    <meta name=\"twitter:card\" content=\"summary_large_image\" />";
 
+        if ($twin) {
+            $tags .= "\n    <link rel=\"alternate\" hreflang=\"fr\" href=\"{$e($french)}\" />\n    <link rel=\"alternate\" hreflang=\"en\" href=\"{$e(Util::url('/en/blog/' . $post['slug']))}\" />";
+        }
+        if ($english) {
+            $html = str_replace('<html lang="fr">', '<html lang="en">', $html);
+        }
+
         $html = preg_replace('#\s*<meta (?:property="og:[^"]*"|name="twitter:[^"]*") content="[^"]*" />#', '', $html);
         $html = preg_replace_callback('#<title>[^<]*</title>#', static fn(): string => '<title>' . $e($post['title']) . ' · ' . self::SITE . "</title>$tags", $html, 1);
         return preg_replace_callback('#(<meta name="description" content=")[^"]*#', static fn(array $m): string => $m[1] . $e($post['excerpt']), $html, 1);
     }
 
-    private static function pictureTags(array $post): array
+    private static function pictureTags(array $post, bool $english): array
     {
         $cover = (string) $post['cover_url'];
         if (str_starts_with($cover, 'https://')) {
             return ['og:image' => $cover, 'og:image:alt' => $post['title']]; // on another site: as it is
         }
         return [
-            'og:image' => Util::url('/' . (self::picture($cover) ?? 'partage/blog.jpg')),
+            'og:image' => Util::url('/' . (self::picture($cover) ?? ($english ? 'partage/en-blog.jpg' : 'partage/blog.jpg'))),
             'og:image:type' => 'image/jpeg',
             'og:image:width' => self::WIDTH,
             'og:image:height' => self::HEIGHT,

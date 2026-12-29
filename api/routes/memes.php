@@ -109,7 +109,13 @@ $router->put('/admin/meme-albums/{id}', static function (string $id) use ($album
     if (!Db::val('SELECT id FROM meme_albums WHERE id = ?', [$id])) {
         throw HttpError::notFound('Album introuvable.');
     }
-    Db::update('meme_albums', ['name' => $albumName($id)], 'id = ?', [$id]);
+    $row = ['name' => $albumName($id)];
+    if (array_key_exists('name_en', Http::input())) {
+        $v = new V(Http::input());
+        $row['name_en'] = $v->str('name_en', 0, 120, false) ?: null;
+        $v->check();
+    }
+    Db::update('meme_albums', $row, 'id = ?', [$id]);
     return ['ok' => true];
 });
 

@@ -205,6 +205,8 @@ function BookForm({ book, categories, onClose, onSaved }) {
 function TextsForm({ texts, onClose, onSaved }) {
   const toast = useToast();
   const form = useForm(texts);
+  const [lang, setLang] = useState('fr');
+  const [intro, sources] = lang === 'en' ? ['library_intro_en', 'library_sources_en'] : ['library_intro', 'library_sources'];
   const set = (name) => (value) => form.setValues((v) => ({ ...v, [name]: value }));
   const save = form.submit(async (v) => {
     const d = await api('/admin/books/texts', { method: 'PUT', body: v });
@@ -217,14 +219,21 @@ function TextsForm({ texts, onClose, onSaved }) {
     }>
       <div className="space-y-6">
         {form.message && Object.keys(form.errors).length === 0 && <Notice tone="error">{form.message}</Notice>}
+        <Tabs label="Langue des textes" value={lang} onChange={setLang} tabs={[{ value: 'fr', label: 'Français' }, { value: 'en', label: 'Anglais' }]} />
+        {lang === 'en' && <p className="hint">Un texte laissé vide s'affiche en français sur la page anglaise.</p>}
         <div>
           <p className="label">Au-dessus des livres</p>
-          <MarkdownEditor id="library_intro" label="Texte au-dessus des livres" value={form.values.library_intro} onChange={set('library_intro')} error={form.errors.library_intro} minHeight="min-h-[10rem]" />
+          <MarkdownEditor key={intro} id={intro} label="Texte au-dessus des livres" value={form.values[intro]} onChange={set(intro)} error={form.errors[intro]} minHeight="min-h-[10rem]" />
         </div>
         <div>
           <p className="label">En dessous des livres</p>
-          <MarkdownEditor id="library_sources" label="Texte en dessous des livres" value={form.values.library_sources} onChange={set('library_sources')} error={form.errors.library_sources} minHeight="min-h-[18rem]" />
+          <MarkdownEditor key={sources} id={sources} label="Texte en dessous des livres" value={form.values[sources]} onChange={set(sources)} error={form.errors[sources]} minHeight="min-h-[18rem]" />
         </div>
+        {lang === 'en' && (
+          <Field label="Catégories en anglais" error={form.errors.library_tags_en} htmlFor="library_tags_en" hint="Une par ligne : Économie = Economics. Une catégorie absente de cette liste garde son nom français.">
+            <textarea className="input" rows={8} {...form.field('library_tags_en')} />
+          </Field>
+        )}
       </div>
     </Modal>
   );

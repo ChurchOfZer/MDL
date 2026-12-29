@@ -20,6 +20,11 @@ final class Migrations
         ['settings', 'wiki_open', 'TINYINT(1) NOT NULL DEFAULT 0 AFTER sa_open', 'INTEGER NOT NULL DEFAULT 0'],
         ['resources', 'section', "VARCHAR(20) NOT NULL DEFAULT 'liens' AFTER id", "TEXT NOT NULL DEFAULT 'liens'"],
         ['flows', 'published_at', 'DATETIME NULL AFTER published', 'TEXT NULL'],
+        ['posts', 'title_en', 'VARCHAR(200) NULL AFTER body', 'TEXT NULL'],
+        ['posts', 'body_en', 'MEDIUMTEXT NULL AFTER title_en', 'TEXT NULL'],
+        ['resources', 'title_en', 'VARCHAR(200) NULL AFTER description', 'TEXT NULL'],
+        ['resources', 'description_en', 'TEXT NULL AFTER title_en', 'TEXT NULL'],
+        ['meme_albums', 'name_en', 'VARCHAR(120) NULL AFTER name', 'TEXT NULL'],
         ['books', 'tags', "VARCHAR(500) NOT NULL DEFAULT '' AFTER author", "TEXT NOT NULL DEFAULT ''"],
     ];
 

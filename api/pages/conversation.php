@@ -13,7 +13,7 @@ $description = $e(Flows::description(json_decode($flow['config'], true)));
 $address = $e(Util::url(Flows::pageOf($flow['slug'])));
 $assets = $e($base . 'conversations/_page/');
 // SiteGround caches static files for a long time: change this number after editing them.
-$v = 7;
+$v = 8;
 // The page speaks the language of the conversation, and links to its other version if there is one.
 $en = Flows::lang($flow['slug']) === 'en';
 $t = static fn(string $fr, string $english): string => $en ? $english : $fr;
@@ -87,20 +87,15 @@ $twinUrl = $twin ? (Flows::hasOwnPage($twin) ? $twin['url'] : $base . 'conversat
   </header>
   <script src="<?= $e($base) ?>barre"></script>
 
+<?php if ($twin): // the switch of the top bar goes through this link: conversation.js hands over the answers already given ?>
+  <a href="<?= $e($twinUrl) ?>" data-lang-switch="<?= $e($twin['slug']) ?>" hidden></a>
+<?php endif ?>
   <!-- The conversation and where the visitor is in it: shown from the first question to the end -->
   <div class="quiz-bar" id="quiz-bar" hidden>
     <div class="page quiz-bar-row">
       <a class="quiz-bar-title" href="#" data-action="home" data-title><?= $title ?></a>
       <ol class="stages" id="stages" aria-label="<?= $t('Parties de la conversation', 'Parts of the conversation') ?>"></ol>
       <span class="quiz-bar-count" id="stage-count"></span>
-<?php if ($twin): ?>
-      <nav class="lang" aria-label="<?= $t('Langue', 'Language') ?>">
-        <?= $en ? '<a href="' . $e($twinUrl) . '" lang="fr" hreflang="fr" title="Français" data-lang-switch="' . $e($twin['slug']) . '">Fr</a>' : '<span aria-current="true">Fr</span>' ?>
-
-        <?= $en ? '<span aria-current="true">En</span>' : '<a href="' . $e($twinUrl) . '" lang="en" hreflang="en" title="English" data-lang-switch="' . $e($twin['slug']) . '">En</a>' ?>
-
-      </nav>
-<?php endif ?>
       <button type="button" class="btn btn-ghost btn-icon" data-action="restart" title="<?= $t('Recommencer depuis le début', 'Start again from the beginning') ?>">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>
         <span class="hide-sm"><?= $t('Recommencer', 'Start again') ?></span>
@@ -113,14 +108,6 @@ $twinUrl = $twin ? (Flows::hasOwnPage($twin) ? $twin['url'] : $base . 'conversat
     <!-- ============ Intro ============ -->
     <section class="view page intro" id="view-intro" aria-labelledby="intro-title">
       <div class="intro-text">
-<?php if ($twin): ?>
-        <nav class="lang lang-intro" aria-label="<?= $t('Langue', 'Language') ?>">
-          <?= $en ? '<a href="' . $e($twinUrl) . '" lang="fr" hreflang="fr" title="Français" data-lang-switch="' . $e($twin['slug']) . '">Fr</a>' : '<span aria-current="true">Fr</span>' ?>
-
-          <?= $en ? '<span aria-current="true">En</span>' : '<a href="' . $e($twinUrl) . '" lang="en" hreflang="en" title="English" data-lang-switch="' . $e($twin['slug']) . '">En</a>' ?>
-
-        </nav>
-<?php endif ?>
         <p class="eyebrow" id="intro-eyebrow" hidden></p>
         <h1 id="intro-title" class="display"><?= $title ?></h1>
         <p class="lead" id="intro-lead"><?= $description ?></p>

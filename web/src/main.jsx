@@ -11,6 +11,7 @@ import '@fontsource/lora/latin-400-italic.css';
 import '@fontsource/lora/latin-600.css';
 import './index.css';
 
+import { LangProvider } from './lib/lang.jsx';
 import { SessionProvider, useSession } from './lib/session.jsx';
 import { ToastProvider } from './components/ui.jsx';
 import { Layout, PageSpinner } from './components/Layout.jsx';
@@ -58,7 +59,7 @@ function RequireUser() {
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
-      <SessionProvider>
+      <LangProvider><SessionProvider>
         <ToastProvider>
           <Routes>
             <Route element={<Layout />}>
@@ -69,6 +70,17 @@ createRoot(document.getElementById('root')).render(
               <Route path="blog/:slug" element={<PostPage />} />
               <Route path="liens" element={<Links key="liens" section="liens" />} />
               <Route path="boutique" element={<Links key="boutique" section="boutique" />} />
+              {/* The English versions of the pages above: the list is in lib/lang.jsx */}
+              <Route path="en">
+                <Route index element={<Home />} />
+                <Route path="conversations" element={<Conversations />} />
+                <Route path="librairie" element={<Library />} />
+                <Route path="blog" element={<BlogList />} />
+                <Route path="blog/:slug" element={<PostPage />} />
+                <Route path="memes" element={<Memes />} />
+                <Route path="liens" element={<Links key="liens" section="liens" />} />
+                <Route path="boutique" element={<Links key="boutique" section="boutique" />} />
+              </Route>
               <Route path="wiki" element={<Wiki />} />
               <Route path="wiki/:slug" element={<Wiki />} />
               <Route path="memes" element={<Memes />} />
@@ -113,7 +125,7 @@ createRoot(document.getElementById('root')).render(
             </Route>
           </Routes>
         </ToastProvider>
-      </SessionProvider>
+      </SessionProvider></LangProvider>
     </BrowserRouter>
   </StrictMode>
 );

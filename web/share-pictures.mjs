@@ -1,11 +1,12 @@
 // Makes public/partage/<page>.jpg, the pictures social networks show under a link. Run it after changing PAGES in share.mjs:
-//   node share-pictures.mjs            needs Edge or Chrome, and the internet for the fonts if they are not installed
+//   node share-pictures.mjs            all of them; add names to make only those (en-blog blog…)
+// It needs Edge or Chrome, and the internet for the fonts if they are not installed
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { NAME, PAGES } from './share.mjs';
+import { NAME, PAGES, PAGES_EN, nameEn } from './share.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), out = path.join(here, 'public', 'partage');
 const browser = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find((f) => fs.existsSync(f));
@@ -29,7 +30,8 @@ i{position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradie
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mdl-share-'));
 fs.mkdirSync(out, { recursive: true });
 try {
-  for (const [page, p] of Object.entries(PAGES)) {
+  const all = [...Object.entries(PAGES), ...Object.entries(PAGES_EN).map(([page, p]) => [nameEn(page), p])], only = process.argv.slice(2);
+  for (const [page, p] of all.filter(([page]) => !only.length || only.includes(page))) {
     const html = path.join(tmp, `${page}.html`), png = path.join(tmp, `${page}.png`), jpg = path.join(out, `${page}.jpg`);
     fs.writeFileSync(html, card({ ...p, eyebrow: p.eyebrow || NAME }));
     execFileSync(browser, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--force-device-scale-factor=1', `--user-data-dir=${path.join(tmp, 'profile')}`, '--window-size=1200,630', '--virtual-time-budget=3000', `--screenshot=${png}`, pathToFileURL(html).href], { stdio: 'ignore' });

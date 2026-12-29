@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import { Icon } from './Icon.jsx';
+import { useLang } from '../lib/lang.jsx';
 
 export function Button({ variant = 'primary', size, icon, iconRight, busy, children, className = '', to, ...props }) {
   const cls = `btn btn-${variant} ${size ? `btn-${size}` : ''} ${!children ? 'btn-icon' : ''} ${className}`;
@@ -108,9 +109,11 @@ export function Empty({ icon = 'info', title, children, action }) {
 }
 
 export function LoadError({ error, onRetry }) {
+  const { en, t } = useLang();
   return (
-    <Notice tone="error" title="Chargement impossible" action={onRetry && <Button variant="secondary" size="sm" icon="refresh" onClick={onRetry}>Réessayer</Button>}>
-      {error?.message}
+    <Notice tone="error" title={t('Chargement impossible', 'This could not be loaded')} action={onRetry && <Button variant="secondary" size="sm" icon="refresh" onClick={onRetry}>{t('Réessayer', 'Try again')}</Button>}>
+      {/* The server answers in French. */}
+      {en ? 'Check your connection, then try again.' : error?.message}
     </Notice>
   );
 }

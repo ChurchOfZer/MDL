@@ -6,14 +6,15 @@ declare(strict_types=1);
  * (to read or download it) and a cover, stored under uploads/books/ at COVER_WIDTH x COVER_HEIGHT at most.
  * "category" is the section of the page (« Rubrique »); "tags" are its categories (« Catégorie »), as many as
  * needed: "_Hoppe" for an author, "Économie" for a category proper.
- * The texts above and below the list are Markdown, kept in page_texts.
+ * The texts above and below the list are Markdown, kept in page_texts, in French and in English ("_en"; empty = the French one
+ * shows). "library_tags_en" gives the categories in English, one per line: "Économie = Economics".
  */
 final class Books
 {
     public const CATEGORIES = ['livre', 'fiction'];
     public const LANGUAGES = ['fr', 'en'];
     /** Texts of the page and their maximum length. */
-    public const TEXTS = ['library_intro' => 5000, 'library_sources' => 20000];
+    public const TEXTS = ['library_intro' => 5000, 'library_sources' => 20000, 'library_intro_en' => 5000, 'library_sources_en' => 20000, 'library_tags_en' => 5000];
     private const MAX_TAG = 60;
     private const MAX_TAGS = 500;
     private const COVER_WIDTH = 440;

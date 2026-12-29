@@ -1,14 +1,14 @@
 [
-  { "href": "/", "label": "Accueil" },
-  { "href": "/blog", "label": "Blog" },
-  { "href": "/QuizLiberal/", "label": "Quiz", "site": true },
-  { "href": "/conversations", "label": "Conversations" },
-  { "href": "/Naufrages/", "label": "Naufrages", "site": true },
-  { "href": "/librairie", "label": "Librairie" },
-  { "href": "/wiki", "label": "Wiki", "only": "wiki" },
-  { "href": "/memes", "label": "Mèmes\u00a0Libres" },
-  { "href": "/liens", "label": "Liens" },
-  { "href": "/boutique", "label": "Boutique" },
-  { "href": "/membres", "label": "Membres" },
-  { "href": "/questionnaire", "label": "Questionnaire", "only": "members" }
+  { "href": "/", "label": "Accueil", "en": { "href": "/en", "label": "Home" } },
+  { "href": "/blog", "label": "Blog", "en": { "href": "/en/blog", "label": "Blog" } },
+  { "href": "/QuizLiberal/", "label": "Quiz", "site": true, "en": { "href": "/QuizLiberal/en/", "label": "Quiz" } },
+  { "href": "/conversations", "label": "Conversations", "en": { "href": "/en/conversations", "label": "Conversations" } },
+  { "href": "/Naufrages/", "label": "Naufrages", "site": true, "en": { "href": "/Naufrages/en/", "label": "Naufrages" } },
+  { "href": "/librairie", "label": "Librairie", "en": { "href": "/en/librairie", "label": "Library" } },
+  { "href": "/wiki", "label": "Wiki", "only": "wiki", "en": { "label": "Wiki" } },
+  { "href": "/memes", "label": "Mèmes\u00a0Libres", "en": { "href": "/en/memes", "label": "Free\u00a0Memes" } },
+  { "href": "/liens", "label": "Liens", "en": { "href": "/en/liens", "label": "Links" } },
+  { "href": "/boutique", "label": "Boutique", "en": { "href": "/en/boutique", "label": "Shop" } },
+  { "href": "/membres", "label": "Membres", "en": { "label": "Members" } },
+  { "href": "/questionnaire", "label": "Questionnaire", "only": "members", "en": { "label": "Certification" } }
 ]

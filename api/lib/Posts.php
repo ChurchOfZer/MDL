@@ -5,10 +5,18 @@ final class Posts
 {
     private const SELECT = 'SELECT p.*, u.first_name, u.last_name FROM posts p LEFT JOIN users u ON u.id = p.author_id';
 
-    public static function list(bool $includeDrafts): array
+    /** In English, only the articles that have an English version. */
+    public static function list(bool $includeDrafts, bool $english = false): array
     {
         $where = $includeDrafts ? '' : ' WHERE p.published = 1';
-        return array_map([self::class, 'summary'], Db::all(self::SELECT . $where . ' ORDER BY p.created_at DESC'));
+        $posts = Db::all(self::SELECT . $where . ' ORDER BY p.created_at DESC');
+        return array_map([self::class, 'summary'], $english ? array_values(array_filter(array_map([self::class, 'english'], $posts))) : $posts);
+    }
+
+    /** The article with its English title and text in place of the French ones, or null if it has no English version. */
+    public static function english(array $p): ?array
+    {
+        return trim((string) $p['title_en']) !== '' && trim((string) $p['body_en']) !== '' ? ['title' => $p['title_en'], 'body' => $p['body_en']] + $p : null;
     }
 
     public static function find(string $slugOrId): ?array
@@ -25,6 +33,7 @@ final class Posts
             'excerpt' => self::excerpt($p['body']),
             'cover_url' => $p['cover_url'],
             'published' => (bool) $p['published'],
+            'english' => self::english($p) !== null, // whether /en/blog/{slug} exists
             'author' => $p['first_name'] ? trim("{$p['first_name']} {$p['last_name']}") : null,
             'created_at' => Util::iso($p['created_at']),
             'updated_at' => Util::iso($p['updated_at']),

@@ -5,12 +5,13 @@ export const CERTS = { SM: 'Simple membre', MC: 'Membre certifié', PP: 'Porte-p
 export const CERT_TONE = { SM: 'pill-neutral', MC: 'pill-blue', PP: 'pill-flame' };
 export const DIFFICULTIES = { LOW: 'Facile', MID: 'Intermédiaire', HIGH: 'Difficile' };
 
-const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-const shortFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+const dates = (options) => ({ fr: new Intl.DateTimeFormat('fr-FR', options), en: new Intl.DateTimeFormat('en-US', options) });
+const dateFmt = dates({ day: 'numeric', month: 'long', year: 'numeric' });
+const shortFmt = dates({ day: 'numeric', month: 'short', year: 'numeric' });
 const dateTimeFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-export const fmtDate = (iso) => (iso ? dateFmt.format(new Date(iso)) : '');
-export const fmtShort = (iso) => (iso ? shortFmt.format(new Date(iso)) : '');
+export const fmtDate = (iso, lang = 'fr') => (iso ? dateFmt[lang].format(new Date(iso)) : '');
+export const fmtShort = (iso, lang = 'fr') => (iso ? shortFmt[lang].format(new Date(iso)) : '');
 export const fmtDateTime = (iso) => (iso ? dateTimeFmt.format(new Date(iso)) : '');
 
 export const fullName = (p) => (p ? `${p.first_name} ${p.last_name}` : '');

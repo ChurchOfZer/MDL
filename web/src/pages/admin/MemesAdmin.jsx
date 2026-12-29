@@ -372,8 +372,8 @@ function Collection({ data, reload }) {
 
       <NameDialog open={dialog === 'move'} title="Changer d'album" label="Album" initial="" optional busy={busy} onClose={() => setDialog(null)} onSave={moveTo}
         list="meme-album-names" confirmLabel="Déplacer" hint="Un album existant ou un nouveau nom. Laissez vide pour ne mettre les images dans aucun album." />
-      <NameDialog open={dialog === 'rename'} title="Renommer l'album" label="Nom de l'album" initial={album?.name} busy={busy} onClose={() => setDialog(null)}
-        onSave={(name) => act(() => api(`/admin/meme-albums/${album.id}`, { method: 'PUT', body: { name } }), 'Album renommé')} />
+      <NameDialog open={dialog === 'rename'} title="Renommer l'album" label="Nom de l'album" initial={album?.name} english={album?.name_en} busy={busy} onClose={() => setDialog(null)}
+        onSave={(name, name_en) => act(() => api(`/admin/meme-albums/${album.id}`, { method: 'PUT', body: { name, name_en } }), 'Album renommé')} />
       {dialog?.meme && (
         <MemeDialog key={dialog.meme.id} meme={dialog.meme} next={shown[shown.findIndex((m) => m.id === dialog.meme.id) + 1]} busy={busy} onClose={() => setDialog(null)}
           onSave={(body, next) => act(() => api(`/admin/memes/${dialog.meme.id}`, { method: 'PUT', body }), 'Image enregistrée', next && { meme: next })} />
@@ -388,14 +388,16 @@ function Collection({ data, reload }) {
   );
 }
 
-function NameDialog({ open, title, label, initial = '', hint, list, optional, maxLength = 120, confirmLabel = 'Enregistrer', busy, onSave, onClose }) {
+/** english: the name in English, for a second field; without it, there is only one. */
+function NameDialog({ open, title, label, initial = '', english, hint, list, optional, maxLength = 120, confirmLabel = 'Enregistrer', busy, onSave, onClose }) {
   const [value, setValue] = useState('');
+  const [other, setOther] = useState('');
   const [error, setError] = useState('');
-  useEffect(() => { if (open) { setValue(initial); setError(''); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) { setValue(initial); setOther(english || ''); setError(''); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async (e) => {
     e?.preventDefault();
     if (!optional && !value.trim()) { setError('Ce champ est requis.'); return; }
-    const failure = await onSave(value.trim());
+    const failure = await onSave(value.trim(), other.trim());
     if (failure) setError(failure.message);
   };
   return (
@@ -407,6 +409,12 @@ function NameDialog({ open, title, label, initial = '', hint, list, optional, ma
         <Field label={label} htmlFor="meme-name" error={error} hint={hint}>
           <input id="meme-name" className="input" list={list} maxLength={maxLength} autoComplete="off" value={value} onChange={(e) => { setValue(e.target.value); setError(''); }} />
         </Field>
+        {english !== undefined && (
+          <Field label="En anglais (facultatif)" htmlFor="meme-name-en" className="mt-5" hint="Pour la page anglaise. Vide, elle montre le nom français.">
+            <input id="meme-name-en" className="input" lang="en" maxLength={maxLength} autoComplete="off" value={other} onChange={(e) => setOther(e.target.value)} />
+          </Field>
+        )}
+        <button type="submit" className="hidden" />
       </form>
     </Modal>
   );

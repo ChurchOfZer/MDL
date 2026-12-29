@@ -5,26 +5,39 @@ declare(strict_types=1);
 
 // ---- Blog -----------------------------------------------------------------
 
-$router->get('/posts', static fn(): array => ['posts' => Posts::list(Auth::isAdmin())]);
+// With ?lang=en, the English versions.
+$router->get('/posts', static fn(): array => ['posts' => Posts::list(Auth::isAdmin(), ($_GET['lang'] ?? '') === 'en')]);
 
 $router->get('/posts/{slug}', static function (string $slug): array {
     $post = Posts::find($slug);
+    if ($post && ($_GET['lang'] ?? '') === 'en') {
+        $post = Posts::english($post);
+    }
     if (!$post || (!$post['published'] && !Auth::isAdmin())) {
         throw HttpError::notFound('Article introuvable.');
     }
     return ['post' => Posts::full($post)];
 });
 
-// The page of an article. Outside /api: the site's .htaccess sends /blog/{slug} here (not in development, where Vite serves the app).
-$router->get('/blog/{slug}', static function (string $slug): string {
-    [$html, $found] = PostPage::html($slug);
+// The two versions of an article, for its editor.
+$router->get('/admin/posts/{id}', static function (string $id): array {
+    Auth::requireAdmin();
+    $post = Posts::find($id) ?? throw HttpError::notFound('Article introuvable.');
+    return ['post' => Posts::full($post) + ['title_en' => (string) $post['title_en'], 'body_en' => (string) $post['body_en']]];
+});
+
+// The page of an article. Outside /api: the site's .htaccess sends /blog/{slug} and /en/blog/{slug} here (not in development, where Vite serves the app).
+$postPage = static function (string $slug, bool $english): string {
+    [$html, $found] = PostPage::html($slug, $english);
     http_response_code($found ? 200 : 404);
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
     header('X-Content-Type-Options: nosniff');
     echo $html;
     return Http::SENT;
-});
+};
+$router->get('/blog/{slug}', static fn(string $slug): string => $postPage($slug, false));
+$router->get('/en/blog/{slug}', static fn(string $slug): string => $postPage($slug, true));
 
 $postInput = static function (): array {
     $v = new V(Http::input());
@@ -34,6 +47,16 @@ $postInput = static function (): array {
         'cover_url' => $v->str('cover_url', 0, 500, false) ?: null,
         'published' => $v->bool('published', true) ? 1 : 0,
     ];
+    // The English version, optional: a title and a text, or neither.
+    if (array_key_exists('title_en', Http::input()) || array_key_exists('body_en', Http::input())) {
+        $row['title_en'] = $v->str('title_en', 0, 200, false) ?: null;
+        $row['body_en'] = $v->str('body_en', 0, 200000, false) ?: null;
+        if (!$row['title_en'] && $row['body_en']) {
+            $v->error('title_en', 'Donnez un titre à la version anglaise.');
+        } elseif ($row['title_en'] && !$row['body_en']) {
+            $v->error('body_en', 'Écrivez la version anglaise, ou effacez son titre.');
+        }
+    }
     if ($row['cover_url'] && !preg_match('#^(uploads/|/uploads/|https://)#', $row['cover_url'])) {
         $v->error('cover_url', 'Image invalide.');
     }
@@ -93,6 +116,8 @@ $resourceShape = static fn(array $r): array => [
     'title' => $r['title'],
     'url' => $r['url'],
     'description' => $r['description'] ?? '',
+    'title_en' => $r['title_en'] ?? '',
+    'description_en' => $r['description_en'] ?? '',
     'image' => $r['image_url'],
     'created_at' => Util::iso($r['created_at']),
 ];
@@ -111,6 +136,11 @@ $resourceInput = static function (): array {
         'url' => $v->url('url'),
         'description' => $v->str('description', 0, 1000, false),
     ];
+    foreach (['title_en' => 200, 'description_en' => 1000] as $name => $max) {
+        if (array_key_exists($name, $in)) {
+            $row[$name] = $v->str($name, 0, $max, false) ?: null;
+        }
+    }
     $v->check();
     if (array_key_exists('image', $in)) {
         $row['image_url'] = $in['image'] === null ? null : LinkPreviews::store($in['image']);

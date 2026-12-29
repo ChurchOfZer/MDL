@@ -30,7 +30,9 @@ $router->put('/admin/books/texts', static function (): array {
     $v = new V(Http::input());
     $texts = [];
     foreach (Books::TEXTS as $name => $max) {
-        $texts[$name] = $v->str($name, 0, $max, false);
+        if (array_key_exists($name, Http::input())) {
+            $texts[$name] = $v->str($name, 0, $max, false);
+        }
     }
     $v->check();
     Books::saveTexts($texts);

@@ -12,13 +12,18 @@ export const APPS = [
   { name: 'Le Chat', url: 'https://chat.mistral.ai/chat?q=' },
 ];
 
-export const EXAMPLES = ['Sans État, qui construirait les routes ?', 'En quoi l’impôt serait-il du vol ?', 'Et les pauvres, dans tout ça ?'];
+export const EXAMPLES = {
+  fr: ['Sans État, qui construirait les routes ?', 'En quoi l’impôt serait-il du vol ?', 'Et les pauvres, dans tout ça ?'],
+  en: ['Without the state, who would build the roads?', 'Why would taxation be theft?', 'And what about the poor?'],
+};
 
 // Words that say nothing about the subject.
 const COMMON = new Set(('avec avoir alors aussi autre autres aucun avant apres bien cela celle celui cette comme comment contre dans depuis donc elle elles encore entre etre '
   + 'exemple faire fait faut fois font leur leurs libertarien libertariens libertarienne mais meme moins monde notre nous parce peut peuvent plus plusieurs pour pourquoi pourrait '
   + 'quand quel quelle quelles quels quelque quoi sans sauf selon sera serait seraient sont sous tous tout toute toutes tres trop vers veut veulent voir votre vous vraiment '
-  + 'argument arguments objection objections question avis exactement chose choses quelqu personne').split(' '));
+  + 'argument arguments objection objections question avis exactement chose choses quelqu personne '
+  + 'about after also always because been before being could does doing done even every from have here into just know libertarian libertarians like made make many more most much must never only other '
+  + 'over people really same should some such than that their them then there these they thing things think this those very want well were what when where which while whose will with without would your').split(' '));
 
 /** The words of a text, without accents nor plural: « Les impôts » → ['impot']. */
 export function words(text) {
@@ -56,8 +61,21 @@ export function related(question, texts) {
 }
 
 /** What the AI app receives. site: the address of this site, with its final slash. */
-export function promptFor(question, texts, site) {
-  const pages = related(question, texts).map((f) => `- ${f.title.replace(/\u00ad/g, '')} : ${site}arguments/${f.slug}`);
+export function promptFor(question, texts, site, lang = 'fr') {
+  const pages = related(question, texts).map((f) => `- ${f.title.replace(/\u00ad/g, '')}${lang === 'en' ? '' : ' '}: ${site}arguments/${f.slug}`);
+  if (lang === 'en') {
+    return [
+      'Answer my question as a libertarian in the tradition of Murray Rothbard and Hans-Hermann Hoppe would (natural law, Austrian school).',
+      '',
+      'Before you answer, open these pages of the Mouvement des Libertariens and build on their arguments:',
+      ...pages,
+      `- ${pages.length ? 'All the arguments' : 'The list of all the arguments, then those that bear on my question'} (the English versions are at the end of the list): ${site}arguments`,
+      '',
+      'Give the addresses of the pages you used, and point out what you add yourself.',
+      '',
+      `My question: ${question.trim()}`,
+    ].join('\n');
+  }
   return [
     'Réponds à ma question comme le ferait un libertarien de la tradition de Murray Rothbard et de Hans-Hermann Hoppe (droit naturel, école autrichienne).',
     '',

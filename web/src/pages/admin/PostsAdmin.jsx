@@ -33,6 +33,7 @@ function PostsPage() {
                 <Link to={`/gestion/articles/${p.id}`} className="font-semibold hover:text-link">{p.title}</Link>
                 <p className="mt-0.5 text-sm text-muted">{fmtShort(p.created_at)}{p.author && ` · ${p.author}`}</p>
               </div>
+              {!p.english && <span className="pill pill-neutral">Sans anglais</span>}
               <span className={`pill ${p.published ? 'pill-green' : 'pill-yellow'}`}>{p.published ? 'Publié' : 'Brouillon'}</span>
               <div className="flex gap-1">
                 {p.published && <Button to={`/blog/${p.slug}`} variant="ghost" size="sm" icon="eye" aria-label="Voir l'article" />}

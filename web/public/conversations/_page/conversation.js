@@ -380,8 +380,9 @@
 
   // Fr / En: the other version has the same steps and answers, so the visitor goes on from the same place.
   function switchLanguage(link) {
-    const kept = state.path.length > 0;
-    if (kept) try { storage.setItem(`mdl.conversation.${link.dataset.langSwitch}`, JSON.stringify(state)); } catch (e) { /* private mode */ }
+    const kept = state.path.length > 0, slug = link.dataset.langSwitch;
+    // « Taxer = voler ? » has a page of its own, with its own key.
+    if (kept) try { storage.setItem(slug === 'taxer-voler' ? 'taxervoler.v1' : `mdl.conversation.${slug}`, JSON.stringify(state)); } catch (e) { /* private mode */ }
     link.hash = kept && current !== 'intro' ? location.hash : '';
   }
 

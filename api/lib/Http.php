@@ -18,7 +18,7 @@ final class Http
     public static function path(): string
     {
         $uri = rawurldecode(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
-        if (!str_contains($uri, '/api/') && preg_match('#/(conversations/[^/]+|arguments(/[^/]+)?|blog/[^/]+)/?$#', $uri, $m)) {
+        if (!str_contains($uri, '/api/') && preg_match('#/(conversations/[^/]+|arguments(/[^/]+)?|(en/)?blog/[^/]+)/?$#', $uri, $m)) {
             $uri = $m[0]; // a conversation, its text or an article: the only pages served here outside /api
         } elseif (preg_match('#/api(/.*)?$#', $uri, $m)) {
             $uri = $m[1] ?? '/';

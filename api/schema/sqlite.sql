@@ -148,6 +148,8 @@ CREATE TABLE posts (
   title TEXT NOT NULL,
   slug TEXT NOT NULL UNIQUE,
   body TEXT NOT NULL,
+  title_en TEXT NULL,
+  body_en TEXT NULL,
   cover_url TEXT NULL,
   published INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL,
@@ -161,6 +163,8 @@ CREATE TABLE resources (
   title TEXT NOT NULL,
   url TEXT NOT NULL,
   description TEXT NULL,
+  title_en TEXT NULL,
+  description_en TEXT NULL,
   image_url TEXT NULL,
   position INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
@@ -236,6 +240,7 @@ CREATE INDEX flow_revisions_flow ON flow_revisions(flow_id);
 CREATE TABLE meme_albums (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
+  name_en TEXT NULL,
   created_at TEXT NOT NULL
 );
 

@@ -171,6 +171,8 @@ CREATE TABLE posts (
   title VARCHAR(200) NOT NULL,
   slug VARCHAR(220) NOT NULL,
   body MEDIUMTEXT NOT NULL,
+  title_en VARCHAR(200) NULL, -- the English version, at /en/blog/{slug}: none until both are written
+  body_en MEDIUMTEXT NULL,
   cover_url VARCHAR(500) NULL,
   published TINYINT(1) NOT NULL DEFAULT 1,
   created_at DATETIME NOT NULL,
@@ -187,6 +189,8 @@ CREATE TABLE resources (
   title VARCHAR(200) NOT NULL,
   url VARCHAR(500) NOT NULL,
   description TEXT NULL,
+  title_en VARCHAR(200) NULL, -- without a translation, the French text shows on the English page
+  description_en TEXT NULL,
   image_url VARCHAR(255) NULL,
   position INT NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL,
@@ -271,6 +275,7 @@ CREATE TABLE flow_revisions (
 CREATE TABLE meme_albums (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(120) NOT NULL,
+  name_en VARCHAR(120) NULL,
   created_at DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

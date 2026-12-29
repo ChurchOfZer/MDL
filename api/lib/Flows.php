@@ -85,12 +85,18 @@ final class Flows
      */
     public static function menu(string $lang = 'fr', ?callable $more = null): array
     {
-        return array_map(static function (array $f) use ($more): array {
+        $rows = Db::all('SELECT slug, title, url, config, published_at, updated_at FROM flows WHERE published = 1 ORDER BY title');
+        // A translation has the date of its original: the two pages show the conversations in the same order.
+        $dates = array_column($rows, 'published_at', 'slug');
+        return array_map(static function (array $f) use ($more, $lang, $dates): array {
+            if ($lang === 'en') {
+                $f['published_at'] = $dates[substr($f['slug'], 0, -strlen(self::ENGLISH))] ?? $f['published_at'];
+            }
             $config = json_decode($f['config'], true);
             $config = is_array($config) ? $config : [];
             return ['slug' => $f['slug'], 'title' => $f['title'], 'url' => $f['url'], 'published_at' => Util::iso($f['published_at'] ?? $f['updated_at'])] + self::presentation($config) + ($more ? $more($config) : []);
         }, array_values(array_filter(
-            Db::all('SELECT slug, title, url, config, published_at, updated_at FROM flows WHERE published = 1 ORDER BY title'),
+            $rows,
             static fn(array $f): bool => self::lang($f['slug']) === $lang
         )));
     }
@@ -108,7 +114,7 @@ final class Flows
         $meta = is_array($config['meta'] ?? null) ? $config['meta'] : [];
         $text = static fn(mixed $v): string => is_string($v) ? trim($v) : '';
         $sentences = preg_split('/(?<=[.?!…])\s+/u', $text($meta['lead'] ?? null), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-        $own = array_filter($sentences, static fn(string $s): bool => !preg_match('/^Un aimable bot/iu', $s));
+        $own = array_filter($sentences, static fn(string $s): bool => !preg_match('/^(Un aimable|A friendly) bot/iu', $s));
         $pills = array_filter(is_array($meta['pills'] ?? null) ? $meta['pills'] : [], static fn(mixed $p): bool => is_string($p) && preg_match('/minute/iu', $p) === 1);
         return [
             'summary' => Posts::excerpt(implode(' ', $own ?: $sentences), 300),

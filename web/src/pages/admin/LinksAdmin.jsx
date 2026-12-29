@@ -10,12 +10,12 @@ import { AdminOnly, SectionHeader } from './AdminLayout.jsx';
 
 /** Gestion > Liens and Gestion > Boutique. */
 export default function LinksAdmin({ section = 'liens' }) {
-  useTitle(SECTIONS[section].title);
+  useTitle(SECTIONS[section].title[0]);
   return <AdminOnly><LinksPage section={section} /></AdminOnly>;
 }
 
 function LinksPage({ section }) {
-  const { title, icon } = SECTIONS[section];
+  const { title: [title], icon } = SECTIONS[section];
   const toast = useToast();
   const { data, error, loading, reload, setData } = useLoad(() => api(`/resources?section=${section}`).then((d) => d.resources), [section]);
   const [editing, setEditing] = useState(null);
@@ -28,7 +28,7 @@ function LinksPage({ section }) {
     <div>
       <SectionHeader title={title} actions={<>
         <SaveStatus status={status} />
-        <Button icon="plus" onClick={() => setEditing({ title: '', url: 'https://', description: '', image: null })}>Ajouter un lien</Button>
+        <Button icon="plus" onClick={() => setEditing({ title: '', url: 'https://', description: '', title_en: '', description_en: '', image: null })}>Ajouter un lien</Button>
       </>}>
         Les liens apparaissent sur la page « {title} » dans cet ordre. Pour le changer, faites glisser un lien par sa poignée ou utilisez les flèches. Un nouveau lien s'ajoute en tête de liste.
       </SectionHeader>
@@ -43,7 +43,7 @@ function LinksPage({ section }) {
                 {r.image ? <img src={assetUrl(r.image)} alt="" draggable={false} className="h-full w-full object-cover" /> : <Icon name={icon} />}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-semibold">{r.title} <span className="font-normal text-muted">· {hostOf(r.url)}</span></p>
+                <p className="font-semibold">{r.title} <span className="font-normal text-muted">· {hostOf(r.url)}</span>{r.description && !r.description_en && <span className="pill pill-yellow ml-2">Anglais manquant</span>}</p>
                 {r.description && <p className="mt-0.5 line-clamp-2 text-sm text-muted">{r.description}</p>}
               </div>
             </>
@@ -66,7 +66,7 @@ const isAddress = (url) => /^https?:\/\/[^\s/]+\.[^\s/]+/i.test(url.trim());
 
 function LinkForm({ section, link, onClose, onSaved }) {
   const toast = useToast();
-  const form = useForm({ title: link.title, url: link.url, description: link.description || '' });
+  const form = useForm({ title: link.title, url: link.url, description: link.description || '', title_en: link.title_en || '', description_en: link.description_en || '' });
   const preview = usePreview(link);
   const save = form.submit(async (v) => {
     // A new link, or one that now leads to another site, gets its image before it is saved.
@@ -87,6 +87,8 @@ function LinkForm({ section, link, onClose, onSaved }) {
         <Field label="Adresse" error={form.errors.url} htmlFor="url"><input className="input" type="url" inputMode="url" {...form.field('url')} onBlur={(e) => preview.settle(e.target.value)} /></Field>
         <PreviewField preview={preview} url={form.values.url} error={form.errors.image} />
         <Field label="Description" error={form.errors.description} htmlFor="description"><textarea className="input" {...form.field('description')} /></Field>
+        <Field label="Titre en anglais (facultatif)" error={form.errors.title_en} htmlFor="title_en" hint="Si le nom change en anglais. Vide, la page anglaise montre le titre ci-dessus."><input className="input" lang="en" {...form.field('title_en')} /></Field>
+        <Field label="Description en anglais" error={form.errors.description_en} htmlFor="description_en" hint="Vide, la page anglaise montre la description en français."><textarea className="input" lang="en" {...form.field('description_en')} /></Field>
         <button type="submit" className="hidden" />
       </form>
     </Modal>

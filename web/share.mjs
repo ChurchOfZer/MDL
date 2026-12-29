@@ -23,15 +23,30 @@ export const PAGES = {
   adherer: { eyebrow: 'Candidature', title: 'Adhérer au mouvement', text: 'Présentez-vous et dites ce qui vous amène.' },
 };
 
+// The English versions, served at /en and /en/<page>. Their files and pictures are en.* and en-<page>.*.
+export const PAGES_EN = {
+  accueil: { eyebrow: NAME, title: 'The beacon of French-speaking libertarians', text: 'A clear framework of reference for the doctrine of Liberty: manifesto, blog, conversations and library.' },
+  conversations: { eyebrow: 'Simulated conversations', title: 'Conversations', text: 'An unsettling claim, a friendly bot, and your objections.' },
+  librairie: { eyebrow: 'To read', title: 'Library', text: 'Classics and food for thought, in French and in English.' },
+  blog: { eyebrow: 'Articles', title: 'Blog', text: 'Analysis, readings and news of the movement.' },
+  memes: { eyebrow: 'Gallery', title: 'Free Memes', text: 'Images to share without moderation, to spread the ideas of liberty.' },
+  liens: { eyebrow: 'Resources', title: 'Links', text: 'A selection of sites to go deeper into natural law and Austrian economics.' },
+  boutique: { eyebrow: 'To give, to wear, to read', title: 'Shop', text: 'Books, a magazine and items to spread the ideas of liberty.' },
+};
+/** The name of the files of an English page: 'accueil' → 'en', 'blog' → 'en-blog'. */
+export const nameEn = (page) => (page === 'accueil' ? 'en' : `en-${page}`);
+
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 /** The tags of a page. The home page's file also serves every other page of the app: it must not claim an address. Articles get their own tags from api/lib/PostPage.php. */
-function tags(page, site) {
-  const { title, text } = PAGES[page], image = `${site}partage/${page}.jpg`, full = page === 'accueil' ? NAME : title;
-  const rows = [['og:type', 'website'], ['og:locale', 'fr_FR'], ['og:site_name', NAME], ['og:title', full], ['og:description', page === 'accueil' ? `${title}. ${text}` : text],
-    ...(page === 'accueil' ? [] : [['og:url', site + page]]),
-    ['og:image', image], ['og:image:type', 'image/jpeg'], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', `${NAME} : ${title}`]];
-  return [...rows.map(([k, v]) => `    <meta property="${k}" content="${esc(v)}" />`), '    <meta name="twitter:card" content="summary_large_image" />'].join('\n');
+function tags(page, site, en = false) {
+  const { title, text } = (en ? PAGES_EN : PAGES)[page], image = `${site}partage/${en ? nameEn(page) : page}.jpg`, full = page === 'accueil' ? NAME : title;
+  const path = page === 'accueil' ? '' : page, english = `${site}en${path && `/${path}`}`;
+  const rows = [['og:type', 'website'], ['og:locale', en ? 'en_US' : 'fr_FR'], ['og:site_name', NAME], ['og:title', full], ['og:description', page === 'accueil' ? `${title}. ${text}` : text],
+    ...(en ? [['og:url', english]] : path ? [['og:url', site + path]] : []),
+    ['og:image', image], ['og:image:type', 'image/jpeg'], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', `${NAME}${en ? '' : ' '}: ${title}`]];
+  const versions = PAGES_EN[page] && (en || path) ? [['fr', site + path], ['en', english]] : [];
+  return [...rows.map(([k, v]) => `    <meta property="${k}" content="${esc(v)}" />`), ...versions.map(([l, u]) => `    <link rel="alternate" hreflang="${l}" href="${u}" />`), '    <meta name="twitter:card" content="summary_large_image" />'].join('\n');
 }
 
 /** index.html as built → { 'index.html': …, 'partage/blog.html': …, … } */
@@ -43,6 +58,11 @@ export function sharePages(html, base = '/') {
     let t = html.replace('</title>', () => `</title>\n${tags(page, site)}`);
     if (page !== 'accueil') t = t.replace(/<title>[^<]*/, () => `<title>${esc(title)} · ${NAME}`).replace(/(<meta name="description" content=")[^"]*/, (_, a) => a + esc(text));
     out[page === 'accueil' ? 'index.html' : `partage/${page}.html`] = t;
+  }
+  for (const page of Object.keys(PAGES_EN)) {
+    const { title, text } = PAGES_EN[page], home = page === 'accueil';
+    out[`partage/${nameEn(page)}.html`] = html.replace('<html lang="fr">', '<html lang="en">').replace(/<title>[^<]*<\/title>/, () => `<title>${home ? '' : `${esc(title)} · `}${NAME}</title>\n${tags(page, site, true)}`)
+      .replace(/(<meta name="description" content=")[^"]*/, (_, a) => a + esc(home ? `${title}. ${text}` : text));
   }
   return out;
 }
@@ -56,7 +76,7 @@ export default function sharePlugin() {
     closeBundle() {
       fs.mkdirSync(path.join(dir, 'partage'), { recursive: true });
       const pages = sharePages(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), base);
-      for (const page of Object.keys(PAGES)) if (!fs.existsSync(path.join(dir, 'partage', `${page}.jpg`))) throw new Error(`public/partage/${page}.jpg is missing: run node share-pictures.mjs`);
+      for (const page of [...Object.keys(PAGES), ...Object.keys(PAGES_EN).map(nameEn)]) if (!fs.existsSync(path.join(dir, 'partage', `${page}.jpg`))) throw new Error(`public/partage/${page}.jpg is missing: run node share-pictures.mjs`);
       for (const [file, text] of Object.entries(pages)) fs.writeFileSync(path.join(dir, file), text);
     },
   };

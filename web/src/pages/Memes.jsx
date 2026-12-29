@@ -5,6 +5,7 @@ import { BASE, api, assetUrl } from '../lib/api.js';
 import { useLoad, useTitle } from '../lib/hooks.js';
 import { useSession } from '../lib/session.jsx';
 import { plural } from '../lib/format.js';
+import { useLang } from '../lib/lang.jsx';
 import { masonry, searchMemes } from '../lib/memes.js';
 import { Button, Empty, LoadError, Notice, PageHeader, Skeleton, Tabs, useToast } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
@@ -12,7 +13,8 @@ import { Linkify } from '../components/Linkify.jsx';
 
 /** Public gallery. The album and the open image are in the address (?album=3&image=12), so both can be shared. */
 export default function Memes() {
-  useTitle('Mèmes Libres');
+  const { en, t } = useLang();
+  useTitle(t('Mèmes Libres', 'Free Memes'));
   const { user } = useSession();
   const navigate = useNavigate();
   const location = useLocation();
@@ -43,38 +45,38 @@ export default function Memes() {
 
   return (
     <div className="page">
-      <PageHeader eyebrow="Galerie" title="Mèmes Libres" actions={(user?.is_admin || memes?.length > 0) && (
+      <PageHeader eyebrow={t('Galerie', 'Gallery')} title={t('Mèmes Libres', 'Free Memes')} actions={(user?.is_admin || memes?.length > 0) && (
         <>
           {memes?.length > 0 && (
             <a className="btn btn-primary" href={`${BASE}api/memes/download${albumId ? `?album=${albumId}` : ''}`} download
-              title={`${plural(album ? album.count : memes.length, 'image', 'images')} dans une archive .zip`}>
-              <Icon name="download" size={18} />{albumId ? 'Télécharger l\'album' : 'Tout télécharger'}
+              title={`${plural(album ? album.count : memes.length, 'image', 'images')} ${t('dans une archive .zip', 'in a .zip archive')}`}>
+              <Icon name="download" size={18} />{albumId ? t('Télécharger l\'album', 'Download the album') : t('Tout télécharger', 'Download all')}
             </a>
           )}
           {user?.is_admin && <Button to="/gestion/memes" variant="secondary" icon="upload">Gérer les mèmes</Button>}
         </>
       )}>
-        Des images à partager sans modération pour faire circuler les idées de liberté.
+        {t('Des images à partager sans modération pour faire circuler les idées de liberté.', 'Images to share without moderation, to spread the ideas of liberty. Most of their texts are in French.')}
       </PageHeader>
       {error && <LoadError error={error} onRetry={reload} />}
       {loading && !data && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-56" />)}</div>}
-      {memes?.length === 0 && <Empty icon="image" title="Aucun mème pour l'instant" action={user?.is_admin && <Button to="/gestion/memes" icon="upload">Ajouter des images</Button>} />}
+      {memes?.length === 0 && <Empty icon="image" title={t('Aucun mème pour l\'instant', 'No meme yet')} action={user?.is_admin && <Button to="/gestion/memes" icon="upload">Ajouter des images</Button>} />}
       {memes?.length > 0 && (
         <>
-          {imageId && index < 0 && <Notice tone="warning" className="mb-5">Cette image n'est plus dans la galerie.</Notice>}
+          {imageId && index < 0 && <Notice tone="warning" className="mb-5">{t('Cette image n\'est plus dans la galerie.', 'This image is no longer in the gallery.')}</Notice>}
           <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             {albums.length > 0 && (
               <Tabs className="flex-wrap" value={albumId || 0} onChange={(v) => go({ album: v, image: null }, { replace: true })}
-                tabs={[{ value: 0, label: 'Tous', count: memes.length }, ...albums.map((a) => ({ value: a.id, label: a.name, count: a.count }))]} />
+                tabs={[{ value: 0, label: t('Tous', 'All'), count: memes.length }, ...albums.map((a) => ({ value: a.id, label: (en && a.name_en) || a.name, count: a.count }))]} />
             )}
             <label className="relative block w-full max-w-sm lg:w-64 lg:shrink-0">
-              <span className="sr-only">Rechercher un mème</span>
+              <span className="sr-only">{t('Rechercher un mème', 'Search for a meme')}</span>
               <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-              <input id="memes-search" type="search" className="input pl-10" placeholder="Rechercher" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <input id="memes-search" type="search" className="input pl-10" placeholder={t('Rechercher', 'Search')} value={query} onChange={(e) => setQuery(e.target.value)} />
             </label>
           </div>
           {shown.length === 0
-            ? <Empty icon="search" title="Aucun mème trouvé" />
+            ? <Empty icon="search" title={t('Aucun mème trouvé', 'No meme found')} />
             : <Grid memes={shown} onOpen={(m) => go({ image: m.id }, { state: { fromGrid: true } })} />}
         </>
       )}
@@ -115,6 +117,7 @@ function Grid({ memes, onOpen }) {
 
 function Lightbox({ list, index, onClose, onMove }) {
   const toast = useToast();
+  const { t, to } = useLang();
   const box = useRef(null);
   const touch = useRef(null);
   const meme = list[index];
@@ -152,10 +155,10 @@ function Lightbox({ list, index, onClose, onMove }) {
 
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}${BASE}memes?image=${meme.id}`);
-      toast('Lien copié');
+      await navigator.clipboard.writeText(`${window.location.origin}${BASE}${to('/memes').slice(1)}?image=${meme.id}`);
+      toast(t('Lien copié', 'Link copied'));
     } catch {
-      toast('Impossible de copier le lien', 'error');
+      toast(t('Impossible de copier le lien', 'The link could not be copied'), 'error');
     }
   };
   const ratio = meme.width / meme.height;
@@ -167,9 +170,9 @@ function Lightbox({ list, index, onClose, onMove }) {
       <div className="flex items-center gap-2 px-3 pb-2 pt-[max(.75rem,env(safe-area-inset-top))] sm:px-5">
         <p className="min-w-0 flex-1 truncate text-sm font-semibold sm:text-base">{meme.title}</p>
         <span className="shrink-0 text-sm tabular-nums text-white/70" aria-live="polite">{index + 1} / {list.length}</span>
-        <Button variant="on-dark" size="sm" icon="link" onClick={copyLink} aria-label="Copier le lien" title="Copier le lien" />
-        <a href={assetUrl(meme.url)} download={`${meme.title.replace(/[\\/:*?"<>|]+/g, ' ').trim()}.${extension}`} className="btn btn-on-dark btn-sm btn-icon" aria-label="Télécharger l'image" title="Télécharger"><Icon name="download" size={16} /></a>
-        <Button variant="on-dark" size="sm" icon="x" onClick={onClose} aria-label="Fermer" title="Fermer" />
+        <Button variant="on-dark" size="sm" icon="link" onClick={copyLink} aria-label={t('Copier le lien', 'Copy the link')} title={t('Copier le lien', 'Copy the link')} />
+        <a href={assetUrl(meme.url)} download={`${meme.title.replace(/[\\/:*?"<>|]+/g, ' ').trim()}.${extension}`} className="btn btn-on-dark btn-sm btn-icon" aria-label={t('Télécharger l\'image', 'Download the image')} title={t('Télécharger', 'Download')}><Icon name="download" size={16} /></a>
+        <Button variant="on-dark" size="sm" icon="x" onClick={onClose} aria-label={t('Fermer', 'Close')} title={t('Fermer', 'Close')} />
       </div>
       <div className={`relative flex min-h-0 flex-1 items-center justify-center px-2 [container-type:size] sm:px-20 ${meme.description ? 'pb-3' : 'pb-[max(1rem,env(safe-area-inset-bottom))]'}`}
         onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
@@ -186,8 +189,8 @@ function Lightbox({ list, index, onClose, onMove }) {
           style={{ aspectRatio: ratio, width: `min(100%, ${meme.width}px, calc(100cqh * ${ratio}))`, backgroundImage: `url("${assetUrl(meme.thumb)}")` }} />
       </div>
       {/* At mid-screen whatever the length of the description, so that they stay under the mouse. */}
-      {index > 0 && <button type="button" className={`${arrow} left-2 sm:left-5`} onClick={() => move(-1)} aria-label="Image précédente"><Icon name="chevron-left" size={24} /></button>}
-      {index < list.length - 1 && <button type="button" className={`${arrow} right-2 sm:right-5`} onClick={() => move(1)} aria-label="Image suivante"><Icon name="chevron-right" size={24} /></button>}
+      {index > 0 && <button type="button" className={`${arrow} left-2 sm:left-5`} onClick={() => move(-1)} aria-label={t('Image précédente', 'Previous image')}><Icon name="chevron-left" size={24} /></button>}
+      {index < list.length - 1 && <button type="button" className={`${arrow} right-2 sm:right-5`} onClick={() => move(1)} aria-label={t('Image suivante', 'Next image')}><Icon name="chevron-right" size={24} /></button>}
       {meme.description && (
         <div key={meme.id} tabIndex={0} role="region" aria-label="Description" className="max-h-[30dvh] shrink-0 overflow-y-auto border-t border-white/10 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-20">
           <p className="mx-auto max-w-3xl whitespace-pre-line text-sm leading-relaxed text-white/85 [overflow-wrap:anywhere] sm:text-base [&_a]:text-white [&_a]:underline"><Linkify text={meme.description} /></p>
