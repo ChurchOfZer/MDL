@@ -73,7 +73,7 @@ export default function Home() {
             </p>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">
               {en
-                ? <>Find out where you stand in 64 questions with the <Go to="/QuizLiberal/en/" site>Quiz</Go>, put your objections to the test in the <Go to="/conversations">Conversations</Go>, and see in <Go to="/Naufrages/en/" site>Naufrages</Go> what politics has cost 197 countries since 1974.</>
+                ? <>Find out where you stand in 64 questions with the <Go to="/QuizLiberal/en/" site>Quiz</Go>, put your objections to the test in the <Go to="/conversations">Conversations</Go>, and see in <Go to="/Naufrages/en/" site>Shipwrecks</Go> what politics has cost 197 countries since 1974.</>
                 : <>Situez-vous en 64 questions avec le <Go to="/QuizLiberal/" site>Quiz</Go>, mettez vos objections à l'épreuve dans les <Go to="/conversations">Conversations</Go>, et mesurez dans <Go to="/Naufrages/" site>Naufrages</Go> ce que la politique a coûté à 197 pays depuis 1974.</>}
             </p>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">

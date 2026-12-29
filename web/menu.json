@@ -3,7 +3,7 @@
   { "href": "/blog", "label": "Blog", "en": { "href": "/en/blog", "label": "Blog" } },
   { "href": "/QuizLiberal/", "label": "Quiz", "site": true, "en": { "href": "/QuizLiberal/en/", "label": "Quiz" } },
   { "href": "/conversations", "label": "Conversations", "en": { "href": "/en/conversations", "label": "Conversations" } },
-  { "href": "/Naufrages/", "label": "Naufrages", "site": true, "en": { "href": "/Naufrages/en/", "label": "Naufrages" } },
+  { "href": "/Naufrages/", "label": "Naufrages", "site": true, "en": { "href": "/Naufrages/en/", "label": "Shipwrecks" } },
   { "href": "/librairie", "label": "Librairie", "en": { "href": "/en/librairie", "label": "Library" } },
   { "href": "/wiki", "label": "Wiki", "only": "wiki", "en": { "label": "Wiki" } },
   { "href": "/memes", "label": "Mèmes\u00a0Libres", "en": { "href": "/en/memes", "label": "Free\u00a0Memes" } },
