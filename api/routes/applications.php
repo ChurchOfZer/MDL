@@ -123,7 +123,27 @@ $router->get('/admin/applications', static function (): array {
         'pps' => array_map(static fn(array $p): array => ['id' => (int) $p['id'], 'name' => "{$p['first_name']} {$p['last_name']}", 'username' => $p['username']], $pps),
         'can_vote' => $me['certification'] === 'PP',
         'me' => $me['id'],
+        'inbox' => Applications::inbox(),
     ];
+});
+
+// The page calls this once it is displayed: reading the mailbox takes a second or two.
+$router->post('/admin/applications/answers', static function (): array {
+    Auth::requireStaff();
+    try {
+        return ['new' => Applications::collectAnswers()];
+    } catch (RuntimeException $e) {
+        if ($e instanceof PDOException) {
+            throw $e;
+        }
+        Log::error($e);
+        throw new HttpError(502, 'Les nouvelles réponses des candidats n\'ont pas pu être lues dans la boîte aux lettres.');
+    }
+});
+
+$router->get('/admin/applications/{id}/question', static function (string $id): array {
+    Auth::requirePP();
+    return Applications::questionPreview(Applications::find((int) $id) ?? throw HttpError::notFound('Candidature introuvable.'));
 });
 
 $router->post('/admin/applications/{id}/{action}', static function (string $id, string $action): array {
@@ -145,6 +165,16 @@ $router->post('/admin/applications/{id}/{action}', static function (string $id, 
             }
             Applications::log($req['id'], $me['id'], 'approve');
             Applications::maybeAccept($req);
+            break;
+        case 'question':
+            if ($req['status'] !== 'pending') {
+                throw HttpError::conflict('Cette candidature n\'est plus en attente.');
+            }
+            $v = new V(Http::input());
+            $subject = $v->str('subject', 3, 200);
+            $text = $v->str('text', 20, 10000);
+            $v->check();
+            Applications::question($req, $me['id'], preg_replace('/\s+/u', ' ', $subject), str_replace(["\r\n", "\r"], "\n", $text));
             break;
         case 'refuse':
             if ($req['status'] !== 'pending') {

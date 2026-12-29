@@ -14,6 +14,7 @@ return [
         'transport' => 'log',
         'from' => 'noreply@libertarien.net',
         'from_name' => 'Mouvement des Libertariens',
+        'inbox' => ['address' => 'candidatures@libertarien.net'],   // no host: answers aren't read locally
     ],
     'uploads_dir' => __DIR__ . '/storage/uploads',
     'uploads_url' => 'uploads',

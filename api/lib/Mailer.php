@@ -11,12 +11,12 @@ declare(strict_types=1);
  */
 final class Mailer
 {
-    /** @return bool whether the email was handed over successfully. $replyTo: who receives the answer, if not the site. */
-    public static function send(string $to, string $subject, string $html, string $text, ?string $replyTo = null): bool
+    /** @return bool whether the email was handed over successfully. $replyTo: who receives the answer, if not the site. $id: the Message-ID (see newId), to recognise the answer. */
+    public static function send(string $to, string $subject, string $html, string $text, ?string $replyTo = null, ?string $id = null): bool
     {
         try {
             $transport = (string) Config::get('mail.transport', 'log');
-            [$headers, $body] = self::build($to, $subject, $html, $text, $replyTo);
+            [$headers, $body] = self::build($to, $subject, $html, $text, $replyTo, $id ?? self::newId());
             match ($transport) {
                 'smtp' => self::smtp($to, $headers, $body),
                 'mail' => self::phpMail($to, $headers, $body),
@@ -29,11 +29,17 @@ final class Mailer
         }
     }
 
-    private static function build(string $to, string $subject, string $html, string $text, ?string $replyTo): array
+    /** A new Message-ID, without its angle brackets. */
+    public static function newId(): string
+    {
+        $domain = substr((string) strrchr((string) Config::get('mail.from', ''), '@'), 1) ?: 'localhost';
+        return bin2hex(random_bytes(16)) . "@$domain";
+    }
+
+    private static function build(string $to, string $subject, string $html, string $text, ?string $replyTo, string $id): array
     {
         $from = (string) Config::get('mail.from', 'noreply@localhost');
         $name = (string) Config::get('mail.from_name', 'Mouvement des Libertariens');
-        $domain = substr((string) strrchr($from, '@'), 1) ?: 'localhost';
         $boundary = 'mdl-' . bin2hex(random_bytes(12));
         $headers = [
             'Date' => date('r'),
@@ -41,7 +47,7 @@ final class Mailer
             'To' => $to,
             ...($replyTo ? ['Reply-To' => preg_replace('/[\r\n]+/', '', $replyTo)] : []),
             'Subject' => self::encode($subject),
-            'Message-ID' => '<' . bin2hex(random_bytes(16)) . "@$domain>",
+            'Message-ID' => "<$id>",
             'MIME-Version' => '1.0',
             'Content-Type' => "multipart/alternative; boundary=\"$boundary\"",
         ];

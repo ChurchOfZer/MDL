@@ -32,6 +32,16 @@ return [
         'password' => $secrets['mail_password'] ?? '',
         'from' => 'noreply@libertarien.net',
         'from_name' => 'Mouvement des Libertariens',
+
+        // The mailbox that receives the applicants' answers (Gestion > Candidatures > Questionner). Create it in
+        // Site Tools > Email > Accounts and add 'inbox_password' to mdl-secrets.php. The site only reads it.
+        // host: the server name (Site Tools > Email > Accounts > Mail Configuration), which its certificate covers.
+        'inbox' => [
+            'address' => 'candidatures@libertarien.net',
+            'host' => 'SERVER_NAME.siteground.biz',
+            'port' => 993,
+            'password' => $secrets['inbox_password'] ?? '',
+        ],
     ],
 
     // For a site in a subfolder (e.g. churchofzer.com/libertarien.net/), restrict the login cookie to it:

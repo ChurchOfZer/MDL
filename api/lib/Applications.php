@@ -11,10 +11,16 @@ declare(strict_types=1);
  *   pending --(any porte-parole refuses)--> refused   (the applicant may apply again)
  *   pending|refused|unverified --(ban)--> banned --(unban)--> refused
  *
+ * While it is pending, a porte-parole may ask the applicant to say more (see question). The applicant answers
+ * by email, to the mailbox of the site (config mail.inbox), and collectAnswers adds the answer to the application.
+ *
  * The signup link is a separate token, issued only on acceptance.
  */
 final class Applications
 {
+    /** An answer is looked for during this many days after the question. */
+    private const ANSWER_DAYS = 90;
+
     public static function find(int $id): ?array
     {
         return Db::one('SELECT * FROM account_requests WHERE id = ?', [$id]);
@@ -32,13 +38,13 @@ final class Applications
         return $req;
     }
 
-    public static function log(int|string $requestId, ?int $userId, string $action): void
+    public static function log(int|string $requestId, ?int $userId, string $action, ?string $at = null): void
     {
         Db::insert('request_events', [
             'request_id' => (int) $requestId,
             'user_id' => $userId,
             'action' => $action,
-            'created_at' => Util::now(),
+            'created_at' => $at ?? Util::now(),
         ]);
     }
 
@@ -98,6 +104,153 @@ final class Applications
         Emails::newApplication($req, $referrer);
     }
 
+    // ---- Questions to the applicant, answered by email --------------------------
+
+    /** The mailbox that receives the answers, or null while it isn't set up. */
+    public static function inbox(): ?string
+    {
+        $address = (string) Config::get('mail.inbox.address', '');
+        $ready = (string) Config::get('mail.inbox.password', '') !== '' || Config::get('mail.transport', 'log') === 'log';
+        return $address !== '' && $ready ? $address : null;
+    }
+
+    /** The question proposed to the porte-parole, who can change its subject and text before sending it. */
+    public static function questionPreview(array $req): array
+    {
+        return Emails::questionText($req, $req['referrer_id'] ? Users::find((int) $req['referrer_id']) : null) + [
+            'from' => (string) Config::get('mail.from_name', 'Mouvement des Libertariens'),
+            'to' => $req['email'],
+            'reply_to' => self::inbox(),
+        ];
+    }
+
+    public static function question(array $req, int $userId, string $subject, string $text): void
+    {
+        $inbox = self::inbox();
+        if (!$inbox) {
+            throw new HttpError(503, 'La boîte aux lettres qui reçoit les réponses n\'est pas encore configurée.');
+        }
+        if (Db::val("SELECT id FROM request_messages WHERE request_id = ? AND direction = 'out' AND created_at > ?", [$req['id'], Util::now(-60)])) {
+            throw HttpError::conflict('Une question vient déjà d\'être envoyée à ce candidat.');
+        }
+        $id = Mailer::newId();
+        if (!Emails::question($req['email'], $subject, $text, $inbox, $id)) {
+            throw new HttpError(502, 'L\'email n\'est pas parti. Réessayez dans un instant.');
+        }
+        Db::insert('request_messages', [
+            'request_id' => $req['id'],
+            'direction' => 'out',
+            'user_id' => $userId,
+            'email' => $req['email'],
+            'message_hash' => Util::hash($id),
+            'body' => $text,
+            'created_at' => Util::now(),
+        ]);
+        self::log($req['id'], $userId, 'question');
+    }
+
+    /**
+     * Reads the mailbox and adds the new answers to their applications. Returns how many were added.
+     * An answer is recognised by the id of our message, which mail programs repeat, or else by its sender.
+     */
+    public static function collectAnswers(): int
+    {
+        $questions = Db::all(
+            "SELECT m.request_id, m.message_hash, m.created_at, m.email FROM request_messages m
+             WHERE m.direction = 'out' AND m.created_at >= ? ORDER BY m.created_at, m.id",
+            [Util::now(-self::ANSWER_DAYS * 86400)]
+        );
+        $host = (string) Config::get('mail.inbox.host', '');
+        if (!$questions || !self::inbox() || $host === '') {
+            return 0;
+        }
+        $byHash = array_column($questions, null, 'message_hash');
+        $imap = new Imap(
+            $host,
+            (int) Config::get('mail.inbox.port', 993),
+            (string) Config::get('mail.inbox.encryption', 'ssl'),
+            (string) Config::get('mail.inbox.address'),
+            (string) Config::get('mail.inbox.password')
+        );
+        $added = 0;
+        $uids = $imap->uidsSince(Util::ts($questions[0]['created_at']));
+        $heads = $imap->heads($uids, ['FROM', 'DATE', 'MESSAGE-ID', 'IN-REPLY-TO', 'REFERENCES', 'AUTO-SUBMITTED', 'PRECEDENCE', 'LIST-ID', 'X-AUTOREPLY', 'X-AUTORESPOND']);
+        foreach ($heads as $uid => $head) {
+            $headers = MailMessage::headers($head['head']);
+            if (MailMessage::isAutomatic($headers)) {
+                continue;
+            }
+            $from = MailMessage::address($headers['from'] ?? '');
+            $question = null;
+            foreach (MailMessage::answeredIds($headers) as $id) {
+                $question = $byHash[Util::hash($id)] ?? $question;
+            }
+            if (!$question && $from !== '') {
+                foreach ($questions as $q) {
+                    if (mb_strtolower($q['email']) === $from && Util::ts($q['created_at']) <= $head['received']) {
+                        $question = $q;
+                    }
+                }
+            }
+            $hash = Util::hash($headers['message-id'] ?? "$from {$head['received']} " . ($headers['date'] ?? ''));
+            if (!$question || Db::val('SELECT id FROM request_messages WHERE message_hash = ?', [$hash])) {
+                continue;
+            }
+            $text = MailMessage::text($imap->message($uid, MailMessage::MAX_BYTES));
+            $added += self::addAnswer((int) $question['request_id'], $from, $hash, $text, gmdate('Y-m-d H:i:s', $head['received']));
+        }
+        $imap->close();
+        return $added;
+    }
+
+    private static function addAnswer(int $requestId, string $from, string $hash, string $text, string $at): int
+    {
+        try {
+            Db::tx(static function () use ($requestId, $from, $hash, $text, $at): void {
+                Db::insert('request_messages', [
+                    'request_id' => $requestId,
+                    'direction' => 'in',
+                    'user_id' => null,
+                    'email' => mb_substr($from, 0, 190),
+                    'message_hash' => $hash,
+                    'body' => $text,
+                    'created_at' => $at,
+                ]);
+                self::log($requestId, null, 'answer', $at);
+            });
+            return 1;
+        } catch (PDOException $e) {
+            // Two porte-parole opened the page together: the other request has just added this answer.
+            if (Db::val('SELECT id FROM request_messages WHERE message_hash = ?', [$hash])) {
+                return 0;
+            }
+            throw $e;
+        }
+    }
+
+    /** The messages exchanged with each applicant, oldest first. @return array<int, array[]> by application */
+    private static function messages(): array
+    {
+        $messages = [];
+        foreach (Db::all('SELECT m.*, r.email AS applicant, u.first_name, u.last_name FROM request_messages m
+                          JOIN account_requests r ON r.id = m.request_id LEFT JOIN users u ON u.id = m.user_id
+                          ORDER BY m.created_at, m.id') as $m) {
+            $in = $m['direction'] === 'in';
+            $text = $in ? MailMessage::withoutQuote($m['body'], 'Mouvement des Libertariens') : $m['body'];
+            $messages[(int) $m['request_id']][] = [
+                'id' => (int) $m['id'],
+                'direction' => $m['direction'],
+                'by' => $m['user_id'] ? "{$m['first_name']} {$m['last_name']}" : null,
+                // Told only when the answer comes from another address than the application's.
+                'email' => $in && mb_strtolower($m['email']) !== mb_strtolower($m['applicant']) ? $m['email'] : null,
+                'text' => $text,
+                'full' => $in && mb_strlen($text) < mb_strlen($m['body']) - 20 ? $m['body'] : null,
+                'at' => Util::iso($m['created_at']),
+            ];
+        }
+        return $messages;
+    }
+
     /** List for the porte-parole review screen. */
     public static function listing(): array
     {
@@ -108,12 +261,13 @@ final class Applications
         foreach ($events as $e) {
             $byRequest[(int) $e['request_id']][] = $e;
         }
+        $messages = self::messages();
         $people = [];
         foreach (Db::all('SELECT id, first_name, last_name, username, certification FROM users') as $u) {
             $people[(int) $u['id']] = $u;
         }
 
-        return array_map(static function (array $r) use ($byRequest, $people): array {
+        return array_map(static function (array $r) use ($byRequest, $people, $messages): array {
             $since = $r['submitted_at'] ?? $r['created_at'];
             $history = [];
             $approvals = [];
@@ -138,6 +292,7 @@ final class Applications
                 'has_account' => $r['user_id'] !== null,
                 'referrer' => $ref ? ['id' => (int) $ref['id'], 'name' => "{$ref['first_name']} {$ref['last_name']}", 'certification' => $ref['certification']] : null,
                 'approvals' => array_keys($approvals),
+                'messages' => $messages[(int) $r['id']] ?? [],
                 'history' => $history,
                 'created_at' => Util::iso($r['created_at']),
                 'submitted_at' => Util::iso($r['submitted_at']),

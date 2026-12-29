@@ -130,6 +130,18 @@ CREATE TABLE request_events (
 );
 CREATE INDEX events_request ON request_events(request_id);
 
+CREATE TABLE request_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  request_id INTEGER NOT NULL REFERENCES account_requests(id) ON DELETE CASCADE,
+  direction TEXT NOT NULL,
+  user_id INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
+  email TEXT NOT NULL,
+  message_hash TEXT NOT NULL UNIQUE,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX messages_request ON request_messages(request_id);
+
 CREATE TABLE posts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   author_id INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,

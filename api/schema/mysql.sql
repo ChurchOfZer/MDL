@@ -148,6 +148,23 @@ CREATE TABLE request_events (
   CONSTRAINT events_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- The question sent to an applicant (out) and their answers by email (in). body: the whole text received.
+-- message_hash: SHA-256 of the Message-ID, to match an answer with its question and to add it only once.
+CREATE TABLE request_messages (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  request_id INT UNSIGNED NOT NULL,
+  direction VARCHAR(3) NOT NULL,
+  user_id INT UNSIGNED NULL,
+  email VARCHAR(190) NOT NULL,
+  message_hash CHAR(64) NOT NULL,
+  body MEDIUMTEXT NOT NULL,
+  created_at DATETIME NOT NULL,
+  UNIQUE KEY messages_hash (message_hash),
+  KEY messages_request (request_id),
+  CONSTRAINT messages_request_fk FOREIGN KEY (request_id) REFERENCES account_requests(id) ON DELETE CASCADE,
+  CONSTRAINT messages_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE posts (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   author_id INT UNSIGNED NULL,

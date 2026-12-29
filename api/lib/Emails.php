@@ -26,6 +26,33 @@ final class Emails
         }
     }
 
+    /** The message proposed to ask an applicant for more about their motivations. @return array{subject: string, text: string} */
+    public static function questionText(array $req, ?array $referrer): array
+    {
+        return [
+            'subject' => 'Votre candidature : pouvez-vous préciser vos motivations ?',
+            'text' => implode("\n\n", [
+                "Bonjour {$req['first_name']},",
+                // A co-opted applicant did not write the text of the application.
+                ...($referrer ? [
+                    "{$referrer['first_name']} {$referrer['last_name']} a proposé votre candidature au Mouvement des Libertariens.",
+                    'Pour se prononcer, les porte-parole aimeraient mieux connaître vos motivations.',
+                ] : [
+                    'Merci pour votre candidature au Mouvement des Libertariens. Vous avez présenté ainsi vos motivations :',
+                    "«\u{a0}{$req['motivations']}\u{a0}»",
+                    'Ce texte est trop succinct ou manque de clarté pour que les porte-parole puissent se prononcer. Pouvez-vous l\'approfondir ?',
+                ]),
+                'Par exemple : ce qui vous a amené aux idées libertariennes, ce que vous en retenez, et ce que vous aimeriez apporter au mouvement.',
+                'Répondez simplement à cet email : votre réponse sera jointe à votre candidature.',
+            ]),
+        ];
+    }
+
+    public static function question(string $to, string $subject, string $text, string $replyTo, string $id): bool
+    {
+        return self::send($to, $subject, preg_split('/\n{2,}/', $text) ?: [$text], replyTo: $replyTo, id: $id);
+    }
+
     public static function accepted(array $req, string $url): void
     {
         self::send($req['email'], 'Votre candidature est acceptée', [
@@ -101,7 +128,7 @@ final class Emails
     }
 
     /** @param string[] $paragraphs @param array{0:string,1:string}|null $button @param string[] $footnotes */
-    private static function send(string $to, string $subject, array $paragraphs, ?array $button = null, array $footnotes = [], ?string $replyTo = null): bool
+    private static function send(string $to, string $subject, array $paragraphs, ?array $button = null, array $footnotes = [], ?string $replyTo = null, ?string $id = null): bool
     {
         $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
         $html = '';
@@ -132,6 +159,6 @@ final class Emails
             $text .= "\n\n" . implode("\n", $footnotes);
         }
         $text .= "\n\n— Mouvement des Libertariens";
-        return Mailer::send($to, $subject, $page, $text, $replyTo);
+        return Mailer::send($to, $subject, $page, $text, $replyTo, $id);
     }
 }

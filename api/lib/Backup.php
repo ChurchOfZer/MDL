@@ -384,7 +384,7 @@ final class Backup
     private static function configFile(): string
     {
         $text = (string) file_get_contents(Config::file());
-        foreach (['db.pass', 'mail.password'] as $key) {
+        foreach (['db.pass', 'mail.password', 'mail.inbox.password'] as $key) {
             $secret = (string) Config::get($key, '');
             if ($secret !== '' && (str_contains($text, $secret) || str_contains($text, addcslashes($secret, "\\'")))) {
                 return (string) file_get_contents(Config::apiDir() . '/config.sample.php');
