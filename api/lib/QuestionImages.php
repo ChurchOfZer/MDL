@@ -34,6 +34,21 @@ final class QuestionImages
         return self::isValidUrl($image) || self::storedPath($image) !== null;
     }
 
+    /**
+     * For the list of questions: 'ok' when the image is on this server, 'missing' when a file sent here is gone,
+     * 'unchecked' for an address that was never downloaded.
+     */
+    public static function state(string $image): string
+    {
+        if (self::storedPath($image) !== null) {
+            return 'ok';
+        }
+        if (!self::isValidUrl($image)) {
+            return 'missing';
+        }
+        return is_file(self::copyName($image) . '.img') ? 'ok' : 'unchecked';
+    }
+
     /** Stores an image sent with an import and returns its address, relative to the site folder. */
     public static function store(array $file): string
     {

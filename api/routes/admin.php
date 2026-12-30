@@ -53,6 +53,7 @@ $questionsWithAnswers = static function (string $where = '', array $params = [])
         'difficulty' => $q['difficulty'],
         'content' => $q['content'],
         'image_url' => $q['image_url'] ?: null,
+        'image_state' => $q['image_url'] ? QuestionImages::state($q['image_url']) : null,
         'active' => (bool) $q['active'],
         'answers' => $answers[(int) $q['id']] ?? [],
         'updated_at' => Util::iso($q['updated_at']),

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BASE, api, download } from '../../lib/api.js';
 import { useLoad, useTitle } from '../../lib/hooks.js';
 import { DIFFICULTIES, DOMAINS, LEVELS, isQuestionImage, plural, searchKey } from '../../lib/format.js';
@@ -9,6 +9,7 @@ import { ImagePreview } from './ImagePreview.jsx';
 import { QuestionTester } from './QuestionTester.jsx';
 
 const DIFF_TONE = { LOW: 'pill-green', MID: 'pill-yellow', HIGH: 'pill-red' };
+const thumbUrl = (url) => `${BASE}api/admin/questions/image-preview?${new URLSearchParams({ url, state: 'thumb' })}`;
 const TRACKS = [['DN', 'BA'], ['DN', 'SA'], ['EA', 'BA'], ['EA', 'SA']];
 
 export default function Questions() {
@@ -19,13 +20,35 @@ export default function Questions() {
 function QuestionsPage() {
   const toast = useToast();
   const { data, error, loading, reload } = useLoad(() => api('/admin/questions').then((d) => d.questions), []);
-  const [filters, setFilters] = useState({ domain: '', level: '', difficulty: '', status: 'active', q: '' });
+  const [filters, setFilters] = useState({ domain: '', level: '', difficulty: '', status: 'active', image: '', q: '' });
+  const [broken, setBroken] = useState({}); // image address → true once the server says it can't show it
+  const [checking, setChecking] = useState(false);
   const [editing, setEditing] = useState(null);
   const [importing, setImporting] = useState(false);
   const [wipe, setWipe] = useState(false);
   const [wiping, setWiping] = useState(false);
   const [exporting, setExporting] = useState(false);
   const set = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
+
+  // Only these two answers mean the image is at fault; a lost connection or session says nothing about it.
+  const check = useCallback(async (url) => {
+    const r = await fetch(thumbUrl(url), { credentials: 'same-origin' }).catch(() => null);
+    if (r?.status === 422 || r?.status === 502) setBroken((b) => ({ ...b, [url]: true }));
+  }, []);
+  useEffect(() => setBroken({}), [data]);
+  // Addresses the server never downloaded are only tried when looking for missing images.
+  useEffect(() => {
+    if (filters.image !== 'missing') return undefined;
+    const urls = [...new Set((data || []).filter((q) => q.image_state === 'unchecked').map((q) => q.image_url))];
+    if (!urls.length) return undefined;
+    let stop = false;
+    const worker = async () => { while (!stop && urls.length) await check(urls.shift()); };
+    setChecking(true);
+    Promise.all([worker(), worker(), worker(), worker()]).then(() => { if (!stop) setChecking(false); });
+    return () => { stop = true; setChecking(false); };
+  }, [data, filters.image, check]);
+
+  const isMissing = useCallback((q) => q.image_state === 'missing' || Boolean(broken[q.image_url]), [broken]);
 
   const pool = useMemo(() => {
     const p = {};
@@ -38,12 +61,14 @@ function QuestionsPage() {
   }, [data]);
   const shown = useMemo(() => {
     const q = searchKey(filters.q);
+    const image = (x) => (!x.image_url ? 'without' : isMissing(x) ? 'missing' : 'with');
     return (data || []).filter((x) =>
       (!filters.domain || x.domain === filters.domain) && (!filters.level || x.level === filters.level) &&
       (!filters.difficulty || x.difficulty === filters.difficulty) &&
+      (!filters.image || image(x) === filters.image) &&
       (filters.status === 'all' || (filters.status === 'active') === x.active) &&
       (!q || searchKey(`${x.content} ${x.answers.map((a) => a.content).join(' ')}`).includes(q)));
-  }, [data, filters]);
+  }, [data, filters, isMissing]);
 
   const exportXlsx = async () => {
     setExporting(true);
@@ -91,8 +116,8 @@ function QuestionsPage() {
             </table>
           </div>
 
-          <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="relative sm:col-span-2 lg:col-span-4">
+          <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <label className="relative sm:col-span-2 lg:col-span-5">
               <span className="sr-only">Rechercher</span>
               <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
               <input id="q-search" className="input pl-10" placeholder="Rechercher dans les questions" value={filters.q} onChange={set('q')} />
@@ -109,17 +134,23 @@ function QuestionsPage() {
             <select id="q-status" className="input" value={filters.status} onChange={set('status')} aria-label="Statut">
               <option value="active">Actives</option><option value="inactive">Inactives</option><option value="all">Toutes</option>
             </select>
+            <select id="q-image" className="input sm:col-span-2 lg:col-span-1" value={filters.image} onChange={set('image')} aria-label="Image">
+              <option value="">Avec ou sans image</option><option value="with">Avec image</option><option value="without">Sans image</option><option value="missing">Image introuvable</option>
+            </select>
           </div>
 
-          <p className="mb-3 text-sm text-muted">{plural(shown.length, 'question', 'questions')} sur {data.length}</p>
-          {shown.length === 0 && <Empty icon="list" title="Aucune question" action={data.length === 0 && <Button variant="secondary" icon="upload" onClick={() => setImporting(true)}>Importer un fichier</Button>}>
+          <p className="mb-3 flex flex-wrap items-center gap-x-3 text-sm text-muted">
+            {plural(shown.length, 'question', 'questions')} sur {data.length}
+            {checking && <span className="flex items-center gap-2"><Spinner size={14} />Vérification des images…</span>}
+          </p>
+          {shown.length === 0 && !checking && <Empty icon="list" title="Aucune question" action={data.length === 0 && <Button variant="secondary" icon="upload" onClick={() => setImporting(true)}>Importer un fichier</Button>}>
             {data.length === 0 ? 'Importez votre fichier Excel de questions ou créez-les une à une.' : 'Aucune question ne correspond à ces filtres.'}
           </Empty>}
           <ul className="space-y-2">
             {shown.map((q) => (
               <li key={q.id}>
                 <button onClick={() => setEditing(q)} className={`card flex w-full items-start gap-4 p-4 text-left transition-colors hover:border-line-strong ${q.active ? '' : 'opacity-60'}`}>
-                  {q.image_url && <Thumb key={q.image_url} url={q.image_url} />}
+                  {q.image_url && <Thumb key={q.image_url} url={q.image_url} missing={isMissing(q)} onFail={check} />}
                   <span className="flex min-w-0 flex-1 flex-col gap-2">
                     <span className="flex flex-wrap items-center gap-1.5">
                       <span className="pill pill-blue">{q.domain} · {q.level}</span>
@@ -160,14 +191,14 @@ function QuestionsPage() {
 }
 
 /** The image of a question, small: many questions share one wording, and the image tells them apart. */
-function Thumb({ url }) {
+function Thumb({ url, missing, onFail }) {
   const [failed, setFailed] = useState(false);
   return (
     <span className="flex aspect-[3/2] w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-sunken text-muted sm:w-36">
-      {failed
+      {missing || failed
         ? <Icon name="image" title="Image introuvable" />
-        : <img src={`${BASE}api/admin/questions/image-preview?${new URLSearchParams({ url, state: 'thumb' })}`} alt="" loading="lazy" decoding="async"
-            onError={() => setFailed(true)} className="h-full w-full object-cover" />}
+        : <img src={thumbUrl(url)} alt="" loading="lazy" decoding="async"
+            onError={() => { setFailed(true); onFail(url); }} className="h-full w-full object-cover" />}
     </span>
   );
 }
