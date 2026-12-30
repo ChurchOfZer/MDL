@@ -63,7 +63,7 @@ font:500 16px/1.55 "IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif
 *{box-sizing:border-box}[hidden]{display:none!important}
 .top{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .page{width:100%;max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-.row{display:flex;height:64px;align-items:center;gap:12px}
+.row{max-width:82rem;display:flex;height:64px;align-items:center;gap:12px}
 a{color:inherit;text-decoration:none}svg{flex:none;display:block}
 .logo{display:flex;flex:none;align-items:center;gap:10px;font:700 15px/1.25 "Bricolage Grotesque Variable","IBM Plex Sans","Segoe UI",system-ui,sans-serif;white-space:nowrap}.logo span{display:none}
 .full{display:none;margin-left:8px;align-items:center}
@@ -77,7 +77,7 @@ a{color:inherit;text-decoration:none}svg{flex:none;display:block}
 :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 @media(min-width:400px){.logo span{display:block}}
 @media(min-width:640px){.page{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}.in{display:inline-flex}.logo br{display:none}}
-@media(min-width:75rem){.logo br{display:inline}.full{display:flex}.full .item{padding:8px 4px}.lang>*{padding:0 6px}.in{padding:0 8px}.menu,.list{display:none}}
+@media(min-width:82rem){.logo br{display:inline}.full{display:flex}.full .item{padding:8px 4px}.lang>*{padding:0 6px}.in{padding:0 8px}.menu,.list{display:none}}
 @media(prefers-reduced-motion:reduce){.item{transition:none}}`;
 
   // TaxerVoler is one of the conversations.

@@ -32,7 +32,7 @@ export function Markdown({ source, className = '' }) {
     if (url.origin !== window.location.origin || !url.pathname.startsWith(`${base}/`)) return;
     const path = url.pathname.slice(base.length);
     // Served outside the app: files, conversation pages and the separate pages in their own folders.
-    if (/^\/(api|uploads|conversations|QuizLiberal|TaxerVoler|Naufrages)(\/|$)/i.test(path)) return;
+    if (/^\/(api|uploads|conversations|QuizLiberal|TaxerVoler|Naufrages|Guerre)(\/|$)/i.test(path)) return;
     e.preventDefault();
     navigate(path + url.search + url.hash);
   };
