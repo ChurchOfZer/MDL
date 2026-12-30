@@ -16,6 +16,7 @@ final class QuestionImages
     private const MAX_BYTES = 12 * 1024 * 1024;
     private const MAX_PIXELS = 40_000_000;
     private const MAX_WIDTH = 1600;
+    private const THUMB_WIDTH = 320;
     private const FOLDER = 'questions';
     private const MIME = [IMAGETYPE_JPEG => 'image/jpeg', IMAGETYPE_PNG => 'image/png', IMAGETYPE_GIF => 'image/gif', IMAGETYPE_WEBP => 'image/webp'];
 
@@ -83,6 +84,25 @@ final class QuestionImages
         } else {
             [$path, $mime] = self::clear($original, self::copyName($url));
         }
+        return self::output($path, $mime);
+    }
+
+    /** A small copy of the whole image, for the list of questions in Gestion. */
+    public static function sendThumb(string $url): string
+    {
+        $file = self::copyName($url) . '-thumb.jpg';
+        if (!is_file($file)) {
+            $img = imagescale(self::load(self::original($url)), self::THUMB_WIDTH);
+            if (!$img) {
+                throw new RuntimeException('imagescale failed');
+            }
+            self::saveJpeg($img, $file);
+        }
+        return self::output($file, 'image/jpeg');
+    }
+
+    private static function output(string $path, string $mime): string
+    {
         header('Content-Type: ' . $mime);
         header('Content-Length: ' . filesize($path));
         header('Cache-Control: private, max-age=86400');

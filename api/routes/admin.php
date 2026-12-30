@@ -139,11 +139,15 @@ $router->put('/admin/questions/{id}', static function (string $id) use ($questio
 });
 
 // Preview of a question image as members see it: ?url=…&state=blurred|clear, optional &top=&bottom= (in %).
+// &state=thumb gives a small copy for the list of questions.
 $router->get('/admin/questions/image-preview', static function (): string {
     Auth::requireAdmin();
     $url = trim((string) ($_GET['url'] ?? ''));
     if (!QuestionImages::isValid($url)) {
         throw new HttpError(422, 'Adresse d\'image invalide.');
+    }
+    if (($_GET['state'] ?? '') === 'thumb') {
+        return QuestionImages::sendThumb($url);
     }
     $percent = static fn(string $k): ?int => isset($_GET[$k]) && is_numeric($_GET[$k]) ? (int) $_GET[$k] : null;
     return QuestionImages::send($url, ($_GET['state'] ?? '') !== 'clear', $percent('top'), $percent('bottom'));

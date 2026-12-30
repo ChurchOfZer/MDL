@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { api, download } from '../../lib/api.js';
+import { BASE, api, download } from '../../lib/api.js';
 import { useLoad, useTitle } from '../../lib/hooks.js';
 import { DIFFICULTIES, DOMAINS, LEVELS, isQuestionImage, plural, searchKey } from '../../lib/format.js';
 import { Button, Confirm, Empty, Field, LoadError, Modal, Notice, Skeleton, Spinner, Switch, useToast } from '../../components/ui.jsx';
@@ -118,15 +118,17 @@ function QuestionsPage() {
           <ul className="space-y-2">
             {shown.map((q) => (
               <li key={q.id}>
-                <button onClick={() => setEditing(q)} className={`card flex w-full flex-col gap-2 p-4 text-left transition-colors hover:border-line-strong ${q.active ? '' : 'opacity-60'}`}>
-                  <span className="flex flex-wrap items-center gap-1.5">
-                    <span className="pill pill-blue">{q.domain} · {q.level}</span>
-                    <span className={`pill ${DIFF_TONE[q.difficulty]}`}>{DIFFICULTIES[q.difficulty]}</span>
-                    {q.image_url && <span className="pill pill-neutral"><Icon name="image" size={13} />Image</span>}
-                    {!q.active && <span className="pill pill-neutral">Inactive</span>}
-                    <span className="ml-auto text-xs text-muted">{plural(q.answers.length, 'réponse', 'réponses')} · max {Math.max(...q.answers.map((a) => a.points))} pts</span>
+                <button onClick={() => setEditing(q)} className={`card flex w-full items-start gap-4 p-4 text-left transition-colors hover:border-line-strong ${q.active ? '' : 'opacity-60'}`}>
+                  {q.image_url && <Thumb key={q.image_url} url={q.image_url} />}
+                  <span className="flex min-w-0 flex-1 flex-col gap-2">
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <span className="pill pill-blue">{q.domain} · {q.level}</span>
+                      <span className={`pill ${DIFF_TONE[q.difficulty]}`}>{DIFFICULTIES[q.difficulty]}</span>
+                      {!q.active && <span className="pill pill-neutral">Inactive</span>}
+                      <span className="ml-auto text-xs text-muted">{plural(q.answers.length, 'réponse', 'réponses')} · max {Math.max(...q.answers.map((a) => a.points))} pts</span>
+                    </span>
+                    <span className="line-clamp-2 font-medium">{q.content}</span>
                   </span>
-                  <span className="line-clamp-2 font-medium">{q.content}</span>
                 </button>
               </li>
             ))}
@@ -154,6 +156,19 @@ function QuestionsPage() {
         <p>Les {data?.length} questions et leurs réponses seront supprimées. Pensez à exporter le fichier avant.</p>
       </Confirm>
     </div>
+  );
+}
+
+/** The image of a question, small: many questions share one wording, and the image tells them apart. */
+function Thumb({ url }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="flex aspect-[3/2] w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-sunken text-muted sm:w-36">
+      {failed
+        ? <Icon name="image" title="Image introuvable" />
+        : <img src={`${BASE}api/admin/questions/image-preview?${new URLSearchParams({ url, state: 'thumb' })}`} alt="" loading="lazy" decoding="async"
+            onError={() => setFailed(true)} className="h-full w-full object-cover" />}
+    </span>
   );
 }
 
