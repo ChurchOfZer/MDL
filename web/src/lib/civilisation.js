@@ -5,7 +5,8 @@
  *   what, how    what happened, and how it worked without the state
  *   limits       what an honest opponent would answer: shown in full, never left out
  *   sources      [label, address], each one text or [French, English]; no address: a page of a book
- *   book, talk   number of the book in the Librairie, identifier of the conversation
+ *   book         a book of the Librairie to read on the subject, by number, or [on the French page, on the English one]
+ *   talk         identifier of the conversation
  */
 const VOLUNTARY = 'The Voluntary City (Beito, Gordon, Tabarrok)';
 const WIKI = 'https://en.wikipedia.org/wiki/';
@@ -42,7 +43,7 @@ export const CASES = [
     sources: [['David Friedman, Journal of Legal Studies, 1979', 'http://www.daviddfriedman.com/Academic/Iceland/Iceland.html'], ['Wikipedia', `${WIKI}Icelandic_Commonwealth`]],
   },
   {
-    id: 'cospaia', theme: 'vivre', from: 1440, to: 1826, talk: 'taxer-voler',
+    id: 'cospaia', theme: 'vivre', from: 1440, to: 1826, talk: 'taxer-voler', book: [120, 28],
     title: ['Cospaia, la république oubliée', 'Cospaia, the forgotten republic'],
     where: ['Italie centrale', 'Central Italy'], dates: ['1440 – 1826', '1440 – 1826'],
     fact: ['386 ans', "sans impôt, ni armée, ni prison", '386 years', 'with no taxes, no army and no prison'],
@@ -52,7 +53,7 @@ export const CASES = [
     sources: [['Wikipédia', 'https://fr.wikipedia.org/wiki/R%C3%A9publique_de_Cospaia'], ['Wikipedia', `${WIKI}Republic_of_Cospaia`]],
   },
   {
-    id: 'middle-ground', theme: 'vivre', from: 1650, to: 1815, talk: 'argumentation-civilisation',
+    id: 'middle-ground', theme: 'vivre', from: 1650, to: 1815, talk: 'argumentation-civilisation', book: [37, 23],
     title: ["Le « Middle Ground »", 'The Middle Ground'],
     where: ['Grands Lacs, Nouvelle-France', 'Great Lakes, New France'], dates: ['1650 – 1815', '1650 – 1815'],
     fact: ['165 ans', "d'accords entre peuples qu'aucun ne dominait", '165 years', 'of agreements between peoples, none of whom ruled the others'],
@@ -72,7 +73,7 @@ export const CASES = [
     sources: [["Terry L. Anderson, Peter J. Hill, The Not So Wild, Wild West (Stanford, 2004)", null]],
   },
   {
-    id: 'gendarmes-prives', theme: 'justice', from: 1750, to: 1850, talk: 'regalien-monopole', book: 18,
+    id: 'gendarmes-prives', theme: 'justice', from: 1750, to: 1850, talk: 'regalien-monopole', book: 22,
     title: ["Les associations contre le crime", 'The associations against crime'],
     where: ['Angleterre', 'England'], dates: ['1750 – 1850', '1750 – 1850'],
     fact: ['4 000', "associations, peut-être, en un siècle", '4,000', 'associations, perhaps, in a century'],
@@ -92,7 +93,7 @@ export const CASES = [
     sources: [[['CCI, statistiques', 'ICC, statistics'], 'https://iccwbo.org/dispute-resolution/resources/icc-dispute-resolution-statistics/'], [['Convention de New York', 'New York Convention'], 'https://www.newyorkconvention.org/contracting-states'], [`Bruce Benson, ${VOLUNTARY}, ch. 6`, null]],
   },
   {
-    id: 'diamantaires', theme: 'justice', from: 1931, talk: 'argumentation-civilisation', book: 21,
+    id: 'diamantaires', theme: 'justice', from: 1931, talk: 'argumentation-civilisation', book: 52,
     title: ['Les diamantaires de New York', 'The diamond dealers of New York'],
     where: ['New York', 'New York'], dates: ['Depuis 1931', 'Since 1931'],
     fact: ["Une poignée de main", 'suffit à conclure une vente', 'A handshake', 'is enough to close a sale'],
@@ -102,7 +103,7 @@ export const CASES = [
     sources: [['Lisa Bernstein, Journal of Legal Studies, 1992', 'https://www.journals.uchicago.edu/doi/10.1086/467902']],
   },
   {
-    id: 'ebay', theme: 'justice', from: 1995, talk: 'magie-blanche-marche',
+    id: 'ebay', theme: 'justice', from: 1995, talk: 'magie-blanche-marche', book: 50,
     title: ["Les litiges d'eBay", 'The disputes of eBay'],
     where: ['En ligne', 'Online'], dates: ['Depuis 1995', 'Since 1995'],
     fact: ['60 millions', 'de litiges par an, en 2010', '60 million', 'disputes a year, in 2010'],
@@ -122,7 +123,7 @@ export const CASES = [
     sources: [['David Green, Reinventing Civil Society (PDF)', 'https://www.civitas.org.uk/pdf/cw17.pdf'], ['Mises Institute, « Welfare Before the Welfare State »', 'https://mises.org/library/welfare-welfare-state'], [[`${VOLUNTARY}, ch. 8 et 9`, `${VOLUNTARY}, ch. 8 and 9`], null]],
   },
   {
-    id: 'sauveteurs', theme: 'entraide', from: 1824, talk: 'magie-blanche-marche',
+    id: 'sauveteurs', theme: 'entraide', from: 1824, talk: 'magie-blanche-marche', book: 136,
     title: ['Les sauveteurs en mer', 'The lifeboat crews'],
     where: ['Royaume-Uni et Irlande', 'United Kingdom and Ireland'], dates: ['Depuis 1824', 'Since 1824'],
     fact: ['146 700', 'vies sauvées par la RNLI', '146,700', 'lives saved by the RNLI'],
@@ -132,7 +133,7 @@ export const CASES = [
     sources: [[['RNLI, bilan 2025', 'RNLI, 2025 figures'], 'https://rnli.org/news-and-media/2026/april/14/new-stats-reveal-rnli-lifeboat-crews-launched-over-9000-times-last-year'], ['Wikipedia', `${WIKI}Royal_National_Lifeboat_Institution`]],
   },
   {
-    id: 'cajun-navy', theme: 'entraide', from: 2005, talk: 'liberte-egoisme',
+    id: 'cajun-navy', theme: 'entraide', from: 2005, talk: 'liberte-egoisme', book: 16,
     title: ['La « Cajun Navy »', 'The Cajun Navy'],
     where: ['Louisiane, Texas', 'Louisiana, Texas'], dates: ['Depuis 2005', 'Since 2005'],
     fact: ['Des milliers', 'de sinistrés secourus par leurs voisins', 'Thousands', 'of flood victims rescued by their neighbours'],
@@ -142,7 +143,7 @@ export const CASES = [
     sources: [['Wikipedia', `${WIKI}Cajun_Navy`]],
   },
   {
-    id: 'ecole-avant-etat', theme: 'ecole', from: 1800, to: 1870, talk: 'magie-noire-etat', book: 18,
+    id: 'ecole-avant-etat', theme: 'ecole', from: 1800, to: 1870, talk: 'magie-noire-etat', book: 148,
     title: ["L'école avant l'État", 'Schools before the state'],
     where: ['Angleterre et pays de Galles', 'England and Wales'], dates: ["Jusqu'en 1870", 'Until 1870'],
     fact: ['95 %', "des enfants scolarisés avant l'école publique", '95%', 'of children in school before public schools'],
@@ -162,7 +163,7 @@ export const CASES = [
     sources: [['James Tooley, Pauline Dixon, Cato Institute, 2005', 'https://www.cato.org/white-paper/private-education-good-poor-study-private-schools-serving-poor-low-income-countries'], ['James Tooley, Imprisoned in India (2016)', null]],
   },
   {
-    id: 'clinique', theme: 'ecole', from: 1997, talk: 'magie-blanche-marche',
+    id: 'clinique', theme: 'ecole', from: 1997, talk: 'magie-blanche-marche', book: 96,
     title: ['La clinique aux prix affichés', 'The clinic that posts its prices'],
     where: ['Oklahoma City', 'Oklahoma City'], dates: ['Depuis 1997', 'Since 1997'],
     fact: ['1 hausse', 'de prix depuis 1997, selon la clinique', '1 increase', 'in prices since 1997, according to the clinic'],
@@ -172,7 +173,7 @@ export const CASES = [
     sources: [['Surgery Center of Oklahoma', 'https://surgerycenterok.com/about/'], ['Reason, 2012', 'https://reason.com/2012/11/15/the-obamacare-revolt-oklahoma-doctors-fi/'], [['Tom Woods, entretiens sur la santé (livre numérique), ch. 5 et 6', 'Tom Woods, interviews on health care (e-book), ch. 5 and 6'], null]],
   },
   {
-    id: 'banques-libres', theme: 'services', from: 1716, to: 1845, talk: 'manquer-monnaie',
+    id: 'banques-libres', theme: 'services', from: 1716, to: 1845, talk: 'manquer-monnaie', book: 146,
     title: ["Les banques libres d'Écosse", 'The free banks of Scotland'],
     where: ['Écosse', 'Scotland'], dates: ['1716 – 1845', '1716 – 1845'],
     fact: ['4 fois moins', "de faillites qu'en Angleterre", '4 times fewer', 'bank failures than in England'],
@@ -192,7 +193,7 @@ export const CASES = [
     sources: [['Daniel Klein, John Majewski, EH.net', 'https://eh.net/encyclopedia/turnpikes-and-toll-roads-in-nineteenth-century-america/'], ['Walter Block, The Privatization of Roads and Highways', null], [`Daniel Klein, ${VOLUNTARY}, ch. 4`, null]],
   },
   {
-    id: 'spooner', theme: 'services', from: 1844, to: 1851, talk: 'etat-mafia',
+    id: 'spooner', theme: 'services', from: 1844, to: 1851, talk: 'etat-mafia', book: 160,
     title: ['La poste de Lysander Spooner', 'Lysander Spooner\'s mail'],
     where: ['Boston, New York', 'Boston, New York'], dates: ['1844 – 1851', '1844 – 1851'],
     fact: ['3 fois moins', 'cher que la poste publique', '3 times cheaper', 'than the public mail'],
@@ -202,13 +203,13 @@ export const CASES = [
     sources: [['Wikipedia', `${WIKI}American_Letter_Mail_Company`]],
   },
   {
-    id: 'bitcoin', theme: 'services', from: 2009, talk: 'inflation-escroquerie',
+    id: 'bitcoin', theme: 'services', from: 2009, talk: 'inflation-escroquerie', book: 48,
     title: ['Bitcoin', 'Bitcoin'],
     where: ['En ligne', 'Online'], dates: ['Depuis 2009', 'Since 2009'],
     fact: ['0', 'banque centrale', '0', 'central bank'],
-    what: ["Le 3 janvier 2009 naît une monnaie que personne n'émet à volonté. Son premier bloc cite la une du Times sur le sauvetage des banques par l'État.", 'On 3 January 2009, a currency was born that nobody can issue at will. Its first block quotes the front page of The Times on the state bailing out the banks.'],
+    what: ["Bitcoin est davantage un système de paiement distribué qu'une monnaie : depuis janvier 2009, on s'y envoie de la valeur d'un bout à l'autre du monde, sans banque au milieu, et personne n'en crée les unités à volonté. Son premier bloc, daté du 3 janvier, cite la une du Times sur le sauvetage des banques par l'État.", 'Bitcoin is a distributed payment system more than a currency: since January 2009, people have used it to send value across the world with no bank in between, and nobody can create its units at will. Its first block, dated 3 January, quotes the front page of The Times on the state bailing out the banks.'],
     how: ["Des milliers d'ordinateurs vérifient les mêmes comptes, selon des règles publiques. On les change en convainquant les autres utilisateurs, jamais par décret.", 'Thousands of computers check the same accounts, under public rules. They change by persuading the other users, never by decree.'],
-    limits: ["Son cours varie fortement, et il sert encore plus d'épargne que de monnaie courante. Le Salvador lui a donné cours légal en 2021, puis a largement fait marche arrière en 2025.", 'Its price swings widely, and it still serves more as savings than as everyday money. El Salvador made it legal tender in 2021, then largely backed out in 2025.'],
+    limits: ["Son cours varie fortement, et on s'en sert encore plus pour épargner que pour payer. Le Salvador lui a donné cours légal en 2021, puis a largement fait marche arrière en 2025.", 'Its price swings widely, and people still use it more to save than to pay. El Salvador made it legal tender in 2021, then largely backed out in 2025.'],
     sources: [['bitcoin.org', ['https://bitcoin.org/fr/', 'https://bitcoin.org/en/']], ['Wikipedia', `${WIKI}Bitcoin`]],
   },
   {
@@ -222,7 +223,7 @@ export const CASES = [
     sources: [[`David Beito, ${VOLUNTARY}, ch. 3, p. 48-49`, null]],
   },
   {
-    id: 'coproprietes', theme: 'villes', from: 1970, talk: 'contrat-social-esclavage', book: 18,
+    id: 'coproprietes', theme: 'villes', from: 1970, talk: 'contrat-social-esclavage', book: 61,
     title: ['Les associations de propriétaires', 'Homeowners\' associations'],
     where: ['États-Unis', 'United States'], dates: ['En plein essor depuis 1970', 'Growing fast since 1970'],
     fact: ['78 millions', "d'habitants sous un contrat de voisinage", '78 million', 'residents under a neighbourhood contract'],
@@ -242,7 +243,7 @@ export const CASES = [
     sources: [['Wikipedia', `${WIKI}Pr%C3%B3spera`], ['Titus Gebel, Free Private Cities (2018)', null]],
   },
   {
-    id: 'neo-villages', theme: 'villes', from: 2026, talk: 'argumentation-civilisation',
+    id: 'neo-villages', theme: 'villes', from: 2026, talk: 'argumentation-civilisation', book: [175, 177],
     title: ['Les néo-villages du Québec', 'The neo-villages of Quebec'],
     where: ['Québec', 'Quebec'], dates: ['En ce moment', 'Right now'],
     fact: ['Décembre 2026', 'une coopérative rachète sa station-service', 'December 2026', 'a cooperative buys its petrol station'],
@@ -252,7 +253,7 @@ export const CASES = [
     sources: [['Néovillage', 'https://neovillage.org/'], ['Ripon', 'https://neovillage.org/nouvelles/station-service-ripon/'], ['Lanaudière', 'https://neovillage.org/nouvelles/meshcore-lanaudiere/']],
   },
   {
-    id: 'rainey', theme: 'commun', from: 1950, to: 1999, talk: 'libertariens-ecologistes',
+    id: 'rainey', theme: 'commun', from: 1950, to: 1999, talk: 'libertariens-ecologistes', book: 73,
     title: ['Le pétrole et les oiseaux', 'Oil and birds'],
     where: ['Réserve Rainey, Louisiane', 'Rainey Sanctuary, Louisiana'], dates: ['Années 1950 – 1999', '1950s – 1999'],
     fact: ['25 M $', "de redevances rendues à la nature", 'US$25 M', 'in royalties given back to nature'],
@@ -262,7 +263,7 @@ export const CASES = [
     sources: [["Shawn Regan, FEE Essential Guide to Protecting the Environment, p. 25-27", null]],
   },
   {
-    id: 'internet', theme: 'commun', from: 1986, talk: 'propriete-intellectuelle',
+    id: 'internet', theme: 'commun', from: 1986, talk: 'propriete-intellectuelle', book: 124,
     title: ["Les règles d'Internet", 'The rules of the Internet'],
     where: ['Monde entier', 'Worldwide'], dates: ['Depuis 1986', 'Since 1986'],
     fact: ['0', 'membre, 0 vote, 0 obligation', '0', 'members, 0 votes, 0 obligations'],
@@ -272,7 +273,7 @@ export const CASES = [
     sources: [['IETF, RFC 7282', 'https://datatracker.ietf.org/doc/html/rfc7282']],
   },
   {
-    id: 'wikipedia', theme: 'commun', from: 2001, talk: 'propriete-intellectuelle',
+    id: 'wikipedia', theme: 'commun', from: 2001, talk: 'propriete-intellectuelle', book: [108, 110],
     title: ['Wikipédia', 'Wikipedia'],
     where: ['En ligne', 'Online'], dates: ['Depuis 2001', 'Since 2001'],
     fact: ['2,8 millions', "d'articles en français, écrits par des bénévoles", '7.3 million', 'articles in English, written by volunteers'],
@@ -302,3 +303,42 @@ export const SHELF = [
     [137, 'And where no state has gone yet: space.'],
   ],
 ];
+
+/*
+ * « Faire sécession chez soi »: the section that follows the examples, after the articles of Stéphane Geyres (Lettres de
+ * Libéralie, in French). In our own words, and short: several are for paying subscribers, so the page only says what each is about.
+ * paid: the article is for paying subscribers.
+ */
+const LETTERS = 'https://liberalie.substack.com/p/';
+export const SECESSION = {
+  book: [13, 8], talk: 'contrat-social-esclavage',
+  law: 'https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/texte-integral-de-la-constitution-du-4-octobre-1958-en-vigueur',
+  poem: `${LETTERS}la-secession-danse`,
+  steps: [
+    {
+      title: ['Convaincre, porte après porte', 'Convince, door by door'],
+      text: ["Rien ne s'impose : chaque voisin garde le droit de dire non. On commence donc par cinq ou six curieux, et on prend le temps qu'il faut.", 'Nothing is imposed: every neighbour keeps the right to say no. So you start with five or six curious people, and take the time it needs.'],
+      article: 'Introduction', url: `${LETTERS}faire-secession-chez-soi-introduction`,
+    },
+    {
+      title: ['Reprendre un service à la fois', 'Take back one service at a time'],
+      text: ["Voirie, sécurité, poubelles, espaces verts : ce que les habitants organisent eux-mêmes, ils peuvent demander à ne plus le payer en impôts. Une association les réunit, un manifeste invite d'autres quartiers à suivre.", 'Streets, security, refuse, green spaces: what residents organize themselves, they can ask to stop paying for in taxes. An association brings them together, and a manifesto invites other neighbourhoods to follow.'],
+      article: 'Les Motivations', url: `${LETTERS}faire-secession-chez-soi-les-motivations`,
+    },
+    {
+      title: ["S'inspirer de l'hôtel", 'Learn from the hotel'],
+      text: ["Un hôtel ou un paquebot loge, sert et protège ses clients selon un contrat. Et si une entreprise en faisait autant pour un quartier ?", 'A hotel or a cruise ship houses, serves and protects its guests under a contract. What if a company did the same for a neighbourhood?'],
+      article: 'La piste hôtelière', url: `${LETTERS}faire-secession-chez-soi-la-piste`, paid: true,
+    },
+    {
+      title: ['Négocier en paix', 'Negotiate in peace'],
+      text: ["Se séparer n'est pas se battre. L'article propose un cadre de négociation, qui commence chez le maire.", 'Parting is not fighting. The article proposes a framework for negotiation, which starts with the mayor.'],
+      article: 'Négociation & Constitution', url: `${LETTERS}faire-secession-negociation-and-constitution`, paid: true,
+    },
+    {
+      title: ['Choisir sa forme', 'Choose a form'],
+      text: ['Entreprise, coopérative ou association : qui possède, qui décide, qui protège ? Et laquelle résiste le mieux au retour du politique ?', 'Company, cooperative or association: who owns, who decides, who protects? And which one best resists the return of politics?'],
+      article: 'Les Formes de Communautés', url: `${LETTERS}faire-secession-les-formes-de-communautes`, paid: true,
+    },
+  ],
+};

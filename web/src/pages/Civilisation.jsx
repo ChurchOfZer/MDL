@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { api } from '../lib/api.js';
+import { api, assetUrl } from '../lib/api.js';
 import { useLoad, useTitle } from '../lib/hooks.js';
 import { useLang } from '../lib/lang.jsx';
-import { CASES, SHELF, THEMES } from '../lib/civilisation.js';
+import { CASES, SECESSION, SHELF, THEMES } from '../lib/civilisation.js';
 import { Button, LoadError, PageHeader, Skeleton, Tabs } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { Share } from '../components/Share.jsx';
 import { nbsp, pageUrl } from './Conversations.jsx';
+import { CoverText } from './Library.jsx';
 import { Book } from './Start.jsx';
 
 /*
@@ -41,6 +42,7 @@ export default function Civilisation() {
     const go = () => {
       const id = window.location.hash.slice(1);
       const c = CASES.find((x) => x.id === id);
+      if (id === 'secession') requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
       if (!c) return;
       setWhen((w) => (w === 'all' || (w === 'now') === !c.to ? w : 'all'));
       setOpen((s) => new Set(s).add(id));
@@ -49,14 +51,15 @@ export default function Civilisation() {
     go();
     window.addEventListener('hashchange', go);
     return () => window.removeEventListener('hashchange', go);
-  }, []);
+  }, [books.loading]); // again once the covers are there: they move the page
 
   return (
     <div className="page">
       <PageHeader eyebrow={t('Paix et prospérité', 'Peace and prosperity')} title={t('Civilisation', 'Civilization')}>
-        <p>{nbsp(t("Naufrages et Guerres montrent ce que les États détruisent. Voici ce que les hommes bâtissent quand ils s'entendent librement : des lois, des secours, des écoles, des routes, des villes. Pas des paradis, des preuves.",
-          'Shipwrecks and Wars show what states destroy. Here is what people build when they agree freely: laws, rescue, schools, roads, towns. Not paradises, but proof.'))}</p>
+        <p>{nbsp(t("Naufrages et Guerres montrent ce que les États détruisent. Voici ce que les hommes bâtissent quand ils s'entendent librement, sans l'État : des lois, des secours, des écoles, des routes, des villes. Pas des paradis, des preuves. Il ne tient qu'à nous de poursuivre sur cette voie.",
+          'Shipwrecks and Wars show what states destroy. Here is what people build when they agree freely, without the state: laws, rescue, schools, roads, towns. Not paradises, but proof. It is up to us to carry on along this path.'))}</p>
         <Share path={to('/civilisation').slice(1)} title={t('Civilisation : ce que les hommes bâtissent sans l\'État', 'Civilization: what people build without the state')} className="mt-3" />
+        <p className="mt-4"><a href="#secession" className="inline-flex items-center gap-1.5 font-semibold text-link hover:underline">{t('Et chez soi ? Faire sécession', 'And at home? Seceding')} <Icon name="arrow-down" size={16} /></a></p>
       </PageHeader>
 
       <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
@@ -100,7 +103,8 @@ export default function Civilisation() {
             <div className="min-w-0 divide-y divide-line">
               {list.map((c) => (
                 <Case key={c.id} c={c} open={open.has(c.id)} onToggle={() => toggle(c.id)}
-                  talk={talkOf(c.talk)} book={books.data?.find((b) => b.id === c.book)} />
+                  talk={talkOf(c.talk)} loading={books.loading}
+                  book={books.data?.find((b) => b.id === (Array.isArray(c.book) ? c.book[en ? 1 : 0] : c.book))} />
               ))}
             </div>
           </section>
@@ -123,6 +127,8 @@ export default function Civilisation() {
           })}
         </ul>
       </section>
+
+      <Secession talk={talkOf(SECESSION.talk)} book={books.data?.find((b) => b.id === SECESSION.book[en ? 1 : 0])} loading={books.loading} />
 
       <section aria-labelledby="lire" className="mt-14 grid gap-8 sm:mt-20 lg:grid-cols-[17rem_1fr] lg:gap-16">
         <div>
@@ -195,11 +201,11 @@ function Timeline({ cases }) {
   );
 }
 
-function Case({ c, open, onToggle, talk, book }) {
-  const { en, t, to } = useLang();
+function Case({ c, open, onToggle, talk, book, loading }) {
+  const { en, t } = useLang();
   const panel = `${c.id}-detail`;
   return (
-    <article id={c.id} aria-labelledby={`${c.id}-title`} className="grid gap-x-8 gap-y-4 py-8 first:pt-0 last:pb-0 sm:grid-cols-[1fr_11rem]">
+    <article id={c.id} aria-labelledby={`${c.id}-title`} className="grid gap-x-8 gap-y-4 py-8 first:pt-0 last:pb-0 sm:grid-cols-[1fr_11rem] sm:grid-rows-[auto_1fr]">
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
           <span className={`h-2.5 w-2.5 rounded-sm ${c.to ? 'bg-link' : 'bg-accent'}`} aria-hidden="true" />
@@ -208,10 +214,13 @@ function Case({ c, open, onToggle, talk, book }) {
         <h3 id={`${c.id}-title`} className="mt-1.5 text-xl font-bold sm:text-2xl">{nbsp(t(...c.title))}</h3>
         <p className="mt-3 leading-relaxed">{nbsp(t(...c.what))}</p>
       </div>
-      <p className="border-l-2 border-line-strong pl-4 sm:self-start">
-        <span className="block font-display text-2xl font-bold leading-tight">{nbsp(c.fact[en ? 2 : 0])}</span>
-        <span className="mt-1 block text-sm text-muted">{nbsp(c.fact[en ? 3 : 1])}</span>
-      </p>
+      <div className="space-y-5 sm:row-span-2">
+        <p className="border-l-2 border-line-strong pl-4">
+          <span className="block font-display text-2xl font-bold leading-tight">{nbsp(c.fact[en ? 2 : 0])}</span>
+          <span className="mt-1 block text-sm text-muted">{nbsp(c.fact[en ? 3 : 1])}</span>
+        </p>
+        {loading ? <Skeleton className="h-24 w-16 sm:h-36 sm:w-24" /> : book && <Cover book={book} />}
+      </div>
       <div className="min-w-0 sm:col-start-1">
         <button type="button" aria-expanded={open} aria-controls={panel} onClick={onToggle} className="inline-flex items-center gap-1.5 text-sm font-semibold text-link hover:underline">
           {open ? t('Replier', 'Close') : t('Comment, limites et sources', 'How, limits and sources')}
@@ -229,18 +238,75 @@ function Case({ c, open, onToggle, talk, book }) {
                 ))}
               </ul>
             </div>
-            {(talk || book) && (
-              <ul className="flex flex-col gap-2 text-sm font-semibold text-link">
-                {talk && <li><a href={pageUrl(talk.url)} className="inline-flex items-center gap-1.5 hover:underline"><Icon name="nodes" size={16} />{t('En discuter', 'Discuss it')}{t(' : ', ': ')}{nbsp(talk.title)}</a></li>}
-                {book && <li>{book.url
-                  ? <a href={book.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:underline"><Icon name="book" size={16} />{t('Le lire', 'Read it')}{t(' : ', ': ')}{book.title}</a>
-                  : <Link to={to('/librairie')} className="inline-flex items-center gap-1.5 hover:underline"><Icon name="book" size={16} />{book.title}</Link>}</li>}
-              </ul>
-            )}
+            {talk && <p className="text-sm font-semibold text-link"><a href={pageUrl(talk.url)} className="inline-flex items-center gap-1.5 hover:underline"><Icon name="nodes" size={16} />{t('En discuter', 'Discuss it')}{t(' : ', ': ')}{nbsp(talk.title)}</a></p>}
           </div>
         )}
       </div>
     </article>
+  );
+}
+
+/** « Et chez soi ? »: the examples are the past and elsewhere, this is what a neighbourhood can start now. */
+function Secession({ talk, book, loading }) {
+  const { en, t } = useLang();
+  const out = { target: '_blank', rel: 'noopener noreferrer' };
+  return (
+    <section id="secession" aria-labelledby="secession-title" className="mt-14 grid gap-8 sm:mt-20 lg:grid-cols-[17rem_1fr] lg:gap-16">
+      <div className="lg:sticky lg:top-28 lg:self-start">
+        <h2 id="secession-title" className="text-2xl font-bold sm:text-3xl">{t('Faire sécession, chez soi', 'Seceding, at home')}</h2>
+        <p className="mt-3 text-muted">{nbsp(t("Et si l'exemple suivant était votre quartier ?", 'What if the next example were your neighbourhood?'))}</p>
+        <div className="mt-6">{loading ? <Skeleton className="h-24 w-16 sm:h-36 sm:w-24" /> : book && <Cover book={book} />}</div>
+      </div>
+      <div className="min-w-0">
+        <p className="text-lg leading-relaxed">{nbsp(t("Stéphane Geyres habite un lotissement d'environ 280 maisons, en région parisienne. Des propriétaires, un règlement que chacun a accepté, une association pour gérer l'ensemble : l'essentiel d'une petite communauté libre est déjà là. Depuis juin 2025, ses Lettres de Libéralie racontent comment la mener, sans violence, jusqu'à la sécession.",
+          'Stéphane Geyres lives on an estate of some 280 houses, near Paris. Owners, rules that everyone accepted, an association to run the whole: most of a small free community is already there. Since June 2025, his Lettres de Libéralie (in French) have told how to lead it, without violence, to secession.'))}</p>
+        <ol className="mt-8 divide-y divide-line border-y border-line">
+          {SECESSION.steps.map((s, i) => (
+            <li key={s.url} className="grid grid-cols-[2rem_1fr] gap-x-3 py-5">
+              <span aria-hidden="true" className="font-display text-xl font-bold tabular-nums text-accent">{i + 1}</span>
+              <div className="min-w-0">
+                <h3 className="text-xl font-semibold">{t(...s.title)}</h3>
+                <p className="mt-1.5 leading-relaxed text-muted">{nbsp(t(...s.text))}</p>
+                <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                  <a href={s.url} {...out} className="inline-flex items-center gap-1.5 font-semibold text-link hover:underline">{t("Lire l'article : ", 'Read the article: ')}{s.article} <Icon name="external" size={14} /></a>
+                  {s.paid && <span className="inline-flex items-center gap-1 text-muted"><Icon name="lock" size={14} />{t('pour les abonnés payants', 'for paying subscribers')}</span>}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-6 space-y-4 leading-relaxed">
+          <div>
+            <h3 className="font-semibold">{t('Limites', 'Limits')}</h3>
+            <p className="mt-1 text-muted">{nbsp(t("Le projet débute. En France, aucune loi ne permet à un quartier de se séparer de l'État : ", 'The project is just starting. In France, no law lets a neighbourhood part from the state: '))}<a href={SECESSION.law} {...out} className="underline decoration-line-strong underline-offset-2 hover:text-link">{t('la Constitution', 'the Constitution')}</a>{nbsp(t(" déclare la République « indivisible ». D'où cette méthode : gagner d'abord en autonomie, et être nombreux à le faire.", ' declares the Republic "indivisible". Hence this method: first gain autonomy, and be many to do so.'))}</p>
+          </div>
+          <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-link">
+            {talk && <a href={pageUrl(talk.url)} className="inline-flex items-center gap-1.5 hover:underline"><Icon name="nodes" size={16} />{t('En discuter : ', 'Discuss it: ')}{nbsp(talk.title)}</a>}
+            <a href={SECESSION.poem} {...out} className="inline-flex items-center gap-1.5 hover:underline"><Icon name="quote" size={16} />{t('En poésie : « La Sécession danse », de Virginie', 'As a poem: "La Sécession danse", by Virginie')}{en ? ' (in French)' : ''}</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The book to read on the subject: its cover, with the title beside it on a phone and under it otherwise. */
+function Cover({ book }) {
+  const { en, t } = useLang();
+  const Tag = book.url ? 'a' : 'div';
+  return (
+    <Tag {...(book.url ? { href: book.url, target: '_blank', rel: 'noopener noreferrer' } : {})} className="group flex items-start gap-4 sm:flex-col sm:gap-2.5">
+      <span className="block w-16 shrink-0 sm:w-24">
+        {book.cover
+          ? <img src={assetUrl(book.cover)} alt="" loading="lazy" decoding="async" className="w-full rounded shadow-md ring-1 ring-line" />
+          : <span className="block aspect-[2/3] w-full overflow-hidden text-[0.5rem] [&_*]:!text-[0.5rem] [&>span]:!p-1.5"><CoverText book={book} /></span>}
+      </span>
+      <span className="min-w-0 text-sm leading-snug">
+        <span className="block text-muted">{t('À lire', 'To read')}{!en && book.lang === 'en' ? ' (en anglais)' : ''}</span>
+        <span className="mt-0.5 block font-semibold group-hover:text-link">{nbsp(book.title)}</span>
+        <span className="mt-0.5 block text-muted">{book.author}</span>
+      </span>
+    </Tag>
   );
 }
 
