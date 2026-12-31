@@ -34,7 +34,7 @@ const PATHS = [
     id: 'sceptique', icon: 'ban',
     title: ['Sceptique', 'Sceptical'],
     pick: ["Sans l'État, ça ne marcherait pas.", 'Without the state, it would not work.'],
-    lead: ["C'est l'objection la plus répandue, et elle mérite mieux qu'un slogan. Commencez par les faits, puis essayez de nous contredire.", 'It is the most common objection, and it deserves better than a slogan. Start with the facts, then try to prove us wrong.'],
+    lead: ["« Sans l'État, ça ne marcherait pas » : c'est la réaction la plus répandue, et la plus naturelle, puisque nous avons tous grandi avec lui. Commencez par les faits, puis découvrez nos principes, à votre rythme.", '"Without the state, it would not work": it is the most common reaction, and the most natural one, since we all grew up with the state. Start with the facts, then discover our principles, at your own pace.'],
     first: {
       title: ['Regardez les faits', 'Look at the facts'],
       links: [
