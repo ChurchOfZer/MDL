@@ -55,7 +55,7 @@ function ManifestoInEnglish() {
 export default function Home() {
   useTitle('');
   const { lang, en, t, to } = useLang();
-  const { user, settings } = useSession();
+  const { user } = useSession();
   const posts = useLoad(() => api(`/posts${en ? '?lang=en' : ''}`).then((d) => d.posts.filter((p) => p.published).slice(0, 3)), [en]);
 
   return (
@@ -73,18 +73,19 @@ export default function Home() {
             </p>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">
               {en
-                ? <>Find out where you stand in 64 questions with the <Go to="/QuizLiberal/en/" site>Quiz</Go>, put your objections to the test in the <Go to="/conversations">Conversations</Go>, and see in <Go to="/Naufrages/en/" site>Shipwrecks</Go> what politics has cost 197 countries since 1974.</>
-                : <>Situez-vous en 64 questions avec le <Go to="/QuizLiberal/" site>Quiz</Go>, mettez vos objections à l'épreuve dans les <Go to="/conversations">Conversations</Go>, et mesurez dans <Go to="/Naufrages/" site>Naufrages</Go> ce que la politique a coûté à 197 pays depuis 1974.</>}
+                ? <>Find out where you stand in 64 questions with the <Go to="/QuizLiberal/en/" site>Quiz</Go>, put your objections to the test in the <Go to="/conversations">Conversations</Go>, see in <Go to="/Naufrages/en/" site>Shipwrecks</Go> what politics has cost 197 countries since 1974, and in <Go to="/Guerre/en/" site>Wars</Go> what states have destroyed since 1945.</>
+                : <>Situez-vous en 64 questions avec le <Go to="/QuizLiberal/" site>Quiz</Go>, mettez vos objections à l'épreuve dans les <Go to="/conversations">Conversations</Go>, mesurez dans <Go to="/Naufrages/" site>Naufrages</Go> ce que la politique a coûté à 197 pays depuis 1974, et dans <Go to="/Guerre/" site>Guerres</Go> ce que les États ont détruit depuis 1945.</>}
             </p>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">
               {en
-                ? <>To go further: the articles of the <Go to="/blog">Blog</Go>, {settings.wiki_open && <>the <Go to="/wiki">Wiki</Go> (in French), </>}the classics of the <Go to="/librairie">Library</Go>, the <Go to="/memes">Free Memes</Go> to share, our <Go to="/liens">Links</Go> and the <Go to="/boutique">Shop</Go>.</>
-                : <>Pour aller plus loin : les articles du <Go to="/blog">Blog</Go>, {settings.wiki_open && <>le <Go to="/wiki">Wiki</Go>, </>}les classiques de la <Go to="/librairie">Librairie</Go>, les <Go to="/memes">Mèmes Libres</Go> à partager, nos <Go to="/liens">Liens</Go> et la <Go to="/boutique">Boutique</Go>.</>}
+                ? <>To go further: the articles of the <Go to="/blog">Blog</Go>, the classics of the <Go to="/librairie">Library</Go>, the <Go to="/memes">Free Memes</Go> to share, our <Go to="/liens">Links</Go> and the <Go to="/boutique">Shop</Go>.</>
+                : <>Pour aller plus loin : les articles du <Go to="/blog">Blog</Go>, les classiques de la <Go to="/librairie">Librairie</Go>, les <Go to="/memes">Mèmes Libres</Go> à partager, nos <Go to="/liens">Liens</Go> et la <Go to="/boutique">Boutique</Go>.</>}
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               {user
                 ? <Button variant="accent" size="lg" to="/espace" iconRight="arrow-right">{t('Mon espace', 'My space')}</Button>
                 : <Button variant="accent" size="lg" to="/adherer" iconRight="arrow-right">{t('Adhérer au mouvement', 'Join the movement')}</Button>}
+              <Link to={to('/commencer')} className="btn btn-on-dark btn-lg">{t('Par où commencer\u00A0?', 'Where to start')}</Link>
               <a href="#manifeste" className="btn btn-on-dark btn-lg">{t('Lire le manifeste', 'Read the manifesto')}</a>
             </div>
             <Share path={en ? 'en' : ''} title={t('Mouvement des Libertariens : le phare des libertariens francophones', 'Mouvement des Libertariens: the beacon of French-speaking libertarians')} className="mt-8 text-white/75" />

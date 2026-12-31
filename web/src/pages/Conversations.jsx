@@ -10,9 +10,9 @@ import { Share } from '../components/Share.jsx';
 import { AskAI, ASK_ID } from '../components/AskAI.jsx';
 
 // French puts a space before these signs, English has none.
-const nbsp = (s) => s.replace(/ ([?!:;=»])/g, '\u00A0$1').replace(/« /g, '«\u00A0');
+export const nbsp = (s) => s.replace(/ ([?!:;=»])/g, '\u00A0$1').replace(/« /g, '«\u00A0');
 // The page of a conversation is written by the API, not by this app: plain links, not router links.
-const pageUrl = (url) => (url.startsWith('/conversations/') ? import.meta.env.BASE_URL + url.slice(1) : url);
+export const pageUrl = (url) => (url.startsWith('/conversations/') ? import.meta.env.BASE_URL + url.slice(1) : url);
 
 const byTitle = (lang) => (a, b) => a.title.localeCompare(b.title, lang);
 const byDate = (lang) => (a, b) => b.published_at.localeCompare(a.published_at) || byTitle(lang)(a, b);

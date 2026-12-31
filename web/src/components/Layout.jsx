@@ -201,6 +201,7 @@ function Footer() {
           </div>
         </div>
         <nav className="grid grid-cols-2 gap-x-10 gap-y-2 text-sm" aria-label={t('Pied de page', 'Footer')}>
+          <Link to={to('/commencer')} className="text-muted hover:text-ink">{t('Par où commencer\u00A0?', 'Where to start')}</Link>
           <Link to={to('/conversations')} className="text-muted hover:text-ink">Conversations</Link>
           <Link to={to('/blog')} className="text-muted hover:text-ink">Blog</Link>
           <Link to="/membres" className="text-muted hover:text-ink">{t('Membres', 'Members')}</Link>
