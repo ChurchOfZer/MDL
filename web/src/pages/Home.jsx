@@ -82,11 +82,11 @@ export default function Home() {
                 : <>Pour aller plus loin : les articles du <Go to="/blog">Blog</Go>, les classiques de la <Go to="/librairie">Librairie</Go>, les <Go to="/memes">Mèmes Libres</Go> à partager, nos <Go to="/liens">Liens</Go> et la <Go to="/boutique">Boutique</Go>.</>}
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              {user
-                ? <Button variant="accent" size="lg" to="/espace" iconRight="arrow-right">{t('Mon espace', 'My space')}</Button>
-                : <Button variant="accent" size="lg" to="/adherer" iconRight="arrow-right">{t('Adhérer au mouvement', 'Join the movement')}</Button>}
-              <Link to={to('/commencer')} className="btn btn-on-dark btn-lg">{t('Par où commencer\u00A0?', 'Where to start')}</Link>
+              <Button variant="accent" size="lg" to={to('/commencer')} iconRight="arrow-right">{t('Par où commencer\u00A0?', 'Where to start')}</Button>
               <a href="#manifeste" className="btn btn-on-dark btn-lg">{t('Lire le manifeste', 'Read the manifesto')}</a>
+              {user
+                ? <Button variant="on-dark" size="lg" to="/espace">{t('Mon espace', 'My space')}</Button>
+                : <Button variant="on-dark" size="lg" to="/adherer">{t('Adhérer au mouvement', 'Join the movement')}</Button>}
             </div>
             <Share path={en ? 'en' : ''} title={t('Mouvement des Libertariens : le phare des libertariens francophones', 'Mouvement des Libertariens: the beacon of French-speaking libertarians')} className="mt-8 text-white/75" />
           </div>
