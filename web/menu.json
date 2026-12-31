@@ -5,6 +5,7 @@
   { "href": "/conversations", "label": "Conversations", "en": { "href": "/en/conversations", "label": "Conversations" } },
   { "href": "/Naufrages/", "label": "Naufrages", "site": true, "en": { "href": "/Naufrages/en/", "label": "Shipwrecks" } },
   { "href": "/Guerre/", "label": "Guerres", "site": true, "en": { "href": "/Guerre/en/", "label": "Wars" } },
+  { "href": "/civilisation", "label": "Civilisation", "en": { "href": "/en/civilisation", "label": "Civilization" } },
   { "href": "/librairie", "label": "Librairie", "en": { "href": "/en/librairie", "label": "Library" } },
   { "href": "/wiki", "label": "Wiki", "only": "wiki", "en": { "label": "Wiki" } },
   { "href": "/memes", "label": "Mèmes\u00a0Libres", "en": { "href": "/en/memes", "label": "Free\u00a0Memes" } },

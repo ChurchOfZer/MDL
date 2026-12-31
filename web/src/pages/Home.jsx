@@ -73,8 +73,8 @@ export default function Home() {
             </p>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">
               {en
-                ? <>Find out where you stand in 64 questions with the <Go to="/QuizLiberal/en/" site>Quiz</Go>, put your objections to the test in the <Go to="/conversations">Conversations</Go>, see in <Go to="/Naufrages/en/" site>Shipwrecks</Go> what politics has cost 197 countries since 1974, and in <Go to="/Guerre/en/" site>Wars</Go> what states have destroyed since 1945.</>
-                : <>Situez-vous en 64 questions avec le <Go to="/QuizLiberal/" site>Quiz</Go>, mettez vos objections à l'épreuve dans les <Go to="/conversations">Conversations</Go>, mesurez dans <Go to="/Naufrages/" site>Naufrages</Go> ce que la politique a coûté à 197 pays depuis 1974, et dans <Go to="/Guerre/" site>Guerres</Go> ce que les États ont détruit depuis 1945.</>}
+                ? <>Find out where you stand in 64 questions with the <Go to="/QuizLiberal/en/" site>Quiz</Go>, put your objections to the test in the <Go to="/conversations">Conversations</Go>, see in <Go to="/Naufrages/en/" site>Shipwrecks</Go> what politics has cost 197 countries since 1974 and in <Go to="/Guerre/en/" site>Wars</Go> what states have destroyed since 1945, then discover in <Go to="/civilisation">Civilization</Go> what people build without them.</>
+                : <>Situez-vous en 64 questions avec le <Go to="/QuizLiberal/" site>Quiz</Go>, mettez vos objections à l'épreuve dans les <Go to="/conversations">Conversations</Go>, mesurez dans <Go to="/Naufrages/" site>Naufrages</Go> ce que la politique a coûté à 197 pays depuis 1974 et dans <Go to="/Guerre/" site>Guerres</Go> ce que les États ont détruit depuis 1945, puis découvrez dans <Go to="/civilisation">Civilisation</Go> ce que les hommes bâtissent sans eux.</>}
             </p>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">
               {en

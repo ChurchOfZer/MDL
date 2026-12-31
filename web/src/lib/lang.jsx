@@ -9,7 +9,7 @@ import { useLocation } from 'react-router';
  */
 const KEY = 'mdl-langue';
 // The pages with an English version. The names must match the rules in public/.htaccess.
-const PAIRED = /^\/(blog(\/[^/]+)?|commencer|conversations|librairie|memes|liens|boutique)?\/?$/;
+const PAIRED = /^\/(blog(\/[^/]+)?|civilisation|commencer|conversations|librairie|memes|liens|boutique)?\/?$/;
 
 const FRENCH_ONLY = /^\/(gestion|questionnaire|espace)(\/|$)/;
 

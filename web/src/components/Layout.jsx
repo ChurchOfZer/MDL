@@ -74,7 +74,7 @@ function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80" style={{ top: 'env(safe-area-inset-top, 0px)' }}>
-      <div className="page flex h-16 max-w-[82rem] items-center gap-3">
+      <div className="page flex h-16 max-w-[85rem] items-center gap-3">
         <Link to={to('/')} className="flex shrink-0 items-center gap-2.5" aria-label={t('Mouvement des Libertariens, accueil', 'Mouvement des Libertariens, home page')}>
           <Mark size={36} levels={{ DN: 'SA', EA: 'SA' }} label="Mouvement des Libertariens" />
           <span className="hidden font-display text-[15px] font-bold leading-tight whitespace-nowrap min-[400px]:block">Mouvement<br className="sm:hidden nav:inline" /> des Libertariens</span>
@@ -203,6 +203,7 @@ function Footer() {
         <nav className="grid grid-cols-2 gap-x-10 gap-y-2 text-sm" aria-label={t('Pied de page', 'Footer')}>
           <Link to={to('/commencer')} className="text-muted hover:text-ink">{t('Par où commencer\u00A0?', 'Where to start')}</Link>
           <Link to={to('/conversations')} className="text-muted hover:text-ink">Conversations</Link>
+          <Link to={to('/civilisation')} className="text-muted hover:text-ink">{t('Civilisation', 'Civilization')}</Link>
           <Link to={to('/blog')} className="text-muted hover:text-ink">Blog</Link>
           <Link to="/membres" className="text-muted hover:text-ink">{t('Membres', 'Members')}</Link>
           {settings.wiki_open && <Link to="/wiki" className="text-muted hover:text-ink">Wiki</Link>}

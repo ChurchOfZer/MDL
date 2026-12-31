@@ -41,6 +41,7 @@ const WikiAdmin = lazy(() => import('./pages/admin/WikiAdmin.jsx'));
 const WikiEditor = lazy(() => import('./pages/admin/WikiEditor.jsx'));
 const Memes = lazy(() => import('./pages/Memes.jsx'));
 const Start = lazy(() => import('./pages/Start.jsx'));
+const Civilisation = lazy(() => import('./pages/Civilisation.jsx'));
 const Contact = lazy(() => import('./pages/Contact.jsx'));
 const Library = lazy(() => import('./pages/Library.jsx'));
 const LibraryAdmin = lazy(() => import('./pages/admin/LibraryAdmin.jsx'));
@@ -66,6 +67,7 @@ createRoot(document.getElementById('root')).render(
             <Route element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="commencer" element={<Start />} />
+              <Route path="civilisation" element={<Civilisation />} />
               <Route path="conversations" element={<Conversations />} />
               <Route path="librairie" element={<Library />} />
               <Route path="blog" element={<BlogList />} />
@@ -76,6 +78,7 @@ createRoot(document.getElementById('root')).render(
               <Route path="en">
                 <Route index element={<Home />} />
                 <Route path="commencer" element={<Start />} />
+                <Route path="civilisation" element={<Civilisation />} />
                 <Route path="conversations" element={<Conversations />} />
                 <Route path="librairie" element={<Library />} />
                 <Route path="blog" element={<BlogList />} />

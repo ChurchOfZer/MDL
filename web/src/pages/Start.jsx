@@ -40,6 +40,7 @@ const PATHS = [
       links: [
         { title: ['Naufrages', 'Shipwrecks'], href: ['/Naufrages/', '/Naufrages/en/'], text: ['Dette, impôts, normes, inflation : 197 pays, année par année, depuis 1974.', 'Debt, taxes, regulations, inflation: 197 countries, year by year, since 1974.'] },
         { title: ['Guerres', 'Wars'], href: ['/Guerre/', '/Guerre/en/'], text: ["Morts, villes détruites, dépenses, et croissance de l'État, depuis 1945.", 'Deaths, destroyed cities, spending, and the growth of the state, since 1945.'] },
+        { title: ['Civilisation', 'Civilization'], href: ['/civilisation', '/en/civilisation'], text: ["Des lois, des écoles, des routes, des secours sans l'État : 26 exemples, avec leurs limites.", 'Laws, schools, roads and rescue without the state: 26 examples, with their limits.'] },
       ],
     },
     talks: ['regalien-monopole', 'contrat-social-esclavage'],
@@ -116,7 +117,7 @@ function Path({ path, flows, books }) {
     {
       title: t(...first.title),
       body: (
-        <ul className={`grid gap-4 ${first.links.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+        <ul className={`grid gap-4 ${first.links.length > 1 ? 'sm:grid-cols-2 [&>li:nth-child(3)]:sm:col-span-2' : ''}`}>
           {first.links.map((l) => <li key={l.href[0]} className="flex"><Tile href={t(...l.href)} title={t(...l.title)} text={t(...l.text)} /></li>)}
         </ul>
       ),
@@ -190,7 +191,7 @@ function Tile({ href, title, text, note }) {
   );
 }
 
-function Book({ book, why }) {
+export function Book({ book, why }) {
   const { t } = useLang();
   const content = (
     <>
