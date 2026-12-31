@@ -3,7 +3,7 @@
 export const SECTIONS = {
   liens: {
     title: ['Liens', 'Links'], eyebrow: ['Ressources', 'Resources'], icon: 'link', manage: 'Gérer les liens',
-    intro: ["Une sélection de sites pour approfondir le droit naturel et l'économie autrichienne.", 'A selection of sites to go deeper into natural law and Austrian economics. Most of them are in French.'],
+    intro: ["Une sélection de sites pour approfondir le droit naturel, l'économie autrichienne et tout simplement la vie civilisée.", 'A selection of sites to go deeper into natural law, Austrian economics and, quite simply, civilised life. Most of them are in French.'],
     empty: ["Aucun lien pour l'instant", 'No link yet'],
   },
   boutique: {

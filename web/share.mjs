@@ -16,7 +16,7 @@ export const PAGES = {
   blog: { eyebrow: 'Articles', title: 'Blog', text: 'Analyses, lectures et nouvelles du mouvement.' },
   wiki: { eyebrow: 'Ressources', title: 'Wiki', text: 'Les notions clés de la pensée libertarienne, reliées entre elles.' },
   memes: { eyebrow: 'Galerie', title: 'Mèmes Libres', text: 'Des images à partager sans modération pour faire circuler les idées de liberté.' },
-  liens: { eyebrow: 'Ressources', title: 'Liens', text: 'Une sélection de sites pour approfondir le droit naturel et l’économie autrichienne.' },
+  liens: { eyebrow: 'Ressources', title: 'Liens', text: 'Une sélection de sites pour approfondir le droit naturel, l’économie autrichienne et tout simplement la vie civilisée.' },
   boutique: { eyebrow: 'À offrir, à porter, à lire', title: 'Boutique', text: 'Livres, magazine et objets pour faire circuler les idées de liberté.' },
   membres: { eyebrow: 'Annuaire', title: 'Membres', text: 'Les membres qui ont choisi de rendre leur profil public, avec leur niveau dans chaque domaine.' },
   questionnaire: { eyebrow: 'Certification', title: 'Questionnaires', text: 'Deux domaines, deux niveaux : Droit Naturel et École Autrichienne.' },
@@ -30,7 +30,7 @@ export const PAGES_EN = {
   librairie: { eyebrow: 'To read', title: 'Library', text: 'Classics and food for thought, in French and in English.' },
   blog: { eyebrow: 'Articles', title: 'Blog', text: 'Analysis, readings and news of the movement.' },
   memes: { eyebrow: 'Gallery', title: 'Free Memes', text: 'Images to share without moderation, to spread the ideas of liberty.' },
-  liens: { eyebrow: 'Resources', title: 'Links', text: 'A selection of sites to go deeper into natural law and Austrian economics.' },
+  liens: { eyebrow: 'Resources', title: 'Links', text: 'A selection of sites to go deeper into natural law, Austrian economics and, quite simply, civilised life.' },
   boutique: { eyebrow: 'To give, to wear, to read', title: 'Shop', text: 'Books, a magazine and items to spread the ideas of liberty.' },
 };
 /** The name of the files of an English page: 'accueil' → 'en', 'blog' → 'en-blog'. */
