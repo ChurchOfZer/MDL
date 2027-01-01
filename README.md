@@ -124,12 +124,12 @@ From this folder:
 powershell -ExecutionPolicy Bypass -File deploy.ps1 -SshHost ssh.libertarien.net -SshUser u123-abc456 -RemoteDir www/libertarien.net/public_html -Key C:\path\to\private_key
 ```
 
-The script does four things:
+The script:
 - It builds the site.
 - It uploads the build.
 - It saves the previous version to `~/mdl-backups/<folder>-<date>.tar.gz`. Only the latest is kept: older ones are deleted once the new version is published.
-- It swaps in the new files.
-- It adds any new database columns (`api/cli/migrate.php`, which never deletes anything).
+- It unpacks the new version next to the site folder and adds any new database columns (`api/cli/migrate.php`, which never deletes anything). If this fails, the site stays as it was.
+- It swaps in the new files without any of them ever missing: a request made in between would get an error, which the cache of SiteGround would then serve to everyone for a few minutes.
 
 Your database, `uploads/`, `mdl-config.php` and `mdl-secrets.php` are left untouched. Run the same command for every later update.
 
