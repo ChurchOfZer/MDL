@@ -3,7 +3,8 @@
  *   from, to     years on the timeline; no `to`: still going on. `before`: it began long before the timeline does.
  *   fact         [French figure, what it counts, English figure, what it counts]
  *   what, how    what happened, and how it worked without the state
- *   limits       what an honest opponent would answer: shown in full, never left out
+ *   limits       what an honest opponent would answer: shown in full
+ *   model        instead of limits, for a plain business: what it sells and what it lives on
  *   sources      [label, address], each one text or [French, English]; no address: a page of a book
  *   book         a book of the Librairie to read on the subject, by number, or [on the French page, on the English one];
  *                or a book that is not in the Librairie, as an object like those of the API
@@ -313,9 +314,9 @@ export const CASES = [
       { name: 'CortisoL', note: ['Doom et grindcore, gratuit', 'Doom and grindcore, free'], cover: cortisol, url: 'https://cortisoldoom.bandcamp.com/' },
       { name: 'Porno Coma', note: ['Metal expérimental, gratuit ou prix libre', 'Experimental metal, free or name your price'], cover: pornoComa, url: 'https://pornocoma.bandcamp.com/' },
     ],
-    how: ["Entre celui qui joue et celui qui écoute, il ne reste qu'un site, qui se paie sur les ventes : 82 % en moyenne vont à l'artiste ou à son label. Offrir ses morceaux permet de se faire connaître, ou simplement de partager. Aucun comité ne décide de ce qui mérite d'exister.", 'Between those who play and those who listen, only a site remains, paid out of the sales: 82% on average goes to the artist or their label. Giving songs away is a way to become known, or simply to share. No committee decides what deserves to exist.'],
-    limits: ["Beaucoup d'artistes n'en vivent pas. Et un site peut changer de mains : Bandcamp a été vendu en 2022, puis en 2023, et la moitié environ de ses employés n'ont pas été repris.", 'Many artists do not make a living from it. And a site can change hands: Bandcamp was sold in 2022, then in 2023, and about half of its employees were not kept.'],
-    sources: [[['Bandcamp, présentation', 'Bandcamp, about'], 'https://bandcamp.com/about'], ['Wikipedia', `${WIKI}Bandcamp`]],
+    how: ["Offrir ses morceaux permet de se faire connaître, ou simplement de partager. Ceux qui aiment paient, et peuvent donner plus que le prix demandé. Aucun comité ne décide de ce qui mérite d'exister.", 'Giving songs away is a way to become known, or simply to share. Those who like them pay, and can give more than the asking price. No committee decides what deserves to exist.'],
+    model: ["Bandcamp est une entreprise commerciale. Elle rend un service d'intermédiaire entre celui qui joue et celui qui écoute, et vit de la commission qu'elle perçoit sur chaque vente : en général 15 % sur la musique numérique. Tous frais déduits, 82 % en moyenne vont à l'artiste ou à son label. Elle ne gagne de l'argent que si l'artiste en gagne. Chacun y trouve son compte, et personne n'est forcé d'y entrer ni d'y rester.", 'Bandcamp is a commercial company. It provides a service as an intermediary between those who play and those who listen, and lives on the commission it takes on each sale: generally 15% on digital music. After all fees, 82% on average goes to the artist or their label. It only makes money if the artist does. Everyone benefits, and nobody is forced to join or to stay.'],
+    sources: [[['Bandcamp, présentation', 'Bandcamp, about'], 'https://bandcamp.com/about'], [['Bandcamp, commissions', 'Bandcamp, fees'], 'https://get.bandcamp.help/en/articles/15263193-what-are-bandcamp-s-fees'], ['Wikipedia', `${WIKI}Bandcamp`]],
   },
 ];
 

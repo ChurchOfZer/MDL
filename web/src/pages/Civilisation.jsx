@@ -248,13 +248,14 @@ function Case({ c, open, onToggle, talk, book, loading }) {
       </div>
       <div className="min-w-0 sm:col-start-1">
         <button type="button" aria-expanded={open} aria-controls={panel} onClick={onToggle} className="inline-flex items-center gap-1.5 text-sm font-semibold text-link hover:underline">
-          {open ? t('Replier', 'Close') : t('Comment, limites et sources', 'How, limits and sources')}
+          {open ? t('Replier', 'Close') : c.model ? t('Comment, modèle et sources', 'How, model and sources') : t('Comment, limites et sources', 'How, limits and sources')}
           <Icon name="chevron-down" size={16} className={`transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
         </button>
         {open && (
           <div id={panel} className="mt-4 space-y-5 leading-relaxed">
             <Part title={t('Comment', 'How')}>{nbsp(t(...c.how))}</Part>
-            <Part title={t('Limites', 'Limits')}>{nbsp(t(...c.limits))}</Part>
+            {c.model && <Part title={t('Le modèle', 'The model')}>{nbsp(t(...c.model))}</Part>}
+            {c.limits && <Part title={t('Limites', 'Limits')}>{nbsp(t(...c.limits))}</Part>}
             <div className="text-sm">
               <h4 className="font-semibold">{t('Sources', 'Sources')}</h4>
               <ul className="mt-1 space-y-1 text-muted">
