@@ -40,13 +40,25 @@ i{position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradie
 <img src="data:image/webp;base64,${fs.readFileSync(path.join(here, 'src', 'assets', photo)).toString('base64')}"><b></b>
 <main><p class="e">${eyebrow}</p><h1>${title}</h1><p class="t">${over}</p></main><p class="s">${logo}libertarien.net</p><i></i>`;
 
+// With a picture to show whole (the home page): at its full height on the right, the title beside it.
+const wholeCard = ({ eyebrow, title, whole }) => `<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:D;src:url(${display});font-weight:200 800}@font-face{font-family:S;src:url(${sans})}
+*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;background:#080a08;color:#fff;font-family:S,"Segoe UI",sans-serif;position:relative;overflow:hidden;text-shadow:0 2px 12px #080a08}
+img{position:absolute;right:0;top:0;height:618px;mask-image:linear-gradient(90deg,transparent,#000 24%)}
+main{position:absolute;left:48px;top:52px;width:500px}.e{font-size:21px;letter-spacing:.07em;text-transform:uppercase;color:#ffb347;white-space:nowrap}
+h1{font:700 64px/1.05 D;letter-spacing:-.02em;margin:18px 0 0}
+.s{position:absolute;left:48px;bottom:42px;display:flex;align-items:center;gap:16px;font-size:28px}.s svg{width:64px;height:64px}
+i{position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(90deg,#ee4127,#f6911e,#ffde00)}</style>
+<img src="data:image/webp;base64,${fs.readFileSync(path.join(here, 'src', 'assets', whole)).toString('base64')}">
+<main><p class="e">${eyebrow}</p><h1>${title}</h1></main><p class="s">${logo}libertarien.net</p><i></i>`;
+
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mdl-share-'));
 fs.mkdirSync(out, { recursive: true });
 try {
   const all = [...Object.entries(PAGES), ...Object.entries(PAGES_EN).map(([page, p]) => [nameEn(page), p])], only = process.argv.slice(2);
   for (const [page, p] of all.filter(([page]) => !only.length || only.includes(page))) {
     const html = path.join(tmp, `${page}.html`), png = path.join(tmp, `${page}.png`), jpg = path.join(out, `${page}.jpg`);
-    fs.writeFileSync(html, (p.photo ? photoCard : card)({ ...p, eyebrow: p.eyebrow || NAME }));
+    fs.writeFileSync(html, (p.whole ? wholeCard : p.photo ? photoCard : card)({ ...p, eyebrow: p.eyebrow || NAME }));
     execFileSync(browser, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--force-device-scale-factor=1', `--user-data-dir=${path.join(tmp, 'profile')}`, '--window-size=1200,630', '--virtual-time-budget=3000', `--screenshot=${png}`, pathToFileURL(html).href], { stdio: 'ignore' });
     // .NET, part of Windows, turns the PNG into a lighter JPEG.
     execFileSync('powershell', ['-NoProfile', '-Command', `Add-Type -AssemblyName System.Drawing; $i=[Drawing.Image]::FromFile('${png}'); $c=[Drawing.Imaging.ImageCodecInfo]::GetImageEncoders()|?{$_.MimeType -eq 'image/jpeg'}; $p=New-Object Drawing.Imaging.EncoderParameters 1; $p.Param[0]=New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality),([long]90); $i.Save('${jpg}',$c,$p); "$($i.Width)x$($i.Height)"; $i.Dispose()`], { stdio: 'inherit' });

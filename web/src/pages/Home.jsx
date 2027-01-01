@@ -8,6 +8,8 @@ import { Mark } from '../components/Mark.jsx';
 import { Button } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { Share } from '../components/Share.jsx';
+import banner from '../assets/accueil.webp';
+import bannerEn from '../assets/accueil-en.webp';
 
 const STEPS = [
   { title: ['Candidature', 'Application'], text: ['Présentez-vous et dites ce qui vous amène. Un membre certifié peut aussi vous coopter.', 'Introduce yourself and say what brings you here. A certified member can also co-opt you.'], levels: { DN: 'beginner', EA: 'beginner' } },
@@ -60,44 +62,42 @@ export default function Home() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-brand text-white">
-        <div className="page grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.2fr_.8fr] lg:py-24">
-          <div>
-            <p className="eyebrow !text-white/55">{t('Mouvement des Libertariens · relancé en 2026', 'Mouvement des Libertariens · relaunched in 2026')}</p>
-            <h1 className="mt-5 text-[2.6rem] font-bold leading-[1.02] sm:text-6xl lg:text-[4.25rem]">
-              {t('Le phare des libertariens', 'The beacon of French-speaking')} <span className="bg-gradient-to-r from-flame-1 via-flame-2 to-flame-3 bg-clip-text text-transparent">{t('francophones.', 'libertarians.')}</span>
+      <header className="banner banner-home page-wide">
+        <img src={lang === 'en' ? bannerEn : banner} width="1232" height="928" alt="" fetchPriority="high" />
+        <div className="page py-12 sm:py-16">
+          <div className="lg:max-w-[36rem]">
+            <p className="eyebrow">{t('Mouvement des Libertariens · relancé en 2026', 'Mouvement des Libertariens · relaunched in 2026')}</p>
+            <h1 className="mt-5 font-bold leading-[1.02]">
+              {t('Le phare des libertariens', 'The beacon of French-speaking')} <span className="bg-gradient-to-r from-flame-1 via-flame-2 to-flame-3 bg-clip-text text-transparent [text-shadow:none]">{t('francophones.', 'libertarians.')}</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/85">
               {t('Un cadre clair et de référence pour la doctrine de la Liberté, héritée de Murray Rothbard, de Hans-Hermann Hoppe et d\'autres grands auteurs.',
                 'A clear framework of reference for the doctrine of Liberty, inherited from Murray Rothbard, Hans-Hermann Hoppe and other great authors.')}
             </p>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/85">
               {en
                 ? <>Find out where you stand in 64 questions with the <Go to="/QuizLiberal/en/" site>Quiz</Go>, put your objections to the test in the <Go to="/conversations">Conversations</Go>, see in <Go to="/Naufrages/en/" site>Shipwrecks</Go> what politics has cost 197 countries since 1974 and in <Go to="/Guerre/en/" site>Wars</Go> what states have destroyed since 1945, then discover in <Go to="/civilisation">Civilization</Go> what people build without them.</>
                 : <>Situez-vous en 64 questions avec le <Go to="/QuizLiberal/" site>Quiz</Go>, mettez vos objections à l'épreuve dans les <Go to="/conversations">Conversations</Go>, mesurez dans <Go to="/Naufrages/" site>Naufrages</Go> ce que la politique a coûté à 197 pays depuis 1974 et dans <Go to="/Guerre/" site>Guerres</Go> ce que les États ont détruit depuis 1945, puis découvrez dans <Go to="/civilisation">Civilisation</Go> ce que les hommes bâtissent sans eux.</>}
             </p>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/85">
               {en
                 ? <>To go further: the articles of the <Go to="/blog">Blog</Go>, the classics of the <Go to="/librairie">Library</Go>, the <Go to="/memes">Free Memes</Go> to share, our <Go to="/liens">Links</Go> and the <Go to="/boutique">Shop</Go>.</>
                 : <>Pour aller plus loin : les articles du <Go to="/blog">Blog</Go>, les classiques de la <Go to="/librairie">Librairie</Go>, les <Go to="/memes">Mèmes Libres</Go> à partager, nos <Go to="/liens">Liens</Go> et la <Go to="/boutique">Boutique</Go>.</>}
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="mt-9 flex flex-wrap gap-3 lg:w-max">
               <Button variant="accent" size="lg" to={to('/commencer')} iconRight="arrow-right">{t('Par où commencer\u00A0?', 'Where to start')}</Button>
               <a href="#manifeste" className="btn btn-on-dark btn-lg">{t('Lire le manifeste', 'Read the manifesto')}</a>
               {user
                 ? <Button variant="on-dark" size="lg" to="/espace">{t('Mon espace', 'My space')}</Button>
                 : <Button variant="on-dark" size="lg" to="/adherer">{t('Adhérer au mouvement', 'Join the movement')}</Button>}
             </div>
-            <Share path={en ? 'en' : ''} title={t('Mouvement des Libertariens : le phare des libertariens francophones', 'Mouvement des Libertariens: the beacon of French-speaking libertarians')} className="mt-8 text-white/75" />
-          </div>
-          <div className="flex justify-center lg:justify-end">
-            <Mark size={null} plate={false} ignite className="w-56 sm:w-72 lg:w-[23rem]" label={t('Insigne du Mouvement des Libertariens', 'Badge of the Mouvement des Libertariens')} />
+            <Share path={en ? 'en' : ''} title={t('Mouvement des Libertariens : le phare des libertariens francophones', 'Mouvement des Libertariens: the beacon of French-speaking libertarians')} className="mt-8" />
           </div>
         </div>
-        <div className="flame-rule" />
-      </section>
+      </header>
+      <div className="flame-rule" />
 
-      <section id="manifeste" className="page grid gap-10 py-16 sm:py-24 lg:grid-cols-[17rem_1fr] lg:gap-16">
+      <section id="manifeste" className="page page-wide grid gap-10 py-16 sm:py-24 lg:grid-cols-[17rem_1fr] lg:gap-16">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <p className="eyebrow">{t('Manifeste', 'Manifesto')}</p>
           <h2 className="mt-3 text-3xl font-bold sm:text-4xl">{t('Pourquoi un mouvement', 'Why a movement')}</h2>
@@ -109,7 +109,7 @@ export default function Home() {
       </section>
 
       <section className="border-y border-line bg-surface">
-        <div className="page py-16 sm:py-20">
+        <div className="page page-wide py-16 sm:py-20">
           <div className="max-w-2xl">
             <p className="eyebrow">{t('Le parcours', 'The path')}</p>
             <h2 className="mt-3 text-3xl font-bold sm:text-4xl">{t('De la candidature à la certification', 'From application to certification')}</h2>
@@ -132,7 +132,7 @@ export default function Home() {
       </section>
 
       {posts.data?.length > 0 && (
-        <section className="page py-16 sm:py-20">
+        <section className="page page-wide py-16 sm:py-20">
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="eyebrow">Blog</p>
@@ -157,7 +157,7 @@ export default function Home() {
       )}
 
       {!user && (
-        <section className="page pb-4">
+        <section className="page page-wide pb-4">
           <div className="flex flex-col items-start gap-6 rounded-2xl bg-brand px-6 py-10 text-white sm:flex-row sm:items-center sm:justify-between sm:px-10">
             <div>
               <h2 className="text-2xl font-bold sm:text-3xl">{t('Prêt à rejoindre le mouvement ?', 'Ready to join the movement?')}</h2>
