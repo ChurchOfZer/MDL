@@ -5,11 +5,21 @@
  *   what, how    what happened, and how it worked without the state
  *   limits       what an honest opponent would answer: shown in full, never left out
  *   sources      [label, address], each one text or [French, English]; no address: a page of a book
- *   book         a book of the Librairie to read on the subject, by number, or [on the French page, on the English one]
+ *   book         a book of the Librairie to read on the subject, by number, or [on the French page, on the English one];
+ *                or a book that is not in the Librairie, as an object like those of the API
  *   talk         identifier of the conversation
+ *   picks        things to go and see, shown with their picture: { name, note: [French, English], cover, url }
  */
+import cortisol from '../assets/cortisol.webp';
+import liberteParLeMarche from '../assets/liberte-par-le-marche.webp';
+import pornoComa from '../assets/porno-coma.webp';
+import tombworm from '../assets/tombworm.webp';
+
 const VOLUNTARY = 'The Voluntary City (Beito, Gordon, Tabarrok)';
 const WIKI = 'https://en.wikipedia.org/wiki/';
+
+/** « The Market for Liberty » in French. */
+const TANNEHILL_FR = { title: 'La Liberté par le Marché', author: 'Morris et Linda Tannehill, Éditions John Galt', lang: 'fr', cover: liberteParLeMarche, url: 'https://editions-johngalt.com/la-liberte-par-le-marche-morris-et-linda-tannehill/' };
 
 export const THEMES = [
   { id: 'vivre', title: ['Vivre sans maître', 'Living without a master'], lead: ["Des peuples entiers s'en sont passés, parfois pendant des siècles.", 'Whole peoples did without one, sometimes for centuries.'] },
@@ -31,6 +41,16 @@ export const CASES = [
     how: ["Des villages mobiles, des cultures faciles à cacher et difficiles à taxer, comme les tubercules, des chefs sans pouvoir durable. Celui que son chef opprimait partait plus haut.", 'Villages that could move, crops easy to hide and hard to tax, such as root crops, and chiefs with no lasting power. Anyone oppressed by a chief moved further up.'],
     limits: ["Certains de ces peuples razziaient des esclaves. La thèse de Scott reste discutée par d'autres spécialistes de la région.", 'Some of these peoples raided for slaves. Scott\'s thesis is still debated by other specialists of the region.'],
     sources: [['James C. Scott, The Art of Not Being Governed (Yale, 2009)', null]],
+  },
+  {
+    id: 'irlande', theme: 'vivre', from: 900, to: 1607, before: true, talk: 'regalien-monopole', book: 112,
+    title: ["L'Irlande médiévale", 'Medieval Ireland'],
+    where: ['Irlande', 'Ireland'], dates: ['Du VIIᵉ siècle au début du XVIIᵉ', '7th to early 17th century'],
+    fact: ['Mille ans', 'de droit dit par des juristes, sans police', 'A thousand years', 'of law stated by jurists, with no police'],
+    what: ["L'Irlande gaélique avait des dizaines de petits rois, mais aucun n'était souverain : la loi ne venait pas d'eux. Elle était l'affaire de juristes de métier, les brehons, qui l'ont mise par écrit dès le VIIᵉ siècle.", 'Gaelic Ireland had dozens of petty kings, but none was sovereign: the law did not come from them. It was the business of professional jurists, the brehons, who put it in writing from the 7th century on.'],
+    how: ["Ni police ni huissiers : des garants faisaient tenir parole. Chaque contrat avait les siens, qui devaient faire payer le débiteur, ou payer à sa place. Un tort se réparait par un dédommagement à la victime. Et le roi ne pouvait décider la guerre ou la paix qu'au nom de l'assemblée.", 'No police and no bailiffs: sureties made people keep their word. Each contract had its own, who had to make the debtor pay, or pay instead. A wrong was made good by compensating the victim. And the king could only decide on war or peace on behalf of the assembly.'],
+    limits: ["Une société de rangs : le dédommagement dépendait du statut de la victime, et l'esclavage y a duré jusque vers 1200. À partir de 1169, la conquête anglaise a imposé peu à peu sa propre loi, qui a supplanté celle des brehons au XVIIᵉ siècle.", 'A society of ranks: compensation depended on the status of the victim, and slavery lasted until about 1200. From 1169, the English conquest gradually imposed its own law, which replaced that of the brehons in the 17th century.'],
+    sources: [['Joseph Peden, Journal of Libertarian Studies, 1977', 'https://mises.org/journal-libertarian-studies/property-rights-celtic-irish-law'], [['Wikipedia, le droit', 'Wikipedia, the law'], `${WIKI}Early_Irish_law`], [['Wikipedia, la société', 'Wikipedia, the society'], `${WIKI}Gaelic_Ireland`]],
   },
   {
     id: 'islande', theme: 'vivre', from: 930, to: 1262, talk: 'regalien-monopole', book: 159,
@@ -93,7 +113,7 @@ export const CASES = [
     sources: [[['CCI, statistiques', 'ICC, statistics'], 'https://iccwbo.org/dispute-resolution/resources/icc-dispute-resolution-statistics/'], [['Convention de New York', 'New York Convention'], 'https://www.newyorkconvention.org/contracting-states'], [`Bruce Benson, ${VOLUNTARY}, ch. 6`, null]],
   },
   {
-    id: 'diamantaires', theme: 'justice', from: 1931, talk: 'argumentation-civilisation', book: 52,
+    id: 'diamantaires', theme: 'justice', from: 1931, talk: 'argumentation-civilisation', book: [TANNEHILL_FR, 52],
     title: ['Les diamantaires de New York', 'The diamond dealers of New York'],
     where: ['New York', 'New York'], dates: ['Depuis 1931', 'Since 1931'],
     fact: ["Une poignée de main", 'suffit à conclure une vente', 'A handshake', 'is enough to close a sale'],
@@ -281,6 +301,21 @@ export const CASES = [
     how: ["Chacun peut corriger, chacun peut annuler. Les règles sont écrites par ceux qui contribuent, et les dons suffisent à payer les serveurs.", 'Anyone can correct, anyone can undo. The rules are written by those who contribute, and donations pay for the servers.'],
     limits: ["Sur les sujets politiques, ses articles reflètent les opinions de ses contributeurs les plus assidus. À lire en vérifiant les sources, comme le reste.", 'On political subjects, its articles reflect the opinions of its most assiduous contributors. To be read while checking the sources, like everything else.'],
     sources: [[['Statistiques de Wikipédia', 'Wikipedia statistics'], ['https://fr.wikipedia.org/wiki/Sp%C3%A9cial:Statistiques', `${WIKI}Special:Statistics`]], ['Reason, « Wikipedia and Beyond », 2007', 'https://reason.com/2007/05/30/wikipedia-and-beyond/']],
+  },
+  {
+    id: 'musique', theme: 'commun', from: 2008, talk: 'propriete-intellectuelle', book: 109,
+    title: ['La musique indépendante', 'Independent music'],
+    where: ['En ligne', 'Online'], dates: ['Depuis 2008 pour Bandcamp', 'Since 2008 for Bandcamp'],
+    fact: ['1,87 Md $', 'versés par le public aux artistes et à leurs labels sur Bandcamp', 'US$1.87 bn', 'paid by fans to artists and their labels on Bandcamp'],
+    what: ["Créer n'attend ni subvention, ni quota, ni autorisation. Un groupe enregistre, met sa musique en ligne sur un site comme Bandcamp et fixe son prix. Souvent, il la donne, ou laisse chacun payer ce qu'il veut.", 'Creation waits for no subsidy, no quota and no permission. A band records, puts its music online on a site like Bandcamp and sets its price. Often, it gives the music away, or lets everyone pay what they want.'],
+    picks: [
+      { name: 'TombWorm', note: ['Death metal, prix libre', 'Death metal, name your price'], cover: tombworm, url: 'https://tombworm.bandcamp.com/' },
+      { name: 'CortisoL', note: ['Doom et grindcore, gratuit', 'Doom and grindcore, free'], cover: cortisol, url: 'https://cortisoldoom.bandcamp.com/' },
+      { name: 'Porno Coma', note: ['Metal expérimental, gratuit ou prix libre', 'Experimental metal, free or name your price'], cover: pornoComa, url: 'https://pornocoma.bandcamp.com/' },
+    ],
+    how: ["Entre celui qui joue et celui qui écoute, il ne reste qu'un site, qui se paie sur les ventes : 82 % en moyenne vont à l'artiste ou à son label. Offrir ses morceaux permet de se faire connaître, ou simplement de partager. Aucun comité ne décide de ce qui mérite d'exister.", 'Between those who play and those who listen, only a site remains, paid out of the sales: 82% on average goes to the artist or their label. Giving songs away is a way to become known, or simply to share. No committee decides what deserves to exist.'],
+    limits: ["Beaucoup d'artistes n'en vivent pas. Et un site peut changer de mains : Bandcamp a été vendu en 2022, puis en 2023, et la moitié environ de ses employés n'ont pas été repris.", 'Many artists do not make a living from it. And a site can change hands: Bandcamp was sold in 2022, then in 2023, and about half of its employees were not kept.'],
+    sources: [[['Bandcamp, présentation', 'Bandcamp, about'], 'https://bandcamp.com/about'], ['Wikipedia', `${WIKI}Bandcamp`]],
   },
 ];
 

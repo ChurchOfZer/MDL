@@ -33,6 +33,7 @@ export default function Civilisation() {
   const [open, setOpen] = useState(() => new Set());
   const flows = useLoad(() => api(`/flows${en ? '?lang=en' : ''}`).then((d) => d.flows), [en]);
   const books = useLoad(() => api('/books').then((d) => d.books), []);
+  const bookOf = (ref) => (typeof ref === 'object' ? ref : books.data?.find((b) => b.id === ref));
   const shown = CASES.filter((c) => when === 'all' || (when === 'now') === !c.to);
   const talkOf = (slug) => flows.data?.find((f) => f.slug === (en ? `${slug}-en` : slug));
 
@@ -113,7 +114,7 @@ export default function Civilisation() {
               {list.map((c) => (
                 <Case key={c.id} c={c} open={open.has(c.id)} onToggle={() => toggle(c.id)}
                   talk={talkOf(c.talk)} loading={books.loading}
-                  book={books.data?.find((b) => b.id === (Array.isArray(c.book) ? c.book[en ? 1 : 0] : c.book))} />
+                  book={bookOf(Array.isArray(c.book) ? c.book[en ? 1 : 0] : c.book)} />
               ))}
             </div>
           </section>
@@ -223,6 +224,20 @@ function Case({ c, open, onToggle, talk, book, loading }) {
         </p>
         <h3 id={`${c.id}-title`} className="mt-1.5 text-xl font-bold sm:text-2xl">{nbsp(t(...c.title))}</h3>
         <p className="mt-3 leading-relaxed">{nbsp(t(...c.what))}</p>
+        {c.picks && (
+          <ul className="mt-5 grid max-w-[34rem] grid-cols-3 gap-3 sm:gap-5">
+            {c.picks.map((p) => (
+              <li key={p.name} className="min-w-0">
+                <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block">
+                  <img src={p.cover} width="360" height="360" alt="" loading="lazy" decoding="async" className="w-full rounded-lg shadow-md ring-1 ring-line transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transition-none" />
+                  <span className="mt-2.5 block font-semibold leading-snug group-hover:text-link">{p.name}</span>
+                  <span className="mt-0.5 block text-sm leading-snug text-muted">{nbsp(t(...p.note))}</span>
+                  <span className="mt-1.5 flex items-center gap-1 text-sm font-semibold text-link">{t('Écouter', 'Listen')} <Icon name="external" size={14} /></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <div className="grid content-start gap-5 sm:row-span-2 xl:grid-cols-[11rem_9rem] xl:gap-6">
         <p className="self-start border-l-2 border-line-strong pl-4">
