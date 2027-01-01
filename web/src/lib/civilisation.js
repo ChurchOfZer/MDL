@@ -9,7 +9,7 @@
  *   book         a book of the Librairie to read on the subject, by number, or [on the French page, on the English one];
  *                or a book that is not in the Librairie, as an object like those of the API
  *   talk         identifier of the conversation
- *   picks        things to go and see, shown with their picture: { name, note: [French, English], cover, url }
+ *   picks        things to go and see, shown with their picture: { name, news: [French, English] (optional), note, cover, url }
  */
 import cortisol from '../assets/cortisol.webp';
 import liberteParLeMarche from '../assets/liberte-par-le-marche.webp';
@@ -310,7 +310,7 @@ export const CASES = [
     fact: ['1,87 Md $', 'versés par le public aux artistes et à leurs labels sur Bandcamp', 'US$1.87 bn', 'paid by fans to artists and their labels on Bandcamp'],
     what: ["Créer n'attend ni subvention, ni quota, ni autorisation. Un groupe enregistre, met sa musique en ligne sur un site comme Bandcamp et fixe son prix. Souvent, il la donne, ou laisse chacun payer ce qu'il veut.", 'Creation waits for no subsidy, no quota and no permission. A band records, puts its music online on a site like Bandcamp and sets its price. Often, it gives the music away, or lets everyone pay what they want.'],
     picks: [
-      { name: 'TombWorm', note: ['Death metal, prix libre', 'Death metal, name your price'], cover: tombworm, url: 'https://tombworm.bandcamp.com/' },
+      { name: 'TombWorm', news: ['Nouvel album : New Worm Order', 'New album: New Worm Order'], note: ['Death metal, prix libre', 'Death metal, name your price'], cover: tombworm, url: 'https://tombworm.bandcamp.com/album/new-worm-order-2' },
       { name: 'CortisoL', note: ['Doom et grindcore, gratuit', 'Doom and grindcore, free'], cover: cortisol, url: 'https://cortisoldoom.bandcamp.com/' },
       { name: 'Porno Coma', note: ['Metal expérimental, gratuit ou prix libre', 'Experimental metal, free or name your price'], cover: pornoComa, url: 'https://pornocoma.bandcamp.com/' },
     ],

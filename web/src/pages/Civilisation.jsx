@@ -231,6 +231,7 @@ function Case({ c, open, onToggle, talk, book, loading }) {
                 <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block">
                   <img src={p.cover} width="360" height="360" alt="" loading="lazy" decoding="async" className="w-full rounded-lg shadow-md ring-1 ring-line transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transition-none" />
                   <span className="mt-2.5 block font-semibold leading-snug group-hover:text-link">{p.name}</span>
+                  {p.news && <span className="mt-0.5 block text-sm font-semibold leading-snug">{nbsp(t(...p.news))}</span>}
                   <span className="mt-0.5 block text-sm leading-snug text-muted">{nbsp(t(...p.note))}</span>
                   <span className="mt-1.5 flex items-center gap-1 text-sm font-semibold text-link">{t('Écouter', 'Listen')} <Icon name="external" size={14} /></span>
                 </a>
