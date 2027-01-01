@@ -8,6 +8,7 @@ import { Button, Empty, LoadError, PageHeader, Skeleton, Tabs } from '../compone
 import { Icon } from '../components/Icon.jsx';
 import { Share } from '../components/Share.jsx';
 import { AskAI, ASK_ID } from '../components/AskAI.jsx';
+import banner from '../assets/conversations.webp';
 
 // French puts a space before these signs, English has none.
 export const nbsp = (s) => s.replace(/ ([?!:;=»])/g, '\u00A0$1').replace(/« /g, '«\u00A0');
@@ -33,15 +34,25 @@ export default function Conversations() {
   }, [data, query, sort, lang]);
 
   return (
-    <div className="page">
-      <PageHeader eyebrow={t('Conversations simulées', 'Simulated conversations')} title="Conversations" actions={user?.is_admin && <Button to="/gestion/conversations" variant="secondary" icon="edit">Gérer les conversations</Button>}>
-        {t('Une affirmation qui dérange, un aimable bot, et vos objections. À chaque réponse, la discussion prend un autre chemin. Rien de ce que vous répondez n’est envoyé.',
-          'An unsettling claim, a friendly bot, and your objections. With each answer, the discussion takes another path. Nothing you answer is sent.')}
-        {!error && data?.length !== 0 && (
-          <p className="mt-3"><a href={`#${ASK_ID}`} className="link inline-flex items-center gap-1.5 font-semibold">{t('Continuez la conversation avec votre IA', 'Carry on the conversation with your AI')} <Icon name="arrow-down" size={16} /></a></p>
-        )}
-        <Share path={to('/conversations').slice(1)} title={t('Les conversations du Mouvement des Libertariens', 'The conversations of the Mouvement des Libertariens')} className="mt-3" />
-      </PageHeader>
+    <>
+    <header className="banner">
+      <img src={banner} className="banner-conversations" width="1904" height="640" alt="" fetchPriority="high" />
+      <div className="page">
+        <div className="lg:max-w-[36rem]">
+          <PageHeader eyebrow={t('Conversations simulées', 'Simulated conversations')} title="Conversations">
+            {t('Une affirmation qui dérange, un aimable bot, et vos objections. À chaque réponse, la discussion prend un autre chemin. Rien de ce que vous répondez n’est envoyé.',
+              'An unsettling claim, a friendly bot, and your objections. With each answer, the discussion takes another path. Nothing you answer is sent.')}
+            {!error && data?.length !== 0 && (
+              <p className="mt-3"><a href={`#${ASK_ID}`} className="link inline-flex items-center gap-1.5 font-semibold">{t('Continuez la conversation avec votre IA', 'Carry on the conversation with your AI')} <Icon name="arrow-down" size={16} /></a></p>
+            )}
+            <Share path={to('/conversations').slice(1)} title={t('Les conversations du Mouvement des Libertariens', 'The conversations of the Mouvement des Libertariens')} className="mt-3" />
+            {user?.is_admin && <p className="mt-4"><Button to="/gestion/conversations" variant="secondary" icon="edit">Gérer les conversations</Button></p>}
+          </PageHeader>
+        </div>
+      </div>
+    </header>
+
+    <div className="page pt-10 sm:pt-14">
       {error && <LoadError error={error} onRetry={reload} />}
       {loading && <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"><Skeleton className="h-64" /><Skeleton className="h-64" /><Skeleton className="h-64" /></div>}
       {data?.length === 0 && <Empty icon="nodes" title={t('Aucune conversation pour l’instant', 'No conversation yet')} />}
@@ -70,6 +81,7 @@ export default function Conversations() {
       )}
       {data?.length > 0 && <AskAI className="mt-10" />}
     </div>
+    </>
   );
 }
 

@@ -28,10 +28,10 @@ i{position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradie
 <main><p class="e">${eyebrow}</p><h1>${title}</h1><p class="t">${text}</p></main><p class="s">libertarien.net</p><div class="l">${logo}</div><i></i>`;
 
 // With a photo: the picture fills the card, the title is over its darkened left side.
-const photoCard = ({ eyebrow, title, photo, over }) => `<!doctype html><meta charset="utf-8"><style>
+const photoCard = ({ eyebrow, title, photo, over, at = '28%' }) => `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:D;src:url(${display});font-weight:200 800}@font-face{font-family:S;src:url(${sans})}
 *{margin:0;box-sizing:border-box}body{width:1200px;height:630px;background:#080a08;color:#fff;font-family:S,"Segoe UI",sans-serif;position:relative;overflow:hidden;text-shadow:0 2px 12px #080a08}
-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:28% 50%}
+img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${at} 50%}
 b{position:absolute;inset:0;background:linear-gradient(rgba(8,10,8,.5),transparent 45%),linear-gradient(90deg,rgba(8,10,8,.82),rgba(8,10,8,.66) 32%,rgba(8,10,8,.08) 48%,transparent)}
 main{position:absolute;left:56px;top:48px;width:900px}.e{font-size:28px;letter-spacing:.08em;text-transform:uppercase;color:#ffb347}
 h1{font:700 128px/1 D;letter-spacing:-.02em;margin:14px 0 20px}.t{font-size:40px;line-height:1.25;width:520px;text-wrap:balance}
