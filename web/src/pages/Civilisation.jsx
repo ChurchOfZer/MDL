@@ -10,6 +10,7 @@ import { Share } from '../components/Share.jsx';
 import { nbsp, pageUrl } from './Conversations.jsx';
 import { CoverText } from './Library.jsx';
 import { Book } from './Start.jsx';
+import banner from '../assets/civilisation.webp';
 
 /*
  * « Civilisation »: the positive counterpart of Naufrages and Guerres. What people have built without a state, or in spite of
@@ -54,14 +55,22 @@ export default function Civilisation() {
   }, [books.loading]); // again once the covers are there: they move the page
 
   return (
-    <div className="page">
-      <PageHeader eyebrow={t('Paix et prospérité', 'Peace and prosperity')} title={t('Civilisation', 'Civilization')}>
-        <p>{nbsp(t("Naufrages et Guerres montrent ce que les États détruisent. Voici ce que les hommes bâtissent quand ils s'entendent librement, sans l'État : des lois, des secours, des écoles, des routes, des villes. Pas des paradis, des preuves. Il ne tient qu'à nous de poursuivre sur cette voie.",
-          'Shipwrecks and Wars show what states destroy. Here is what people build when they agree freely, without the state: laws, rescue, schools, roads, towns. Not paradises, but proof. It is up to us to carry on along this path.'))}</p>
-        <Share path={to('/civilisation').slice(1)} title={t('Civilisation : ce que les hommes bâtissent sans l\'État', 'Civilization: what people build without the state')} className="mt-3" />
-        <p className="mt-4"><a href="#secession" className="inline-flex items-center gap-1.5 font-semibold text-link hover:underline">{t('Et chez soi ? Faire sécession', 'And at home? Seceding')} <Icon name="arrow-down" size={16} /></a></p>
-      </PageHeader>
+    <>
+    <header className="banner">
+      <img src={banner} width="1904" height="640" alt="" fetchPriority="high" />
+      <div className="page">
+        <div className="lg:max-w-[36rem]">
+          <PageHeader eyebrow={t('Paix et prospérité', 'Peace and prosperity')} title={t('Civilisation', 'Civilization')}>
+            <p>{nbsp(t("Naufrages et Guerres montrent ce que les États détruisent. Voici ce que les hommes bâtissent quand ils s'entendent librement, sans l'État : des lois, des secours, des écoles, des routes, des villes. Pas des paradis, des preuves. Il ne tient qu'à nous de poursuivre sur cette voie.",
+              'Shipwrecks and Wars show what states destroy. Here is what people build when they agree freely, without the state: laws, rescue, schools, roads, towns. Not paradises, but proof. It is up to us to carry on along this path.'))}</p>
+            <Share path={to('/civilisation').slice(1)} title={t('Civilisation : ce que les hommes bâtissent sans l\'État', 'Civilization: what people build without the state')} className="mt-3" />
+            <p className="mt-4"><a href="#secession" className="inline-flex items-center gap-1.5 font-semibold text-link hover:underline">{t('Et chez soi ? Faire sécession', 'And at home? Seceding')} <Icon name="arrow-down" size={16} /></a></p>
+          </PageHeader>
+        </div>
+      </div>
+    </header>
 
+    <div className="page pt-10 sm:pt-14">
       <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
         {FIGURES.map((id) => {
           const c = CASES.find((x) => x.id === id);
@@ -154,6 +163,7 @@ export default function Civilisation() {
         <Button to="/contact" iconRight="arrow-right">{t('Le proposer', 'Suggest it')}</Button>
       </section>
     </div>
+    </>
   );
 }
 
