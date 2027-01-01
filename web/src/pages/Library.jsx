@@ -9,6 +9,7 @@ import { Button, Empty, LoadError, PageHeader, Skeleton, Tabs, Toggles } from '.
 import { Icon } from '../components/Icon.jsx';
 import { Share } from '../components/Share.jsx';
 import { Markdown } from '../components/Markdown.jsx';
+import banner from '../assets/librairie.webp';
 
 const LANGS = { fr: ['Français', 'French'], en: ['Anglais', 'English'] };
 // Free up to the limits shown in the tooltips (checked in December 2026).
@@ -16,7 +17,7 @@ const TRANSLATORS = [
   { label: ['Google Traduction', 'Google Translate'], url: ['https://translate.google.com/?sl=en&tl=fr&op=docs', 'https://translate.google.com/?sl=fr&tl=en&op=docs'], limits: ['PDF de 300 pages et 10 Mo au maximum', 'PDF of up to 300 pages and 10 MB'] },
   { label: ['DeepL', 'DeepL'], url: ['https://www.deepl.com/fr/translator/files', 'https://www.deepl.com/en/translator/files'], limits: ['Compte gratuit : 5 Mo et 100 000 caractères au maximum, environ 50 pages', 'Free account: up to 5 MB and 100,000 characters, about 50 pages'] },
 ];
-const GRID = 'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 md:grid-cols-4 lg:grid-cols-5';
+const GRID = 'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6';
 
 export default function Library() {
   const { en, t, to } = useLang();
@@ -47,14 +48,24 @@ export default function Library() {
   const fiction = shown.filter((b) => b.category === 'fiction');
 
   return (
-    <div className="page">
-      <PageHeader eyebrow={t('À lire', 'To read')} title={t('Librairie', 'Library')} actions={user?.is_admin && <Button to="/gestion/librairie" variant="secondary" icon="edit">Gérer les livres</Button>}>
-        {t('Des classiques et de quoi réfléchir, en français et en anglais.', 'Classics and food for thought, in French and in English.')}
-        <Share path={to('/librairie').slice(1)} title={t('La Librairie du Mouvement des Libertariens', 'The Library of the Mouvement des Libertariens')} className="mt-3" />
-      </PageHeader>
+    <>
+    <header className="banner page-wide">
+      <img src={banner} className="banner-library" width="1904" height="640" alt="" fetchPriority="high" />
+      <div className="page">
+        <div className="lg:max-w-[36rem]">
+          <PageHeader eyebrow={t('À lire', 'To read')} title={t('Librairie', 'Library')}>
+            {t('Des classiques et de quoi réfléchir, en français et en anglais.', 'Classics and food for thought, in French and in English.')}
+            <Share path={to('/librairie').slice(1)} title={t('La Librairie du Mouvement des Libertariens', 'The Library of the Mouvement des Libertariens')} className="mt-3" />
+            {user?.is_admin && <p className="mt-4"><Button to="/gestion/librairie" variant="secondary" icon="edit">Gérer les livres</Button></p>}
+          </PageHeader>
+        </div>
+      </div>
+    </header>
+
+    <div className="page page-wide pt-10 sm:pt-14">
       {error && <LoadError error={error} onRetry={reload} />}
-      {loading && !data && <div className={GRID}>{Array.from({ length: 10 }, (_, i) => <Skeleton key={i} className="aspect-[2/3]" />)}</div>}
-      {text('library_intro') && <Markdown source={text('library_intro')} className="mb-10 !text-base" />}
+      {loading && !data && <div className={GRID}>{Array.from({ length: 12 }, (_, i) => <Skeleton key={i} className="aspect-[2/3]" />)}</div>}
+      {text('library_intro') && <Markdown source={text('library_intro')} className="mb-10 !text-base lg:!max-w-none lg:columns-2 lg:gap-12 [&>*]:break-inside-avoid" />}
       {books?.length === 0 && <Empty icon="book" title={t('Aucun livre pour l\'instant', 'No book yet')} action={user?.is_admin && <Button to="/gestion/librairie" icon="plus">Ajouter un livre</Button>} />}
       {books?.length > 0 && (
         <>
@@ -98,6 +109,7 @@ export default function Library() {
         </section>
       )}
     </div>
+    </>
   );
 }
 
