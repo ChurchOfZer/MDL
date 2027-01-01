@@ -17,7 +17,7 @@ import banner from '../assets/civilisation.webp';
  * it. The cases are in src/lib/civilisation.js; the books and conversations come from the site, and just disappear if removed.
  */
 const ARTICLE = { path: '/blog/la-liberte-est-une-utopie-elle-n-a-historiquement-pas-existe-vraiment', title: ['« La liberté est une utopie » : vraiment ?', '"Liberty is a utopia": really?'] };
-const FIGURES = ['cospaia', 'secours-mutuel', 'sauveteurs', 'coproprietes'];
+const FIGURES = ['cospaia', 'secours-mutuel', 'sauveteurs', 'coproprietes', 'wikipedia'];
 const REASONS = [
   { title: ['La propriété', 'Property'], text: ["Ce qui est à quelqu'un est entretenu, et se négocie au lieu de se conquérir.", 'What belongs to someone is looked after, and is negotiated instead of conquered.'], talk: 'libertariens-ecologistes' },
   { title: ['Le contrat', 'Contract'], text: ["Des règles que l'on peut lire, signer, refuser, et quitter.", 'Rules that you can read, sign, refuse, and leave.'], talk: 'contrat-social-esclavage' },
@@ -56,7 +56,7 @@ export default function Civilisation() {
 
   return (
     <>
-    <header className="banner">
+    <header className="banner page-wide">
       <img src={banner} width="1904" height="640" alt="" fetchPriority="high" />
       <div className="page">
         <div className="lg:max-w-[36rem]">
@@ -70,14 +70,14 @@ export default function Civilisation() {
       </div>
     </header>
 
-    <div className="page pt-10 sm:pt-14">
-      <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
+    <div className="page page-wide pt-10 sm:pt-14">
+      <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-5">
         {FIGURES.map((id) => {
           const c = CASES.find((x) => x.id === id);
           return (
-            <li key={id} className="bg-surface">
+            <li key={id} className="bg-surface last:col-span-2 lg:last:col-span-1">
               <a href={`#${id}`} className="group block h-full p-5 sm:p-6">
-                <span className="block font-display text-2xl font-bold sm:text-3xl">{nbsp(c.fact[en ? 2 : 0])}</span>
+                <span className="block font-display text-2xl font-bold sm:text-3xl lg:text-2xl xl:text-3xl">{nbsp(c.fact[en ? 2 : 0])}</span>
                 <span className="mt-1.5 block text-sm text-muted">{nbsp(c.fact[en ? 3 : 1])}</span>
                 <span className="mt-3 block text-sm font-semibold text-link group-hover:underline">{t(...c.title)}</span>
               </a>
@@ -123,7 +123,7 @@ export default function Civilisation() {
       <section aria-labelledby="pourquoi" className="mt-14 rounded-2xl bg-brand p-6 text-white sm:mt-20 sm:p-10">
         <h2 id="pourquoi" className="text-2xl font-bold sm:text-3xl">{t('Pourquoi ça marche', 'Why it works')}</h2>
         <p className="mt-3 max-w-2xl text-white/75">{nbsp(t("Ces histoires n'ont ni la même époque ni le même continent. Elles reposent pourtant sur les quatre mêmes piliers.", 'These stories share neither era nor continent. Yet they rest on the same four pillars.'))}</p>
-        <ul className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+        <ul className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
           {REASONS.map((r) => {
             const talk = talkOf(r.talk);
             return (
@@ -148,7 +148,7 @@ export default function Civilisation() {
         {books.error ? <LoadError error={books.error} onRetry={books.reload} />
           : books.loading ? <div className="grid gap-6 sm:grid-cols-2"><Skeleton className="h-28" /><Skeleton className="h-28" /></div>
             : (
-              <ul className="grid gap-x-10 sm:grid-cols-2 [&>li]:!py-4">
+              <ul className="grid gap-x-10 sm:grid-cols-2 xl:grid-cols-3 [&>li]:!py-4">
                 {SHELF[en ? 1 : 0].map(([id, why]) => ({ why, book: books.data.find((b) => b.id === id) })).filter((x) => x.book)
                   .map(({ book, why }) => <Book key={book.id} book={book} why={why} />)}
               </ul>
@@ -215,7 +215,7 @@ function Case({ c, open, onToggle, talk, book, loading }) {
   const { en, t } = useLang();
   const panel = `${c.id}-detail`;
   return (
-    <article id={c.id} aria-labelledby={`${c.id}-title`} className="grid gap-x-8 gap-y-4 py-8 first:pt-0 last:pb-0 sm:grid-cols-[1fr_11rem] sm:grid-rows-[auto_1fr]">
+    <article id={c.id} aria-labelledby={`${c.id}-title`} className="grid gap-x-8 gap-y-4 py-8 first:pt-0 last:pb-0 sm:grid-cols-[1fr_11rem] sm:grid-rows-[auto_1fr] xl:grid-cols-[1fr_21.5rem]">
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
           <span className={`h-2.5 w-2.5 rounded-sm ${c.to ? 'bg-link' : 'bg-accent'}`} aria-hidden="true" />
@@ -224,8 +224,8 @@ function Case({ c, open, onToggle, talk, book, loading }) {
         <h3 id={`${c.id}-title`} className="mt-1.5 text-xl font-bold sm:text-2xl">{nbsp(t(...c.title))}</h3>
         <p className="mt-3 leading-relaxed">{nbsp(t(...c.what))}</p>
       </div>
-      <div className="space-y-5 sm:row-span-2">
-        <p className="border-l-2 border-line-strong pl-4">
+      <div className="grid content-start gap-5 sm:row-span-2 xl:grid-cols-[11rem_9rem] xl:gap-6">
+        <p className="self-start border-l-2 border-line-strong pl-4">
           <span className="block font-display text-2xl font-bold leading-tight">{nbsp(c.fact[en ? 2 : 0])}</span>
           <span className="mt-1 block text-sm text-muted">{nbsp(c.fact[en ? 3 : 1])}</span>
         </p>
@@ -268,33 +268,33 @@ function Secession({ talk, book, loading }) {
         <div className="mt-6">{loading ? <Skeleton className="h-24 w-16 sm:h-36 sm:w-24" /> : book && <Cover book={book} />}</div>
       </div>
       <div className="min-w-0">
-        <p className="text-lg leading-relaxed">{nbsp(t("Stéphane Geyres habite un lotissement d'environ 280 maisons, en région parisienne. Des propriétaires, un règlement que chacun a accepté, une association pour gérer l'ensemble : l'essentiel d'une petite communauté libre est déjà là. Depuis juin 2025, ses Lettres de Libéralie racontent comment la mener, sans violence, jusqu'à la sécession.",
+        <p className="max-w-[52rem] text-lg leading-relaxed">{nbsp(t("Stéphane Geyres habite un lotissement d'environ 280 maisons, en région parisienne. Des propriétaires, un règlement que chacun a accepté, une association pour gérer l'ensemble : l'essentiel d'une petite communauté libre est déjà là. Depuis juin 2025, ses Lettres de Libéralie racontent comment la mener, sans violence, jusqu'à la sécession.",
           'Stéphane Geyres lives on an estate of some 280 houses, near Paris. Owners, rules that everyone accepted, an association to run the whole: most of a small free community is already there. Since June 2025, his Lettres de Libéralie (in French) have told how to lead it, without violence, to secession.'))}</p>
-        <ol className="mt-8 divide-y divide-line border-y border-line">
-          {SECESSION.steps.map((s, i) => (
-            <li key={s.url} className="grid grid-cols-[2rem_1fr] gap-x-3 py-5">
-              <span aria-hidden="true" className="font-display text-xl font-bold tabular-nums text-accent">{i + 1}</span>
-              <div className="min-w-0">
-                <h3 className="text-xl font-semibold">{t(...s.title)}</h3>
-                <p className="mt-1.5 leading-relaxed text-muted">{nbsp(t(...s.text))}</p>
-                <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                  <a href={s.url} {...out} className="inline-flex items-center gap-1.5 font-semibold text-link hover:underline">{t("Lire l'article : ", 'Read the article: ')}{s.article} <Icon name="external" size={14} /></a>
-                  {s.paid && <span className="inline-flex items-center gap-1 text-muted"><Icon name="lock" size={14} />{t('pour les abonnés payants', 'for paying subscribers')}</span>}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-6 space-y-4 leading-relaxed">
-          <div>
-            <h3 className="font-semibold">{t('Limites', 'Limits')}</h3>
+        <div className="mt-8 grid gap-x-12 border-b border-line xl:grid-cols-2">
+          <ol className="contents">
+            {SECESSION.steps.map((s, i) => (
+              <li key={s.url} className="grid grid-cols-[2rem_1fr] content-start gap-x-3 border-t border-line py-5">
+                <span aria-hidden="true" className="font-display text-xl font-bold tabular-nums text-accent">{i + 1}</span>
+                <div className="min-w-0">
+                  <h3 className="text-xl font-semibold">{t(...s.title)}</h3>
+                  <p className="mt-1.5 leading-relaxed text-muted">{nbsp(t(...s.text))}</p>
+                  <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                    <a href={s.url} {...out} className="inline-flex items-center gap-1.5 font-semibold text-link hover:underline">{t("Lire l'article : ", 'Read the article: ')}{s.article} <Icon name="external" size={14} /></a>
+                    {s.paid && <span className="inline-flex items-center gap-1 text-muted"><Icon name="lock" size={14} />{t('pour les abonnés payants', 'for paying subscribers')}</span>}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="border-t border-line py-5 leading-relaxed">
+            <h3 className="text-xl font-semibold">{t('Limites', 'Limits')}</h3>
             <p className="mt-1 text-muted">{nbsp(t("Le projet débute. En France, aucune loi ne permet à un quartier de se séparer de l'État : ", 'The project is just starting. In France, no law lets a neighbourhood part from the state: '))}<a href={SECESSION.law} {...out} className="underline decoration-line-strong underline-offset-2 hover:text-link">{t('la Constitution', 'the Constitution')}</a>{nbsp(t(" déclare la République « indivisible ». D'où cette méthode : gagner d'abord en autonomie, et être nombreux à le faire.", ' declares the Republic "indivisible". Hence this method: first gain autonomy, and be many to do so.'))}</p>
           </div>
-          <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-link">
-            {talk && <a href={pageUrl(talk.url)} className="inline-flex items-center gap-1.5 hover:underline"><Icon name="nodes" size={16} />{t('En discuter : ', 'Discuss it: ')}{nbsp(talk.title)}</a>}
-            <a href={SECESSION.poem} {...out} className="inline-flex items-center gap-1.5 hover:underline"><Icon name="quote" size={16} />{t('En poésie : « La Sécession danse », de Virginie', 'As a poem: "La Sécession danse", by Virginie')}{en ? ' (in French)' : ''}</a>
-          </p>
         </div>
+        <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-link">
+          {talk && <a href={pageUrl(talk.url)} className="inline-flex items-center gap-1.5 hover:underline"><Icon name="nodes" size={16} />{t('En discuter : ', 'Discuss it: ')}{nbsp(talk.title)}</a>}
+          <a href={SECESSION.poem} {...out} className="inline-flex items-center gap-1.5 hover:underline"><Icon name="quote" size={16} />{t('En poésie : « La Sécession danse », de Virginie', 'As a poem: "La Sécession danse", by Virginie')}{en ? ' (in French)' : ''}</a>
+        </p>
       </div>
     </section>
   );
