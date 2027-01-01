@@ -145,6 +145,10 @@
   .page { width: 100%; max-width: 72rem; margin-inline: auto; padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
   @media (min-width: 640px) { .page { padding-left: max(1.5rem, env(safe-area-inset-left)); padding-right: max(1.5rem, env(safe-area-inset-right)); } }
 
+  /* As wide as the top bar (see barre.js), for four tiles in a row. Also on the banner: the picture follows the text. */
+  .page-wide { --half: 41rem; }
+  .page-wide.page, .page-wide > .page { max-width: 85rem; }
+
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
     height: 2.5rem; padding: 0 1rem; border-radius: .625rem; border: 1px solid transparent;
@@ -192,7 +196,7 @@
   .banner { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: min(33.6vw, 36rem); background: #080a08; color: var(--c-ink); text-shadow: 0 1px 6px #080a08; }
   /* --x: just after the text (36rem wide, see Civilisation.jsx). --from: the part of the picture that starts there (the flying car, 39% from its left).
      --narrow: the part shown on a narrow screen. Both can be set on the img. */
-  .banner { --x: calc(max(1.5rem, 50vw - 34.5rem) + 38rem); }
+  .banner { --x: calc(max(1.5rem, 50vw - var(--half, 34.5rem)) + 38rem); }
   .banner > img { --from: .39; --narrow: 44%; }
   .banner > .banner-conversations { --from: .31; --narrow: 47%; }
   .banner > img { position: absolute; top: 0; left: var(--x); z-index: -2; width: auto; max-width: none; height: 100%; min-width: calc((100vw - var(--x)) / (1 - var(--from))); object-fit: cover; object-position: 50% 70%; transform: translateX(calc(var(--from) * -100%)); mask-image: linear-gradient(90deg, transparent, #000 25%); }

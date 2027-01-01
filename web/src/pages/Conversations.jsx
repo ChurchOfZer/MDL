@@ -35,7 +35,7 @@ export default function Conversations() {
 
   return (
     <>
-    <header className="banner">
+    <header className="banner page-wide">
       <img src={banner} className="banner-conversations" width="1904" height="640" alt="" fetchPriority="high" />
       <div className="page">
         <div className="lg:max-w-[36rem]">
@@ -52,9 +52,9 @@ export default function Conversations() {
       </div>
     </header>
 
-    <div className="page pt-10 sm:pt-14">
+    <div className="page page-wide pt-10 sm:pt-14">
       {error && <LoadError error={error} onRetry={reload} />}
-      {loading && <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"><Skeleton className="h-64" /><Skeleton className="h-64" /><Skeleton className="h-64" /></div>}
+      {loading && <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"><Skeleton className="h-64" /><Skeleton className="h-64" /><Skeleton className="h-64" /><Skeleton className="h-64" /></div>}
       {data?.length === 0 && <Empty icon="nodes" title={t('Aucune conversation pour l’instant', 'No conversation yet')} />}
       {data?.length > 0 && (
         <>
@@ -73,7 +73,7 @@ export default function Conversations() {
           <p role="status" className="sr-only">{query.trim() && plural(shown.length, t('conversation trouvée', 'conversation found'), t('conversations trouvées', 'conversations found'))}</p>
           {shown.length === 0 && <Empty icon="search" title={t('Aucune conversation trouvée', 'No conversation found')} action={<Button variant="secondary" onClick={() => setQuery('')}>{t('Effacer la recherche', 'Clear the search')}</Button>} />}
           {shown.length > 0 && (
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {shown.map((c) => <li key={c.slug} className="flex"><Tile conversation={c} /></li>)}
             </ul>
           )}
@@ -94,7 +94,7 @@ function Tile({ conversation: { title, url, author, summary, duration, published
         <h2 className="text-2xl font-bold group-hover:text-link">{nbsp(title)}</h2>
         <p className="mt-2 text-sm text-muted">{author && `${author} · `}<time dateTime={published_at} className="whitespace-nowrap">{fmtShort(published_at, lang)}</time></p>
         {summary && <p className="mt-4 leading-relaxed">{nbsp(summary)}</p>}
-        <span className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-6 text-sm">
+        <span className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-2 pt-6 text-sm">
           <span className="inline-flex items-center gap-1 font-semibold text-link">{t('Commencer', 'Start')} <Icon name="arrow-right" size={16} /></span>
           {duration && <span className="inline-flex items-center gap-1.5 text-muted"><Icon name="clock" size={15} />{duration}</span>}
         </span>
