@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, assetUrl } from '../lib/api.js';
+import { noBreak } from '../lib/typo.js';
 import { useLoad, useTitle } from '../lib/hooks.js';
 import { useSession } from '../lib/session.jsx';
 import { searchKey } from '../lib/format.js';
@@ -206,7 +207,7 @@ function PageContent({ page }) {
   return (
     <article className="rise">
       {!page.published && <span className="pill pill-yellow mb-3">Brouillon</span>}
-      <h1 className="text-3xl font-bold leading-tight sm:text-5xl">{page.title}</h1>
+      <h1 className="text-3xl font-bold leading-tight sm:text-5xl">{noBreak(page.title)}</h1>
       {page.body.trim() && <Markdown source={page.body} className="mt-6" />}
       {page.images.length > 0 && (
         <div className={`mt-8 grid gap-3 ${page.images.length > 1 ? 'sm:grid-cols-2' : ''}`}>
@@ -261,10 +262,10 @@ function Preview({ handle, anchor, onEnter, onLeave, onOpen }) {
       {page.image && <img src={assetUrl(page.image)} alt="" referrerPolicy="no-referrer" className="h-28 w-full object-cover" />}
       <span className="block p-3.5">
         <span className="flex items-center gap-2">
-          <span className="font-display text-base font-bold leading-snug">{page.title}</span>
+          <span className="font-display text-base font-bold leading-snug">{noBreak(page.title)}</span>
           {!page.published && <span className="pill pill-yellow !h-5">brouillon</span>}
         </span>
-        {page.excerpt && <span className="mt-1 line-clamp-3 block text-sm text-muted">{page.excerpt}</span>}
+        {page.excerpt && <span className="mt-1 line-clamp-3 block text-sm text-muted">{noBreak(page.excerpt)}</span>}
         <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-link">Ouvrir cette page <Icon name="arrow-right" size={15} /></span>
       </span>
     </button>

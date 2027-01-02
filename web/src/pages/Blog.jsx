@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { api, assetUrl } from '../lib/api.js';
+import { noBreak } from '../lib/typo.js';
 import { useLoad, useTitle } from '../lib/hooks.js';
 import { useSession } from '../lib/session.jsx';
 import { fmtDate } from '../lib/format.js';
@@ -33,8 +34,8 @@ export function BlogList() {
               : <div className="hidden bg-brand md:flex md:items-center md:justify-center"><div className="flame-rule w-2/3" /></div>}
             <div className="flex flex-col p-6 sm:p-8">
               <PostMeta post={first} />
-              <h2 className="mt-3 text-2xl font-bold group-hover:text-link sm:text-3xl">{first.title}</h2>
-              <p className="mt-3 text-muted">{first.excerpt}</p>
+              <h2 className="mt-3 text-2xl font-bold group-hover:text-link sm:text-3xl">{noBreak(first.title)}</h2>
+              <p className="mt-3 text-muted">{noBreak(first.excerpt)}</p>
               <span className="mt-auto inline-flex items-center gap-1 pt-6 font-semibold text-link">{t('Lire l\'article', 'Read the article')} <Icon name="arrow-right" size={16} /></span>
             </div>
           </Link>
@@ -45,8 +46,8 @@ export function BlogList() {
                   {p.cover_url && <img src={assetUrl(p.cover_url)} alt="" className="aspect-[16/9] w-full object-cover" loading="lazy" />}
                   <div className="flex flex-1 flex-col p-5">
                     <PostMeta post={p} />
-                    <h3 className="mt-2 text-lg font-semibold group-hover:text-link">{p.title}</h3>
-                    <p className="mt-2 line-clamp-3 text-sm text-muted">{p.excerpt}</p>
+                    <h3 className="mt-2 text-lg font-semibold group-hover:text-link">{noBreak(p.title)}</h3>
+                    <p className="mt-2 line-clamp-3 text-sm text-muted">{noBreak(p.excerpt)}</p>
                   </div>
                 </Link>
               ))}
@@ -95,7 +96,7 @@ export function PostPage() {
         <>
           <header className="mt-8">
             <PostMeta post={post} />
-            <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-5xl">{post.title}</h1>
+            <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-5xl">{noBreak(post.title)}</h1>
           </header>
           {post.cover_url && <img src={assetUrl(post.cover_url)} alt="" className="mt-8 w-full rounded-2xl" />}
           <Markdown source={post.body} className="mt-10" />

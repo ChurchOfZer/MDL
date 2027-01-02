@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import { BASE, assetUrl } from '../lib/api.js';
+import { noBreak } from '../lib/typo.js';
 
 marked.setOptions({ gfm: true, breaks: true });
 
@@ -19,9 +20,22 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
   }
 });
 
+// No orphan quotation marks or punctuation signs; code keeps its exact spaces.
+DOMPurify.addHook('uponSanitizeElement', (node) => {
+  if (node.nodeType === 3 && !node.parentElement?.closest('pre, code')) {
+    const text = noBreak(node.data);
+    if (text !== node.data) node.data = text;
+  }
+});
+
+// A YouTube address alone in its paragraph becomes a player. Runs after the sanitizer (which removes every iframe):
+// only the 11-character video id is taken from the text. A link with its own wording stays a link.
+const VIDEO = /<p><a [^>]*href="https:\/\/(?:youtu\.be\/|(?:www\.|m\.)?youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})(?:[?&][^"]*)?"[^>]*>https?:[^<]*<\/a><\/p>/g;
+const withVideos = (html) => html.replace(VIDEO, (_, id) => `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="YouTube" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`);
+
 export function Markdown({ source, className = '' }) {
   const navigate = useNavigate();
-  const html = useMemo(() => DOMPurify.sanitize(marked.parse(source || '')), [source]);
+  const html = useMemo(() => withVideos(DOMPurify.sanitize(marked.parse(source || ''))), [source]);
 
   // A link to another page of the site (e.g. "/wiki/propriete") opens inside the app instead of reloading it.
   const onClick = (e) => {

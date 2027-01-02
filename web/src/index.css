@@ -255,6 +255,8 @@
   .prose-mdl ol { list-style: decimal; }
   .prose-mdl li { margin: .35em 0; }
   .prose-mdl img { border-radius: .75rem; margin: 1.6em 0; }
+  .prose-mdl .video { margin: 1.6em 0; aspect-ratio: 16 / 9; }
+  .prose-mdl .video iframe { width: 100%; height: 100%; border: 0; border-radius: .75rem; }
   .prose-mdl hr { border: 0; border-top: 1px solid var(--c-line); margin: 2.2em 0; }
   .prose-mdl code { font-family: ui-monospace, Consolas, monospace; font-size: .88em; background: var(--c-sunken); padding: .1em .35em; border-radius: .3em; }
   .prose-mdl pre { background: var(--c-sunken); padding: 1rem; border-radius: .75rem; overflow-x: auto; }
