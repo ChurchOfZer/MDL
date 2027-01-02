@@ -6,8 +6,8 @@
  *   limits       what an honest opponent would answer: shown in full
  *   model        instead of limits, for a plain business: what it sells and what it lives on
  *   sources      [label, address], each one text or [French, English]; no address: a page of a book
- *   book         a book of the Librairie to read on the subject, by number, or [on the French page, on the English one];
- *                or a book that is not in the Librairie, as an object like those of the API
+ *   book         a book of the Bibliothèque to read on the subject, by number, or [on the French page, on the English one];
+ *                or a book that is not in the Bibliothèque, as an object like those of the API
  *   talk         identifier of the conversation
  *   picks        things to go and see, shown with their picture: { name, news: [French, English] (optional), note, cover, url }
  */
@@ -330,7 +330,7 @@ export const CASES = [
   },
 ];
 
-/** To go further: numbers of books of the Librairie, for each language of the page. */
+/** To go further: numbers of books of the Bibliothèque, for each language of the page. */
 export const SHELF = [
   [
     [157, "L'un des tout premiers à imaginer la sécurité rendue par des entreprises en concurrence. En français, 1899."],

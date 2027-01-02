@@ -298,7 +298,7 @@ CREATE TABLE memes (
   CONSTRAINT memes_author_fk FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- « Librairie »: the public list of books.
+-- « Bibliothèque »: the public list of books.
 CREATE TABLE books (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   created_by INT UNSIGNED NULL,

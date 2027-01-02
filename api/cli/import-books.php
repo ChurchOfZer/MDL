@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Fills an empty « Librairie » from a JSON file:
+// Fills an empty « Bibliothèque » from a JSON file:
 //   { "texts": { "library_intro": "…", "library_sources": "…" },
 //     "books": [ { "title", "subtitle", "author", "tags": "_Hoppe, Économie", "lang", "category", "url", "cover": "covers/001.jpg" } ] }
 // Paths are relative to the JSON file. In the texts, ![](file:picture.png) is replaced with the stored picture.

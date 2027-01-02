@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /** @var Router $router */
 
-// ---- « Librairie » ------------------------------------------------------------
+// ---- « Bibliothèque » ------------------------------------------------------------
 
 $router->get('/books', static fn(): array => ['books' => Books::list(), 'texts' => Books::texts()]);
 

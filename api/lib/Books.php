@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * « Librairie »: the public list of books, in the order chosen by the administrators. A book may have a link
+ * « Bibliothèque »: the public list of books, in the order chosen by the administrators. A book may have a link
  * (to read or download it) and a cover, stored under uploads/books/ at COVER_WIDTH x COVER_HEIGHT at most.
  * "category" is the section of the page (« Rubrique »); "tags" are its categories (« Catégorie »), as many as
  * needed: "_Hoppe" for an author, "Économie" for a category proper.

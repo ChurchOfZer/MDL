@@ -21,7 +21,7 @@ const GRID = 'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 md:grid
 
 export default function Library() {
   const { en, t, to } = useLang();
-  useTitle(t('Librairie', 'Library'));
+  useTitle(t('Bibliothèque', 'Library'));
   const { user } = useSession();
   const { data, error, loading, reload } = useLoad(() => api('/books'), []);
   const [query, setQuery] = useState('');
@@ -53,9 +53,9 @@ export default function Library() {
       <img src={banner} className="banner-library" width="1904" height="640" alt="" fetchPriority="high" />
       <div className="page">
         <div className="lg:max-w-[36rem]">
-          <PageHeader eyebrow={t('À lire', 'To read')} title={t('Librairie', 'Library')}>
-            {t('Des classiques et de quoi réfléchir, en français et en anglais.', 'Classics and food for thought, in French and in English.')}
-            <Share path={to('/librairie').slice(1)} title={t('La Librairie du Mouvement des Libertariens', 'The Library of the Mouvement des Libertariens')} className="mt-3" />
+          <PageHeader eyebrow={t('À lire', 'To read')} title={t('Bibliothèque', 'Library')}>
+            <span className="block text-balance">{t('Des classiques et de quoi réfléchir, en téléchargement libre, en français et en anglais.', 'Classics and food for thought, free to download, in French and in English.')}</span>
+            <Share path={to('/librairie').slice(1)} title={t('La Bibliothèque du Mouvement des Libertariens', 'The Library of the Mouvement des Libertariens')} className="mt-3" />
             {user?.is_admin && <p className="mt-4"><Button to="/gestion/librairie" variant="secondary" icon="edit">Gérer les livres</Button></p>}
           </PageHeader>
         </div>

@@ -82,7 +82,7 @@ export default function Home() {
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/85">
               {en
                 ? <>To go further: the articles of the <Go to="/blog">Blog</Go>, the classics of the <Go to="/librairie">Library</Go>, the <Go to="/memes">Free Memes</Go> to share, our <Go to="/liens">Links</Go> and the <Go to="/boutique">Shop</Go>.</>
-                : <>Pour aller plus loin : les articles du <Go to="/blog">Blog</Go>, les classiques de la <Go to="/librairie">Librairie</Go>, les <Go to="/memes">Mèmes Libres</Go> à partager, nos <Go to="/liens">Liens</Go> et la <Go to="/boutique">Boutique</Go>.</>}
+                : <>Pour aller plus loin : les articles du <Go to="/blog">Blog</Go>, les classiques de la <Go to="/librairie">Bibliothèque</Go>, les <Go to="/memes">Mèmes Libres</Go> à partager, nos <Go to="/liens">Liens</Go> et la <Go to="/boutique">Boutique</Go>.</>}
             </p>
             <div className="mt-9 flex flex-wrap gap-3 lg:w-max">
               <Button variant="accent" size="lg" to={to('/commencer')} iconRight="arrow-right">{t('Par où commencer\u00A0?', 'Where to start')}</Button>

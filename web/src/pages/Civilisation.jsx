@@ -143,7 +143,7 @@ export default function Civilisation() {
       <section aria-labelledby="lire" className="mt-14 grid gap-8 sm:mt-20 lg:grid-cols-[17rem_1fr] lg:gap-16">
         <div>
           <h2 id="lire" className="text-2xl font-bold sm:text-3xl">{t('Pour aller plus loin', 'To go further')}</h2>
-          <p className="mt-3 text-muted">{t('Six livres de la Librairie, et un article de notre blog.', 'Six books from the Library, and an article from our blog.')}</p>
+          <p className="mt-3 text-muted">{t('Six livres de la Bibliothèque, et un article de notre blog.', 'Six books from the Library, and an article from our blog.')}</p>
           <Link to={to(ARTICLE.path)} className="mt-4 inline-flex items-start gap-1.5 font-semibold text-link hover:underline">{nbsp(t(...ARTICLE.title))} <Icon name="arrow-right" size={16} className="mt-1 shrink-0" /></Link>
         </div>
         {books.error ? <LoadError error={books.error} onRetry={books.reload} />

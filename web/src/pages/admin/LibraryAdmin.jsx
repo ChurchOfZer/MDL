@@ -10,7 +10,7 @@ import { SaveStatus, SortableList, moved, useSavedOrder } from '../../components
 import { AdminOnly, SectionHeader } from './AdminLayout.jsx';
 
 export default function LibraryAdmin() {
-  useTitle('Librairie');
+  useTitle('Bibliothèque');
   return <AdminOnly><LibraryPage /></AdminOnly>;
 }
 
@@ -44,12 +44,12 @@ function LibraryPage() {
 
   return (
     <div>
-      <SectionHeader title="Librairie" actions={<>
+      <SectionHeader title="Bibliothèque" actions={<>
         <SaveStatus status={status} />
         <Button variant="secondary" icon="edit" disabled={!data} onClick={() => setTexts(true)}>Textes de la page</Button>
         <Button icon="plus" onClick={() => setEditing({ title: '', subtitle: '', author: '', tags: [], url: '', lang: 'fr', category, cover: null })}>Ajouter un livre</Button>
       </>}>
-        Les livres apparaissent sur la page « Librairie » dans cet ordre. Pour le changer, faites glisser un livre, utilisez les flèches ou tapez sa nouvelle place. Un nouveau livre s'ajoute en tête de liste.
+        Les livres apparaissent sur la page « Bibliothèque » dans cet ordre. Pour le changer, faites glisser un livre, utilisez les flèches ou tapez sa nouvelle place. Un nouveau livre s'ajoute en tête de liste.
       </SectionHeader>
       {error && <LoadError error={error} onRetry={reload} />}
       {loading && !data && <Skeleton className="h-64" />}
@@ -90,7 +90,7 @@ function LibraryPage() {
           setBusy(true);
           try { await api(`/admin/books/${del.id}`, { method: 'DELETE' }); toast('Livre supprimé'); setDel(null); reload(); } catch (e) { toast(e.message, 'error'); } finally { setBusy(false); }
         }}>
-        <p>« {del?.title} » sera retiré de la Librairie.</p>
+        <p>« {del?.title} » sera retiré de la Bibliothèque.</p>
       </Confirm>
     </div>
   );
@@ -214,7 +214,7 @@ function TextsForm({ texts, onClose, onSaved }) {
     onSaved(d.texts);
   });
   return (
-    <Modal open onClose={onClose} size="lg" title="Textes de la page Librairie" footer={
+    <Modal open onClose={onClose} size="lg" title="Textes de la page Bibliothèque" footer={
       <><Button variant="secondary" onClick={onClose}>Annuler</Button><Button onClick={save} busy={form.busy}>Enregistrer</Button></>
     }>
       <div className="space-y-6">

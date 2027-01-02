@@ -207,7 +207,7 @@ function Footer() {
           <Link to={to('/blog')} className="text-muted hover:text-ink">Blog</Link>
           <Link to="/membres" className="text-muted hover:text-ink">{t('Membres', 'Members')}</Link>
           {settings.wiki_open && <Link to="/wiki" className="text-muted hover:text-ink">Wiki</Link>}
-          <Link to={to('/librairie')} className="text-muted hover:text-ink">{t('Librairie', 'Library')}</Link>
+          <Link to={to('/librairie')} className="text-muted hover:text-ink">{t('Bibliothèque', 'Library')}</Link>
           <Link to={to('/memes')} className="text-muted hover:text-ink">{t('Mèmes Libres', 'Free Memes')}</Link>
           <Link to={to('/liens')} className="text-muted hover:text-ink">{t('Liens', 'Links')}</Link>
           <Link to={to('/boutique')} className="text-muted hover:text-ink">{t('Boutique', 'Shop')}</Link>
