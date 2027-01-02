@@ -126,7 +126,9 @@ main { padding-bottom: 4rem; }
 /* ---------- Intro ---------- */
 .intro { display: grid; gap: 2.5rem; padding-top: 3rem; align-items: start; }
 @media (min-width: 900px) { .intro { grid-template-columns: minmax(0, 1fr) 24rem; gap: 4rem; padding-top: 5rem; } }
-.display { margin-top: .9rem; font-size: clamp(2.6rem, 8vw, 4.25rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; overflow-wrap: break-word; }
+/* A title never cuts a word: the widest (« environmentalists? ») takes 9 times the size of the letters. cqi: width of the column. */
+.intro-text { container-type: inline-size; }
+.display { margin-top: .9rem; font-size: clamp(2.6rem, 8vw, 4.25rem); font-size: min(clamp(2.6rem, 8vw, 4.25rem), 11cqi); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; overflow-wrap: break-word; }
 .steps[hidden] + .steps-foot { margin-top: .75rem; padding-top: 0; border-top: 0; }
 .missing { padding-top: 4rem; }
 .display em, .flame-text {

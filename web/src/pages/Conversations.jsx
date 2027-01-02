@@ -35,7 +35,7 @@ export default function Conversations() {
 
   return (
     <>
-    <header className="banner page-wide">
+    <header className="banner page-wide page-wider">
       <img src={banner} className="banner-conversations" width="1904" height="640" alt="" fetchPriority="high" />
       <div className="page">
         <div className="lg:max-w-[36rem]">
@@ -52,7 +52,7 @@ export default function Conversations() {
       </div>
     </header>
 
-    <div className="page page-wide pt-10 sm:pt-14">
+    <div className="page page-wide page-wider pt-10 sm:pt-14">
       {error && <LoadError error={error} onRetry={reload} />}
       {loading && <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"><Skeleton className="h-64" /><Skeleton className="h-64" /><Skeleton className="h-64" /><Skeleton className="h-64" /></div>}
       {data?.length === 0 && <Empty icon="nodes" title={t('Aucune conversation pour l’instant', 'No conversation yet')} />}

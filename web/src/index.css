@@ -148,6 +148,9 @@
   /* As wide as the top bar (see barre.js), for four tiles in a row. Also on the banner: the picture follows the text. */
   .page-wide { --half: 41rem; }
   .page-wide.page, .page-wide > .page { max-width: 85rem; }
+  /* Conversations: wider tiles on large screens. */
+  .page-wider { --half: 46.5rem; }
+  .page-wider.page, .page-wider > .page { max-width: 96rem; }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
